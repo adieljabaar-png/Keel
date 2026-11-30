@@ -1,24 +1,1120 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101114">
-<meta name="description" content="Vision AI Studio — a creative image and video workspace."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><title>Vision AI Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="description" content="Vision AI Studio — a creative image and video workspace.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Vision AI Studio</title>
 <style>
-/* Generated using AppDeploy UI skill */
-:root{--bg:#101114;--panel:#191a1f;--panel2:#22232a;--line:#34353d;--gold:#d6b46b;--muted:#a5a5ae;--text:#f5f3ef;--radius:18px}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#40351e44,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}header{position:sticky;top:0;z-index:5;background:#101114eF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.brand img{width:38px;height:38px}.brand span em{color:var(--gold);font-style:normal}.actions{display:flex;gap:8px}.btn,.tab,select{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:12px;font:inherit;cursor:pointer}.btn.gold{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:700}.btn:active,.tab:active{transform:scale(.98)}main{max-width:1200px;margin:auto;padding:24px 16px 80px}.welcome h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}.tabs{display:flex;gap:8px;margin:22px 0;overflow:auto}.tab{white-space:nowrap}.tab.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #d6b46b22}.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px}.panel{background:linear-gradient(145deg,#1a1b20,#15161a);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 12px 40px #0002}.panel h2{font-size:17px;margin:0 0 15px}.canvas{min-height:330px;border:1px dashed #4b4b52;border-radius:16px;background:#121318;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.canvas img,.canvas video{max-width:100%;max-height:68vh;object-fit:contain;display:block}.placeholder{text-align:center;padding:35px;color:var(--muted)}.placeholder .glyph{font-size:42px;color:var(--gold);margin-bottom:8px}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.row>*{flex:1}.field{margin:14px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}.field textarea,.field input{width:100%;background:#121318;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.field textarea{min-height:110px;resize:vertical}.field select{width:100%}.small{font-size:12px;color:var(--muted);line-height:1.55}.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.toolgrid button{text-align:left}.notice{border:1px solid #5b4b2e;background:#2a2419;color:#e9d5a4;padding:12px;border-radius:12px;font-size:13px;margin-top:12px}.progress{height:8px;background:#30313a;border-radius:99px;overflow:hidden;margin-top:9px}.progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}.status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}.checker{background-color:#eee;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%),linear-gradient(-45deg,#bbb 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#bbb 75%),linear-gradient(-45deg,transparent 75%,#bbb 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.hidden{display:none!important}footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}.filter{filter:none}.filter-warm{filter:sepia(.25) saturate(1.2)}.filter-cool{filter:hue-rotate(10deg) saturate(.8)}.filter-mono{filter:grayscale(1)}@media(max-width:760px){header{padding-top:calc(12px + env(safe-area-inset-top))}.workspace{grid-template-columns:1fr}.canvas{min-height:260px}.panel{padding:14px}main{padding-top:18px}.brand{font-size:14px}.actions .btn{padding:9px 10px}}
-</style></head>
+:root{--bg:#101114;--panel:#191a1f;--panel2:#22232a;--line:#34353d;--gold:#d6b46b;--muted:#a5a5ae;--text:#f5f3ef;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -10%,#40351e44,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#101114ef;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}
+.brand img{width:38px;height:38px}
+.brand span em{color:var(--gold);font-style:normal}
+.actions{display:flex;gap:8px}
+.btn,.tab,select{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:12px;font:inherit;cursor:pointer}
+.btn.gold{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:700}
+.btn:active,.tab:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1200px;margin:auto;padding:24px 16px 80px}
+.welcome h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}
+.welcome p{margin:0;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:22px 0;overflow:auto}
+.tab{white-space:nowrap}
+.tab.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #d6b46b22}
+.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px}
+.panel{background:linear-gradient(145deg,#1a1b20,#15161a);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 12px 40px #0002}
+.panel h2{font-size:17px;margin:0 0 15px}
+.canvas{min-height:330px;border:1px dashed #4b4b52;border-radius:16px;background:#121318;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.canvas img,.canvas video{max-width:100%;max-height:68vh;object-fit:contain;display:block}
+.placeholder{text-align:center;padding:35px;color:var(--muted)}
+.placeholder .glyph{font-size:42px;color:var(--gold);margin-bottom:8px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.row>*{flex:1}
+.field{margin:14px 0}
+.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+.field textarea,.field input{width:100%;background:#121318;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.field textarea{min-height:110px;resize:vertical}
+.field select{width:100%}
+.field input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--gold)}
+.small{font-size:12px;color:var(--muted);line-height:1.55}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.toolgrid button{text-align:left;font-size:13px}
+.toolgrid .tool.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #d6b46b22}
+.toolpanel{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.toolpanel.active{display:block}
+.notice{border:1px solid #5b4b2e;background:#2a2419;color:#e9d5a4;padding:12px;border-radius:12px;font-size:13px;margin-top:12px}
+.progress{height:8px;background:#30313a;border-radius:99px;overflow:hidden;margin-top:9px}
+.progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.checker{background-color:#eee;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%),linear-gradient(-45deg,#bbb 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#bbb 75%),linear-gradient(-45deg,transparent 75%,#bbb 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.hidden{display:none!important}
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
+.filter-warm{filter:sepia(.25) saturate(1.2)}
+.filter-cool{filter:hue-rotate(10deg) saturate(.8)}
+.filter-mono{filter:grayscale(1)}
+.caption-overlay{position:absolute;left:0;right:0;padding:10px;text-align:center;font-weight:700;line-height:1.25;text-shadow:0 2px 8px #000c;pointer-events:none;z-index:2;word-break:break-word}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
+.gallery .card{background:#121318;border:1px solid var(--line);border-radius:14px;padding:10px}
+.gallery video{width:100%;border-radius:10px;background:#000;display:block}
+.gallery .btn{display:inline-block;margin-top:8px;text-decoration:none;font-size:13px;padding:8px 11px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:#22232a;border:1px solid var(--line);color:var(--text);padding:12px 16px;border-radius:12px;z-index:99;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;font-size:14px;box-shadow:0 10px 30px #0006}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:760px){
+  header{padding-top:calc(12px + env(safe-area-inset-top))}
+  .workspace{grid-template-columns:1fr}
+  .canvas{min-height:260px}
+  .panel{padding:14px}
+  main{padding-top:18px}
+  .brand{font-size:14px}
+  .actions .btn{padding:9px 10px}
+}
+</style>
+</head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="installBtn" hidden>Install</button><button class="btn" id="shareBtn">Share</button></div></header>
-<main><section class="welcome"><h1>Your creative studio</h1><p>Image tools, video previews and AI-powered creative workflows.</p></section>
-<div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div>
-<section id="imageSection" class="workspace"><div class="panel"><h2>Image workspace</h2><div class="canvas" id="imageCanvas"><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"></div><div class="row"><button class="btn gold" id="uploadBtn">＋ Upload image</button><button class="btn" id="resetBtn">Reset preview</button></div><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="downloadPngBtn" disabled>Download transparent PNG</button></div><div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div><div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use requires downloading the free AI model; no image is uploaded and no API charges apply.</div><input type="file" id="imageInput" accept="image/*" hidden><div class="field"><label>Preview filter</label><select id="filterSelect"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option></select></div></div>
-<div class="panel"><h2>AI creative assistant</h2><div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div><div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Restyle image</option><option>Remove background</option><option>Replace background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div><button class="btn gold" id="generateBtn" style="width:100%">Check workflow availability</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button><div class="notice" id="aiNotice">Free-only mode is enabled. No paid APIs, subscriptions, API keys or metered cloud inference are used. Background removal is the first integrated on-device AI feature. Other AI features remain unavailable until a suitable free local model is integrated.</div></div></section>
-<section id="videoSection" class="workspace hidden"><div class="panel"><h2>Video preview</h2><div class="canvas" id="videoCanvas"><div class="placeholder" id="videoPlaceholder"><div class="glyph">▶</div><strong>Preview your video</strong><p>Upload a video clip from your device</p></div><video id="videoPreview" class="hidden" controls playsinline></video></div><div class="row"><button class="btn gold" id="videoUploadBtn">＋ Upload video</button><button class="btn" id="clearVideoBtn">Clear clip</button></div><input type="file" id="videoInput" accept="video/*" hidden></div><div class="panel"><h2>Video tools</h2><div class="toolgrid"><button class="btn">Trim & split</button><button class="btn">Captions</button><button class="btn">Speed</button><button class="btn">Transitions</button><button class="btn">Audio / voiceover</button><button class="btn">Export settings</button></div><div class="notice">These controls are design placeholders. Full editing and AI video generation need an integrated processing service.</div></div></section>
-<section id="projectsSection" class="panel hidden"><h2>Projects</h2><p class="small">Your uploaded previews are not saved to a cloud project in this starter version. Keep your source files on your device.</p><button class="btn" id="backImage">Return to Image Studio</button></section>
-<footer>Vision AI Studio · Progressive Web App starter · Installable when served over HTTPS</footer></main>
+
+<header>
+  <div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div>
+  <div class="actions">
+    <button class="btn" id="installBtn" hidden>Install</button>
+    <button class="btn" id="shareBtn">Share</button>
+  </div>
+</header>
+
+<main>
+  <section class="welcome">
+    <h1>Your creative studio</h1>
+    <p>Image tools, video editing and AI-powered creative workflows — all on your device.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="image">✦ Image Studio</button>
+    <button class="tab" data-tab="video">▶ Video Studio</button>
+    <button class="tab" data-tab="projects">▣ Projects</button>
+  </div>
+
+  <!-- ================= IMAGE ================= -->
+  <section id="imageSection" class="workspace">
+    <div class="panel">
+      <h2>Image workspace</h2>
+      <div class="canvas" id="imageCanvas">
+        <div class="placeholder" id="imagePlaceholder">
+          <div class="glyph">✧</div>
+          <strong>Bring an image into your studio</strong>
+          <p>Upload from your device to begin</p>
+        </div>
+        <img id="imagePreview" class="hidden" alt="Image preview">
+      </div>
+      <div class="row">
+        <button class="btn gold" id="uploadBtn">＋ Upload image</button>
+        <button class="btn" id="resetBtn">Reset preview</button>
+      </div>
+      <div class="row">
+        <button class="btn gold" id="removeBgBtn">✦ Remove background</button>
+        <button class="btn" id="downloadPngBtn" disabled>Download transparent PNG</button>
+      </div>
+      <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
+      <div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads a free AI model; no image is uploaded and no API charges apply.</div>
+      <input type="file" id="imageInput" accept="image/*" hidden>
+      <div class="field">
+        <label>Preview filter</label>
+        <select id="filterSelect">
+          <option value="none">Original</option>
+          <option value="warm">Warm</option>
+          <option value="cool">Cool</option>
+          <option value="mono">Monochrome</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>AI creative assistant</h2>
+      <div class="field">
+        <label>Describe what you want to create</label>
+        <textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea>
+      </div>
+      <div class="field">
+        <label>Workflow</label>
+        <select id="workflow">
+          <option>Generate image</option>
+          <option>Restyle image</option>
+          <option>Remove background</option>
+          <option>Replace background</option>
+          <option>Remove an object</option>
+          <option>Enhance / restore</option>
+          <option>Expand image</option>
+        </select>
+      </div>
+      <button class="btn gold" id="generateBtn" style="width:100%">Check workflow availability</button>
+      <button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
+      <div class="notice" id="aiNotice">Free-only mode is enabled. No paid APIs, subscriptions, API keys or metered cloud inference are used. Background removal is the integrated on-device AI feature. Other AI features stay unavailable until a suitable free local model is added.</div>
+    </div>
+  </section>
+
+  <!-- ================= VIDEO ================= -->
+  <section id="videoSection" class="workspace hidden">
+    <div class="panel">
+      <h2>Video preview</h2>
+      <div class="canvas" id="videoCanvas">
+        <div class="placeholder" id="videoPlaceholder">
+          <div class="glyph">▶</div>
+          <strong>Preview your video</strong>
+          <p>Upload a video clip from your device</p>
+        </div>
+        <video id="videoPreview" class="hidden" controls playsinline preload="metadata"></video>
+        <div id="captionOverlay" class="caption-overlay hidden"></div>
+      </div>
+      <div class="row">
+        <button class="btn gold" id="videoUploadBtn">＋ Upload video</button>
+        <button class="btn" id="clearVideoBtn">Clear clip</button>
+      </div>
+      <input type="file" id="videoInput" accept="video/*" hidden>
+      <div class="status" id="videoInfo">No clip loaded yet.</div>
+      <div class="progress hidden" id="exportProgress"><i id="exportProgressBar"></i></div>
+      <div class="status" id="exportStatus" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Video tools</h2>
+      <div class="toolgrid" id="videoToolTabs">
+        <button class="btn tool active" data-tool="trim">✂ Trim &amp; split</button>
+        <button class="btn tool" data-tool="captions">T Captions</button>
+        <button class="btn tool" data-tool="speed">⏩ Speed</button>
+        <button class="btn tool" data-tool="transitions">✦ Transitions</button>
+        <button class="btn tool" data-tool="audio">♪ Audio</button>
+        <button class="btn tool" data-tool="export">⤓ Export</button>
+      </div>
+
+      <div class="toolpanel active" data-panel="trim">
+        <div class="field">
+          <label>In point</label>
+          <input type="range" id="inRange" min="0" max="0" step="0.1" value="0">
+          <div class="small" id="inLabel">0.00s</div>
+        </div>
+        <div class="field">
+          <label>Out point</label>
+          <input type="range" id="outRange" min="0" max="0" step="0.1" value="0">
+          <div class="small" id="outLabel">0.00s</div>
+        </div>
+        <div class="row">
+          <button class="btn" id="setInBtn">Set in from playhead</button>
+          <button class="btn" id="setOutBtn">Set out from playhead</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="splitBtn">Split at playhead</button>
+          <button class="btn" id="clearSplitsBtn">Clear splits</button>
+        </div>
+        <div class="field">
+          <label>Segment to export</label>
+          <select id="segmentSelect"><option value="">No clip</option></select>
+        </div>
+        <div class="small" id="trimInfo">Upload a clip to enable trimming.</div>
+      </div>
+
+      <div class="toolpanel" data-panel="captions">
+        <div class="field">
+          <label>Caption text</label>
+          <input id="captionText" placeholder="Add a caption">
+        </div>
+        <div class="field">
+          <label>Size</label>
+          <input type="range" id="captionSize" min="14" max="72" step="1" value="32">
+        </div>
+        <div class="field">
+          <label>Position</label>
+          <select id="captionPos">
+            <option value="bottom">Bottom</option>
+            <option value="middle">Middle</option>
+            <option value="top">Top</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Colour</label>
+          <select id="captionColor">
+            <option value="#ffffff">White</option>
+            <option value="#d6b46b">Gold</option>
+            <option value="#101114">Black</option>
+          </select>
+        </div>
+        <div class="small">The overlay is live in the preview and is burned into the exported clip.</div>
+      </div>
+
+      <div class="toolpanel" data-panel="speed">
+        <div class="field">
+          <label>Playback &amp; export speed</label>
+          <select id="speedSelect">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+        <div class="small">Applied to the preview immediately and baked into the export.</div>
+      </div>
+
+      <div class="toolpanel" data-panel="transitions">
+        <div class="field">
+          <label>Fade in</label>
+          <input type="range" id="fadeIn" min="0" max="3" step="0.1" value="0">
+          <div class="small" id="fadeInLabel">0.0s</div>
+        </div>
+        <div class="field">
+          <label>Fade out</label>
+          <input type="range" id="fadeOut" min="0" max="3" step="0.1" value="0">
+          <div class="small" id="fadeOutLabel">0.0s</div>
+        </div>
+        <div class="small">Fades are rendered into the exported clip.</div>
+      </div>
+
+      <div class="toolpanel" data-panel="audio">
+        <div class="field">
+          <label>Volume</label>
+          <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="1">
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="muteToggle"> Mute original audio</label>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="voiceoverToggle"> Record microphone voiceover during export</label>
+        </div>
+        <div class="small">Voiceover records live while the clip exports. Grant microphone permission when prompted.</div>
+      </div>
+
+      <div class="toolpanel" data-panel="export">
+        <div class="field">
+          <label>Resolution</label>
+          <select id="resSelect">
+            <option value="source">Source</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Frame rate</label>
+          <select id="fpsSelect">
+            <option value="24">24 fps</option>
+            <option value="30" selected>30 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Bitrate</label>
+          <select id="bitrateSelect">
+            <option value="1500000">1.5 Mbps</option>
+            <option value="3000000" selected>3 Mbps</option>
+            <option value="6000000">6 Mbps</option>
+          </select>
+        </div>
+        <button class="btn gold" id="exportBtn" style="width:100%">Export clip</button>
+        <div class="small" style="margin-top:9px">Export runs in real time — keep this tab visible until it finishes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projectsSection" class="panel hidden">
+    <h2>Projects</h2>
+    <p class="small">Exports you create in this session appear below. Nothing is uploaded to a server — keep your source files on your device.</p>
+    <div class="gallery" id="gallery"></div>
+    <div class="row"><button class="btn" id="backImage">Return to Image Studio</button></div>
+  </section>
+
+  <footer>Vision AI Studio · Progressive Web App · Installable when served over HTTPS</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-let deferredInstall=null;const installBtn=document.getElementById('installBtn');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;installBtn.hidden=false});installBtn.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();deferredInstall=null;installBtn.hidden=true}});
-const tabs=document.querySelectorAll('.tab');tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');['imageSection','videoSection','projectsSection'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(t.dataset.tab+'Section').classList.remove('hidden')}));
-const input=document.getElementById('imageInput'),preview=document.getElementById('imagePreview'),ph=document.getElementById('imagePlaceholder');let originalFile=null,processedBlob=null,previewUrl=null;const bgBtn=document.getElementById('removeBgBtn'),bgStatus=document.getElementById('bgStatus'),bgProgress=document.getElementById('bgProgress'),bgBar=document.getElementById('bgProgressBar'),downloadPng=document.getElementById('downloadPngBtn');document.getElementById('uploadBtn').onclick=()=>input.click();input.onchange=()=>{const f=input.files[0];if(!f)return;originalFile=f;processedBlob=null;downloadPng.disabled=true;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);preview.src=previewUrl;preview.classList.remove('hidden');ph.classList.add('hidden');bgStatus.textContent='Image loaded. Choose Remove background to run the free on-device model.'};document.getElementById('resetBtn').onclick=()=>{preview.src='';preview.classList.add('hidden');ph.classList.remove('hidden');input.value='';originalFile=null;processedBlob=null;downloadPng.disabled=true;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;document.getElementById('filterSelect').value='none';preview.className='hidden';bgStatus.textContent='Background removal runs on your device. First use requires downloading the free AI model; no image is uploaded and no API charges apply.'};document.getElementById('filterSelect').onchange=e=>preview.className=e.target.value==='none'?'':'filter-'+e.target.value;bgBtn.onclick=async()=>{if(!originalFile){bgStatus.textContent='Upload an image first.';return}bgBtn.disabled=true;downloadPng.disabled=true;bgProgress.classList.remove('hidden');bgBar.style.width='4%';bgStatus.textContent='Loading the free background-removal engine. The first run downloads model files and may take a while.';try{const mod=await import('https://esm.sh/@bg0/browser@0.1.1');bgBar.style.width='18%';const result=await mod.removeBackground(originalFile,{quality:'quality',onProgress:(p)=>{if(p&&typeof p.progress==='number')bgBar.style.width=Math.max(18,Math.min(96,p.progress*100))+'%';if(p&&p.message)bgStatus.textContent=p.message+' (processing locally; image is not uploaded).'}});processedBlob=result.blob||result; if(!(processedBlob instanceof Blob))throw new Error('The background-removal model returned an unsupported result.');if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(processedBlob);preview.src=previewUrl;preview.className='';preview.parentElement.classList.add('checker');bgBar.style.width='100%';bgStatus.textContent='Background removed successfully. Your transparent PNG is ready. Processing happened on this device.';downloadPng.disabled=false}catch(err){bgStatus.textContent='Could not remove the background on this device: '+(err&&err.message?err.message:'unknown error')+'. Try a smaller image or a modern browser with WebAssembly/WebGPU support. No paid service was contacted.';bgBar.style.width='0%'}finally{bgBtn.disabled=false;setTimeout(()=>bgProgress.classList.add('hidden'),1200)}};downloadPng.onclick=()=>{if(!processedBlob)return;const a=document.createElement('a');a.href=URL.createObjectURL(processedBlob);a.download='vision-ai-studio-background-removed.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-const vi=document.getElementById('videoInput'),vp=document.getElementById('videoPreview'),vph=document.getElementById('videoPlaceholder');document.getElementById('videoUploadBtn').onclick=()=>vi.click();vi.onchange=()=>{if(!vi.files[0])return;vp.src=URL.createObjectURL(vi.files[0]);vp.classList.remove('hidden');vph.classList.add('hidden')};document.getElementById('clearVideoBtn').onclick=()=>{vp.pause();vp.src='';vp.classList.add('hidden');vph.classList.remove('hidden');vi.value=''};document.getElementById('backImage').onclick=()=>document.querySelector('[data-tab="image"]').click();document.getElementById('generateBtn').onclick=()=>{const w=document.getElementById('workflow').value;alert(w==='Remove background'?'Use the Remove background button in the image workspace.':w+' is not yet available in free-only local mode. No paid service will be called.');};document.getElementById('enhanceBtn').onclick=()=>{const p=document.getElementById('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return;}p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish.';};document.getElementById('shareBtn').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Vision AI Studio',text:'My creative workspace'});}catch(e){}}else alert('Use your browser menu to share this app.');};if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+/* ============================================================
+   Helpers
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const toastEl = $('toast');
+let toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+
+/* ============================================================
+   Install prompt + share
+   ============================================================ */
+let deferredInstall = null;
+const installBtn = $('installBtn');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  installBtn.hidden = false;
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch (e) {}
+  deferredInstall = null;
+  installBtn.hidden = true;
+});
+$('shareBtn').onclick = async () => {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Vision AI Studio', text: 'My creative workspace' }); } catch (e) {}
+  } else {
+    toast('Use your browser menu to share this app.');
+  }
+};
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+const TAB_IDS = { image: 'imageSection', video: 'videoSection', projects: 'projectsSection' };
+const tabs = [...document.querySelectorAll('.tab')];
+
+function showTab(name) {
+  if (!TAB_IDS[name]) name = 'image';
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  Object.entries(TAB_IDS).forEach(([key, id]) => {
+    const el = $(id);
+    if (el) el.classList.toggle('hidden', key !== name);
+  });
+  if (name !== 'video') {
+    const v = $('videoPreview');
+    if (v && !v.paused) v.pause();
+  }
+}
+tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+$('backImage').onclick = () => showTab('image');
+
+/* ============================================================
+   IMAGE STUDIO
+   ============================================================ */
+const imgCanvas   = $('imageCanvas');
+const preview     = $('imagePreview');
+const imgPh       = $('imagePlaceholder');
+const imgInput    = $('imageInput');
+const filterSel   = $('filterSelect');
+const downloadPng = $('downloadPngBtn');
+const bgBtn       = $('removeBgBtn');
+const bgStatus    = $('bgStatus');
+const bgProgress  = $('bgProgress');
+const bgBar       = $('bgProgressBar');
+
+const DEFAULT_BG_TEXT = 'Background removal runs on your device. First use downloads a free AI model; no image is uploaded and no API charges apply.';
+
+let imgFile = null;
+let imgUrl = null;
+let outBlob = null;
+let imgFilter = 'none';
+let bgToken = 0;          // used to cancel / ignore stale runs
+
+function setPreviewVisible(v) {
+  preview.classList.toggle('hidden', !v);
+  imgPh.classList.toggle('hidden', v);
+}
+function applyFilter() {
+  preview.classList.remove('filter-warm', 'filter-cool', 'filter-mono');
+  if (imgFilter !== 'none') preview.classList.add('filter-' + imgFilter);
+}
+function setChecker(on) { imgCanvas.classList.toggle('checker', on); }
+function revokeImgUrl() { if (imgUrl) { URL.revokeObjectURL(imgUrl); imgUrl = null; } }
+
+/* --- upload --- */
+$('uploadBtn').onclick = () => imgInput.click();
+imgInput.onchange = () => {
+  const f = imgInput.files && imgInput.files[0];
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { toast('Please choose an image file.'); return; }
+
+  bgToken++;
+  revokeImgUrl();
+  imgFile = f;
+  outBlob = null;
+  downloadPng.disabled = true;
+  imgUrl = URL.createObjectURL(f);
+  preview.src = imgUrl;
+  setPreviewVisible(true);
+  setChecker(false);
+  applyFilter();
+  bgBar.style.width = '0%';
+  bgProgress.classList.add('hidden');
+  bgBtn.disabled = false;
+  bgStatus.textContent = 'Image loaded. Choose “Remove background” to run the free on-device model.';
+};
+
+/* --- reset --- */
+$('resetBtn').onclick = () => {
+  bgToken++;
+  revokeImgUrl();
+  preview.removeAttribute('src');
+  setPreviewVisible(false);
+  setChecker(false);
+  imgFile = null;
+  outBlob = null;
+  imgFilter = 'none';
+  filterSel.value = 'none';
+  preview.classList.remove('filter-warm', 'filter-cool', 'filter-mono');
+  imgInput.value = '';
+  downloadPng.disabled = true;
+  bgBtn.disabled = false;
+  bgProgress.classList.add('hidden');
+  bgBar.style.width = '0%';
+  bgStatus.textContent = DEFAULT_BG_TEXT;
+};
+
+/* --- filter (never touches the `hidden` class) --- */
+filterSel.onchange = e => { imgFilter = e.target.value; applyFilter(); };
+
+/* --- download --- */
+downloadPng.onclick = () => {
+  if (!outBlob) return;
+  const url = URL.createObjectURL(outBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'vision-ai-studio-background-removed.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
+
+/* ------------------------------------------------------------
+   Background removal
+   - real library (@imgly/background-removal) instead of the
+     non-existent @bg0/browser that made the app hang
+   - big images are downscaled first (main freeze source)
+   - module load has a timeout, whole flow is cancellable
+   ------------------------------------------------------------ */
+const BG_CDN   = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1/dist/index.mjs';
+const BG_ASSET = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1/dist/';
+const MAX_DIM  = 1600;
+
+let bgModule = null;
+
+async function loadBgModule() {
+  if (bgModule) return bgModule;
+  const load = import(/* webpackIgnore: true */ BG_CDN);
+  const timeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('Timed out loading the background-removal engine. Check your connection and retry.')), 45000)
+  );
+  bgModule = await Promise.race([load, timeout]);
+  return bgModule;
+}
+
+async function shrinkImage(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const { width: w, height: h } = bitmap;
+    const scale = Math.min(1, MAX_DIM / Math.max(w, h));
+    if (scale >= 1) { if (bitmap.close) bitmap.close(); return file; }
+    const cw = Math.round(w * scale);
+    const ch = Math.round(h * scale);
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(bitmap, 0, 0, cw, ch);
+    if (bitmap.close) bitmap.close();
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    return blob || file;
+  } catch (e) {
+    return file; // unsupported format — let the model try the original
+  }
+}
+
+bgBtn.onclick = async () => {
+  if (!imgFile) { toast('Upload an image first.'); return; }
+
+  const token = ++bgToken;
+  bgBtn.disabled = true;
+  downloadPng.disabled = true;
+  bgProgress.classList.remove('hidden');
+  bgBar.style.width = '3%';
+  setChecker(false);
+  bgStatus.textContent = 'Preparing image…';
+
+  try {
+    const input = await shrinkImage(imgFile);
+    if (token !== bgToken) return;
+
+    bgBar.style.width = '8%';
+    bgStatus.textContent = 'Loading the free background-removal engine (first run downloads the model)…';
+
+    const mod = await loadBgModule();
+    if (token !== bgToken) return;
+
+    const removeBackground =
+      mod.removeBackground ||
+      (mod.default && mod.default.removeBackground) ||
+      mod.default;
+    if (typeof removeBackground !== 'function') {
+      throw new Error('the background-removal engine did not load correctly');
+    }
+
+    bgBar.style.width = '15%';
+
+    const blob = await removeBackground(input, {
+      publicPath: BG_ASSET,
+      output: { format: 'image/png' },
+      progress: (key, current, total) => {
+        if (token !== bgToken) return;
+        if (typeof current === 'number' && typeof total === 'number' && total > 0) {
+          const pct = Math.min(96, 15 + (current / total) * 80);
+          bgBar.style.width = pct.toFixed(0) + '%';
+        }
+        bgStatus.textContent = 'Working on-device: ' + (key || 'processing') + '…';
+      }
+    });
+
+    if (token !== bgToken) return;
+    if (!(blob instanceof Blob)) throw new Error('the engine returned an unexpected result');
+
+    outBlob = blob;
+    revokeImgUrl();
+    imgUrl = URL.createObjectURL(blob);
+    preview.src = imgUrl;
+    setPreviewVisible(true);
+    setChecker(true);
+    applyFilter();
+
+    bgBar.style.width = '100%';
+    bgStatus.textContent = 'Background removed on this device. Your transparent PNG is ready.';
+    downloadPng.disabled = false;
+  } catch (err) {
+    if (token !== bgToken) return;
+    console.error(err);
+    bgStatus.textContent = 'Background removal failed: ' +
+      (err && err.message ? err.message : String(err)) +
+      ' — try a smaller image or a Chromium-based browser. No paid service was contacted.';
+    bgBar.style.width = '0%';
+  } finally {
+    if (token === bgToken) {
+      bgBtn.disabled = false;
+      setTimeout(() => { if (token === bgToken) bgProgress.classList.add('hidden'); }, 1400);
+    }
+  }
+};
+
+/* --- AI assistant placeholders --- */
+$('generateBtn').onclick = () => {
+  const w = $('workflow').value;
+  if (w === 'Remove background') {
+    toast('Use “Remove background” in the image workspace.');
+  } else {
+    toast(w + ' is not available in free-only local mode. No paid service will be called.');
+  }
+};
+$('enhanceBtn').onclick = () => {
+  const p = $('prompt');
+  const v = p.value.trim();
+  if (!v) { toast('Write a short description first.'); return; }
+  p.value = 'Create a high-quality image of ' + v +
+    '. Clear subject, balanced composition, detailed textures, natural lighting, professional finish.';
+};
+
+/* ============================================================
+   VIDEO STUDIO
+   ============================================================ */
+const video        = $('videoPreview');
+const videoPh      = $('videoPlaceholder');
+const captionEl    = $('captionOverlay');
+const videoInput   = $('videoInput');
+const videoInfo    = $('videoInfo');
+const exportProg   = $('exportProgress');
+const exportBar    = $('exportProgressBar');
+const exportStatus = $('exportStatus');
+const exportBtn    = $('exportBtn');
+
+const vs = {
+  file: null,
+  url: null,
+  duration: 0,
+  inPoint: 0,
+  outPoint: 0,
+  splits: [],
+  speed: 1,
+  fadeIn: 0,
+  fadeOut: 0,
+  volume: 1,
+  muted: false,
+  voiceover: false
+};
+
+let exporting = false;
+
+/* --- tool switcher --- */
+document.querySelectorAll('#videoToolTabs .tool').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#videoToolTabs .tool').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.toolpanel').forEach(p => {
+      p.classList.toggle('active', p.dataset.panel === btn.dataset.tool);
+    });
+  });
+});
+
+/* --- helpers --- */
+function updateVideoInfo() {
+  if (!vs.file) { videoInfo.textContent = 'No clip loaded yet.'; return; }
+  videoInfo.textContent =
+    vs.file.name + ' · ' + vs.duration.toFixed(1) + 's · ' +
+    (video.videoWidth || '?') + '×' + (video.videoHeight || '?') +
+    ' · trim ' + vs.inPoint.toFixed(1) + 's → ' + vs.outPoint.toFixed(1) + 's';
+}
+
+function syncTrimControls() {
+  const d = vs.duration || 0;
+  const inR = $('inRange'), outR = $('outRange');
+  inR.max = d; outR.max = d;
+  inR.step = 0.1; outR.step = 0.1;
+  inR.value = vs.inPoint;
+  outR.value = vs.outPoint;
+  $('inLabel').textContent = vs.inPoint.toFixed(2) + 's';
+  $('outLabel').textContent = vs.outPoint.toFixed(2) + 's';
+  $('trimInfo').textContent = d
+    ? 'Clip length ' + d.toFixed(2) + 's · selected segment ' + Math.max(0, vs.outPoint - vs.inPoint).toFixed(2) + 's.'
+    : 'Upload a clip to enable trimming.';
+}
+
+function segments() {
+  if (!vs.duration) return [];
+  const pts = [0, ...vs.splits.filter(s => s > 0 && s < vs.duration), vs.duration];
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) out.push([pts[i], pts[i + 1]]);
+  return out;
+}
+
+function renderSegments() {
+  const sel = $('segmentSelect');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  const segs = segments();
+  if (!segs.length) {
+    sel.innerHTML = '<option value="">No clip</option>';
+    return;
+  }
+  segs.forEach(([a, b], i) => {
+    const o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = 'Segment ' + (i + 1) + ': ' + a.toFixed(2) + 's → ' + b.toFixed(2) + 's';
+    sel.appendChild(o);
+  });
+  if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+}
+
+function seekPreview(t) {
+  const max = Math.max(0, (vs.duration || 0) - 0.05);
+  try { video.currentTime = Math.max(0, Math.min(t, max)); } catch (e) {}
+}
+
+/* --- upload / clear --- */
+$('videoUploadBtn').onclick = () => {
+  if (exporting) { toast('Wait for the current export to finish.'); return; }
+  videoInput.click();
+};
+
+video.addEventListener('error', () => {
+  if (!vs.file) return;
+  toast('That video could not be decoded by this browser.');
+});
+
+videoInput.onchange = () => {
+  const f = videoInput.files && videoInput.files[0];
+  if (!f) return;
+  if (!f.type.startsWith('video/')) { toast('Please choose a video file.'); return; }
+
+  if (vs.url) URL.revokeObjectURL(vs.url);
+  vs.file = f;
+  vs.url = URL.createObjectURL(f);
+  vs.splits = [];
+  vs.inPoint = 0;
+  vs.outPoint = 0;
+
+  video.onloadedmetadata = () => {
+    vs.duration = isFinite(video.duration) ? video.duration : 0;
+    vs.inPoint = 0;
+    vs.outPoint = vs.duration;
+    video.playbackRate = vs.speed;
+    video.volume = vs.volume;
+    video.muted = vs.muted;
+    syncTrimControls();
+    renderSegments();
+    updateVideoInfo();
+    exportStatus.textContent = '';
+    exportProg.classList.add('hidden');
+  };
+
+  video.src = vs.url;
+  video.classList.remove('hidden');
+  videoPh.classList.add('hidden');
+  video.load();
+};
+
+$('clearVideoBtn').onclick = () => {
+  if (exporting) { toast('Wait for the current export to finish.'); return; }
+  video.onloadedmetadata = null;
+  video.pause();
+  video.removeAttribute('src');
+  try { video.load(); } catch (e) {}
+  video.classList.add('hidden');
+  videoPh.classList.remove('hidden');
+  if (vs.url) URL.revokeObjectURL(vs.url);
+  vs.url = null; vs.file = null; vs.duration = 0;
+  vs.inPoint = 0; vs.outPoint = 0; vs.splits = [];
+  videoInput.value = '';
+  captionEl.classList.add('hidden');
+  $('captionText').value = '';
+  exportStatus.textContent = '';
+  exportProg.classList.add('hidden');
+  syncTrimControls();
+  renderSegments();
+  updateVideoInfo();
+};
+
+/* --- trim --- */
+$('inRange').oninput = e => {
+  vs.inPoint = Math.min(parseFloat(e.target.value) || 0, Math.max(0, vs.outPoint - 0.1));
+  syncTrimControls();
+};
+$('inRange').onchange = () => seekPreview(vs.inPoint);
+
+$('outRange').oninput = e => {
+  vs.outPoint = Math.max(parseFloat(e.target.value) || 0, vs.inPoint + 0.1);
+  syncTrimControls();
+};
+$('outRange').onchange = () => seekPreview(vs.outPoint);
+
+$('setInBtn').onclick = () => {
+  if (!vs.duration) { toast('Upload a clip first.'); return; }
+  vs.inPoint = Math.min(video.currentTime, Math.max(0, vs.outPoint - 0.1));
+  syncTrimControls();
+};
+$('setOutBtn').onclick = () => {
+  if (!vs.duration) { toast('Upload a clip first.'); return; }
+  vs.outPoint = Math.max(video.currentTime, vs.inPoint + 0.1);
+  syncTrimControls();
+};
+
+$('splitBtn').onclick = () => {
+  if (!vs.duration) { toast('Upload a clip first.'); return; }
+  const t = video.currentTime;
+  if (t <= 0.1 || t >= vs.duration - 0.1) {
+    toast('Move the playhead away from the start/end first.');
+    return;
+  }
+  if (!vs.splits.some(s => Math.abs(s - t) < 0.15)) vs.splits.push(t);
+  vs.splits.sort((a, b) => a - b);
+  renderSegments();
+  toast('Split added at ' + t.toFixed(2) + 's');
+};
+
+$('clearSplitsBtn').onclick = () => {
+  vs.splits = [];
+  renderSegments();
+  toast('Splits cleared.');
+};
+
+$('segmentSelect').onchange = e => {
+  const segs = segments();
+  const s = segs[parseInt(e.target.value, 10)];
+  if (!s) return;
+  vs.inPoint = s[0];
+  vs.outPoint = s[1];
+  syncTrimControls();
+  seekPreview(s[0]);
+};
+
+/* --- captions --- */
+function updateCaption() {
+  const txt = $('captionText').value.trim();
+  if (!txt) { captionEl.classList.add('hidden'); return; }
+  captionEl.textContent = txt;
+  captionEl.classList.remove('hidden');
+  captionEl.style.fontSize = $('captionSize').value + 'px';
+  captionEl.style.color = $('captionColor').value;
+  const pos = $('captionPos').value;
+  captionEl.style.top = pos === 'top' ? '12px' : pos === 'middle' ? '50%' : 'auto';
+  captionEl.style.bottom = pos === 'bottom' ? '12px' : 'auto';
+  captionEl.style.transform = pos === 'middle' ? 'translateY(-50%)' : 'none';
+}
+['captionText', 'captionSize', 'captionPos', 'captionColor'].forEach(id => {
+  const el = $(id);
+  el.addEventListener('input', updateCaption);
+  el.addEventListener('change', updateCaption);
+});
+
+/* --- speed --- */
+$('speedSelect').onchange = e => {
+  vs.speed = parseFloat(e.target.value) || 1;
+  video.playbackRate = vs.speed;
+};
+
+/* --- transitions --- */
+$('fadeIn').oninput = e => {
+  vs.fadeIn = parseFloat(e.target.value) || 0;
+  $('fadeInLabel').textContent = vs.fadeIn.toFixed(1) + 's';
+};
+$('fadeOut').oninput = e => {
+  vs.fadeOut = parseFloat(e.target.value) || 0;
+  $('fadeOutLabel').textContent = vs.fadeOut.toFixed(1) + 's';
+};
+
+/* --- audio --- */
+$('volumeRange').oninput = e => {
+  vs.volume = parseFloat(e.target.value);
+  video.volume = vs.volume;
+};
+$('muteToggle').onchange = e => {
+  vs.muted = e.target.checked;
+  video.muted = vs.muted;
+};
+$('voiceoverToggle').onchange = e => { vs.voiceover = e.target.checked; };
+
+/* ------------------------------------------------------------
+   Export (canvas + MediaRecorder, real time)
+   ------------------------------------------------------------ */
+function pickMime() {
+  if (!window.MediaRecorder) return '';
+  const list = [
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm;codecs=h264,opus',
+    'video/webm',
+    'video/mp4'
+  ];
+  for (const m of list) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+  }
+  return '';
+}
+
+function seekAndWait(t) {
+  return new Promise(resolve => {
+    if (Math.abs(video.currentTime - t) < 0.02) { resolve(); return; }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      video.removeEventListener('seeked', finish);
+      resolve();
+    };
+    video.addEventListener('seeked', finish);
+    try { video.currentTime = t; } catch (e) { finish(); }
+    setTimeout(finish, 1500);
+  });
+}
+
+function addToGallery(blob, mime) {
+  const gallery = $('gallery');
+  const url = URL.createObjectURL(blob);
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const v = document.createElement('video');
+  v.src = url;
+  v.controls = true;
+  v.playsInline = true;
+  v.preload = 'metadata';
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.className = 'btn';
+  a.textContent = '⤓ Download';
+  a.download = 'vision-ai-studio-export-' + Date.now() + (mime && mime.indexOf('mp4') > -1 ? '.mp4' : '.webm');
+
+  card.appendChild(v);
+  card.appendChild(a);
+  gallery.prepend(card);
+}
+
+exportBtn.onclick = async () => {
+  if (exporting) return;
+  if (!vs.file) { toast('Upload a video first.'); return; }
+  if (!window.MediaRecorder) { toast('This browser cannot export video (MediaRecorder unavailable).'); return; }
+
+  const start = vs.inPoint;
+  const end = vs.outPoint;
+  if (!(end - start > 0.2)) { toast('Select a segment longer than 0.2s.'); return; }
+
+  exporting = true;
+  exportBtn.disabled = true;
+  exportProg.classList.remove('hidden');
+  exportBar.style.width = '0%';
+  exportStatus.textContent = 'Preparing export…';
+
+  let voiceStream = null;
+  let recorder = null;
+  let rafId = 0;
+  let safety = 0;
+  let stopped = false;
+
+  try {
+    video.pause();
+    video.playbackRate = vs.speed;
+    video.volume = vs.volume;
+    video.muted = vs.muted;
+
+    /* ---- output size ---- */
+    const srcW = video.videoWidth || 640;
+    const srcH = video.videoHeight || 360;
+    const mode = $('resSelect').value;
+    let outH = mode === 'source' ? srcH : Math.min(srcH, parseInt(mode, 10));
+    let outW = Math.round(srcW * (outH / srcH));
+    outW -= outW % 2;
+    outH -= outH % 2;
+    if (outW < 2 || outH < 2) throw new Error('the video has an invalid size');
+
+    const fps = parseInt($('fpsSelect').value, 10) || 30;
+    const bitrate = parseInt($('bitrateSelect').value, 10) || 3000000;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    /* ---- media streams ---- */
+    const stream = canvas.captureStream(fps);
+
+    // original audio
+    try {
+      const cap = video.captureStream
+        ? video.captureStream()
+        : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+      if (cap) cap.getAudioTracks().forEach(t => stream.addTrack(t));
+    } catch (e) { /* export without original audio */ }
+
+    // optional voiceover
+    if (vs.voiceover) {
+      try {
+        voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceStream.getAudioTracks().forEach(t => stream.addTrack(t));
+      } catch (e) {
+        toast('Microphone unavailable — exporting without voiceover.');
+      }
+    }
+
+    /* ---- recorder ---- */
+    const mime = pickMime();
+    const recOptions = { videoBitsPerSecond: bitrate };
+    if (mime) recOptions.mimeType = mime;
+    recorder = new MediaRecorder(stream, recOptions);
+
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+
+    const finished = new Promise(resolve => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] }));
+    });
+
+    /* ---- export state ---- */
+    const captionText = $('captionText').value.trim();
+    const captionSize = parseInt($('captionSize').value, 10) || 32;
+    const captionPos = $('captionPos').value;
+    const captionColor = $('captionColor').value;
+    const fadeIn = vs.fadeIn;
+    const fadeOut = vs.fadeOut;
+
+    const stopExport = () => {
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(rafId);
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) {}
+      try { video.pause(); } catch (e) {}
+    };
+
+    const drawFrame = () => {
+      if (stopped) return;
+
+      const elapsed = video.currentTime - start;
+      const total = end - start;
+
+      ctx.drawImage(video, 0, 0, outW, outH);
+
+      // fades
+      let alpha = 0;
+      if (fadeIn > 0 && elapsed < fadeIn) alpha = Math.max(alpha, 1 - elapsed / fadeIn);
+      if (fadeOut > 0 && total - elapsed < fadeOut) alpha = Math.max(alpha, 1 - (total - elapsed) / fadeOut);
+      if (alpha > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, alpha).toFixed(3) + ')';
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      // caption
+      if (captionText) {
+        const size = Math.max(12, Math.round(captionSize * (outH / 540)));
+        ctx.font = '700 ' + size + 'px Inter, system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const pad = Math.round(outH * 0.06);
+        const y = captionPos === 'top'
+          ? pad + size / 2
+          : captionPos === 'middle'
+            ? outH / 2
+            : outH - pad - size / 2;
+        ctx.lineWidth = Math.max(2, size / 9);
+        ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+        ctx.strokeText(captionText, outW / 2, y, outW * 0.9);
+        ctx.fillStyle = captionColor;
+        ctx.fillText(captionText, outW / 2, y, outW * 0.9);
+      }
+
+      const pct = Math.min(99, (elapsed / Math.max(total, 0.001)) * 100);
+      exportBar.style.width = pct.toFixed(0) + '%';
+      exportStatus.textContent =
+        'Recording ' + Math.max(0, elapsed).toFixed(1) + 's / ' + total.toFixed(1) + 's (real time)';
+
+      if (video.currentTime >= end - 0.02 || video.ended) { stopExport(); return; }
+      rafId = requestAnimationFrame(drawFrame);
+    };
+
+    /* ---- run ---- */
+    await seekAndWait(start);
+    await new Promise(r => setTimeout(r, 80));
+
+    recorder.start(1000);
+    try { await video.play(); } catch (e) { /* autoplay policies */ }
+
+    rafId = requestAnimationFrame(drawFrame);
+
+    // watchdog: media time / speed + generous buffer
+    const realTime = ((end - start) / Math.max(vs.speed, 0.1)) * 1000;
+    safety = setTimeout(stopExport, realTime + 10000);
+
+    const blob = await finished;
+    clearTimeout(safety);
+
+    if (!blob || !blob.size) throw new Error('the recorder produced an empty file');
+
+    addToGallery(blob, mime);
+    exportBar.style.width = '100%';
+    exportStatus.textContent =
+      'Export complete: ' + (blob.size / 1048576).toFixed(2) + ' MB. Saved to Projects.';
+    toast('Export finished — check Projects.');
+  } catch (err) {
+    console.error(err);
+    clearTimeout(safety);
+    exportStatus.textContent = 'Export failed: ' + (err && err.message ? err.message : String(err));
+    toast('Export failed — see the status line for details.');
+    try { video.pause(); } catch (e) {}
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
+  } finally {
+    if (voiceStream) voiceStream.getTracks().forEach(t => t.stop());
+    exporting = false;
+    exportBtn.disabled = false;
+    setTimeout(() => exportProg.classList.add('hidden'), 1500);
+  }
+};
+
+/* ============================================================
+   Service worker
+   ============================================================ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
