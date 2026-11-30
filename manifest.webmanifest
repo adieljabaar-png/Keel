@@ -1,0 +1,12 @@
+{
+  "name": "Vision AI Studio",
+  "short_name": "Vision Studio",
+  "description": "Creative image and video workspace",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
