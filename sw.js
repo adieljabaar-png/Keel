@@ -1,5 +1,11 @@
 /* Vision AI Studio — Service Worker
  *
+ * v5 changes:
+ *  - Bumped cache version so the new manifest + updated app replace old caches.
+ * v4 changes:
+ *  - Bumped cache version so old v3 caches are cleared.
+ *  - Caches index_fixed.html (the real app file), not just index.html.
+ *  - Never intercepts sw_10.js itself, so the worker can update.
  * v3 changes:
  *  - Network-first for navigations, so the app actually updates.
  *  - Stale-while-revalidate for same-origin assets.
@@ -11,7 +17,7 @@
  *  - A real offline page instead of a broken app shell.
  */
 
-const VERSION       = 'vision-ai-studio-pwa-v3';
+const VERSION       = 'vision-ai-studio-pwa-v5';
 const CORE_CACHE    = VERSION + '-core';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const CDN_CACHE     = VERSION + '-cdn';
@@ -19,6 +25,8 @@ const CDN_CACHE     = VERSION + '-cdn';
 const CORE = [
   './',
   './index.html',
+  './index_fixed.html',
+  './sw_10.js',
   './manifest.webmanifest',
   './icon.svg'
 ];
@@ -75,7 +83,7 @@ self.addEventListener('fetch', event => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
   // Never intercept the worker itself, or it can never update.
-  if (url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/sw_10.js') || url.pathname.endsWith('/sw_5.js')) return;
 
   // Range requests = video/audio streaming; let the browser handle them.
   if (req.headers.has('range')) return;
@@ -116,6 +124,7 @@ async function handleNavigate(req) {
   } catch (err) {
     const cache = await caches.open(CORE_CACHE);
     return (await cache.match(req)) ||
+           (await cache.match(new Request('./index_fixed.html'))) ||
            (await cache.match(new Request('./index.html'))) ||
            (await cache.match(new Request('./'))) ||
            offlinePage();
