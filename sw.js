@@ -1,5 +1,10 @@
 /* Vision AI Studio — Service Worker
  *
+ * v6 changes:
+ *  - Background removal: model files come from staticimgly.com, which is now
+ *    cached too, and the CDN cache can hold the whole model (was capped at 40
+ *    entries, which could evict model chunks mid-download).
+ *  - A failed/oversized CDN response can no longer break the page.
  * v5 changes:
  *  - Bumped cache version so the new manifest + updated app replace old caches.
  * v4 changes:
@@ -17,7 +22,7 @@
  *  - A real offline page instead of a broken app shell.
  */
 
-const VERSION       = 'vision-ai-studio-pwa-v5';
+const VERSION       = 'vision-ai-studio-pwa-v6';
 const CORE_CACHE    = VERSION + '-core';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const CDN_CACHE     = VERSION + '-cdn';
@@ -37,10 +42,11 @@ const CORE = [
 const CDN_HOSTS = new Set([
   'cdn.jsdelivr.net',
   'esm.sh',
-  'unpkg.com'
+  'unpkg.com',
+  'staticimgly.com'
 ]);
 
-const CDN_MAX_ENTRIES     = 40;
+const CDN_MAX_ENTRIES     = 400;
 const RUNTIME_MAX_ENTRIES = 60;
 
 /* ------------------------------------------------------------------ */
