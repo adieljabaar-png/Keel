@@ -1,0 +1,7 @@
+/* Vision AI Studio shell cache. Project persistence is handled in IndexedDB;
+   this worker never clears or modifies user project data. */
+const CACHE='vision-ai-studio-shell-20261202-beatsclips-v1';
+const SHELL=['./','./index.html','./manifest.webmanifest'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const url of SHELL){try{await cache.add(url)}catch(_){}}await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('vision-ai-studio-shell-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})()));
+self.addEventListener('fetch',event=>{const req=event.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;if(req.mode==='navigate'){event.respondWith((async()=>{try{const fresh=await fetch(req);const cache=await caches.open(CACHE);cache.put(req,fresh.clone()).catch(()=>{});return fresh;}catch(_){const cache=await caches.open(CACHE);return await cache.match(req)||await cache.match('./index.html')||await cache.match('./');}})());return;}event.respondWith((async()=>{const cache=await caches.open(CACHE);const hit=await cache.match(req);if(hit){fetch(req).then(res=>{if(res.ok)cache.put(req,res.clone());}).catch(()=>{});return hit;}try{const res=await fetch(req);if(res.ok)cache.put(req,res.clone());return res;}catch(_){return Response.error();}})());});

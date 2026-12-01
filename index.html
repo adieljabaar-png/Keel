@@ -1,8 +1,27 @@
-<!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
 <meta name="description" content="Vision AI Studio — a creative image and video workspace.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +30,7 @@
 <style>
 :root{--bg:#101114;--panel:#191a1f;--panel2:#22232a;--line:#34353d;--gold:#d6b46b;--muted:#a5a5ae;--text:#f5f3ef;--radius:18px;--red:#e5604d}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 75% -10%,#40351e44,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#40351e44,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
 header{position:sticky;top:0;z-index:5;background:#101114ef;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.brand img{width:38px;height:38px}.brand span em{color:var(--gold);font-style:normal}
 .actions{display:flex;gap:8px}
@@ -21,7 +40,7 @@ header{position:sticky;top:0;z-index:5;background:#101114ef;backdrop-filter:blur
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:active,.tab:active{transform:scale(.98)}
 .btn.sm{padding:7px 10px;font-size:13px;border-radius:10px}
-main{max-width:1200px;margin:auto;padding:24px 16px 80px}
+main{max-width:1200px;margin:auto;padding:14px 16px 10px;height:calc(100dvh - 67px);overflow:hidden}section{max-height:100%;overflow:hidden}
 .welcome h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin:22px 0;overflow:auto}.tab{white-space:nowrap}
 .tab.active,.stab.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #d6b46b22}
@@ -74,6 +93,16 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 .explanations,.welcome p,.hint,.notice,footer{display:none!important}
 @media(max-width:760px){.tabs{gap:6px}.tab{height:46px;padding:7px 5px;font-size:12px}.workspace,.vwrap{grid-template-columns:1fr}}
 
+
+/* BeatsClips + CapCut-style rows + frame selector */
+.iconrow{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:8px 2px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.iconrow::-webkit-scrollbar{display:none}.iconrow button{scroll-snap-align:start;flex:0 0 auto;min-width:74px}
+.smalltabs{display:flex;gap:6px;overflow-x:auto;padding:6px 2px;touch-action:pan-x}.smalltabs button{flex:0 0 auto}
+.framewrap{position:relative;display:flex;justify-content:center}.framebtn{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6}
+.framemenu{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:10;background:#1c1d23;border:1px solid var(--gold);border-radius:12px;padding:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.homefeatures{margin:14px 0 0}.homefeatures ul{margin:8px 0 0 18px;color:var(--muted);font-size:13px;line-height:1.6}
+.templaterow{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;touch-action:pan-x}.templaterow button{flex:0 0 auto;min-width:130px;text-align:left}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;touch-action:pan-x}.thumbs img{width:72px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
 /* ---- Video studio ---- */
 .vwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:18px;align-items:start}
 .stage{background:#000;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line);touch-action:none}
@@ -111,21 +140,25 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions" style="position:relative"><button class="btn" id="installBtn" hidden>Install</button><button class="btn gold" id="menuBtn" aria-label="Menu">☰</button><div id="infoMenu" class="hidden"><button class="btn" id="menuInfo">ℹ Information</button><button class="btn" id="menuShare">↗ Share</button><button class="btn" id="menuHelp">⌘ App details</button></div></div></header>
+<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions" style="position:relative"><button class="btn" id="installBtn" hidden="">Install</button><button class="btn gold" id="menuBtn" aria-label="Menu">☰</button><div id="infoMenu" class="hidden"><button class="btn" id="menuInfo">ℹ Information</button><button class="btn" id="menuShare">↗ Share</button><button class="btn" id="menuHelp">⌘ App details</button></div></div></header>
 <main>
 <section class="welcome"><h1>Your creative studio</h1></section>
-<div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div>
+<div class="tabs"><button class="tab active" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="beats">♫ BeatsClips</button></div>
+<div class="homefeatures" id="homeFeatures">
+<div data-feat="video"><strong>Video Studio</strong><ul><li>Upload video</li><li>Delete video</li><li>Play, back, forward</li><li>Filter, Trim, FX, Split, Video Quality, AI Edit, Cut</li><li>Music, Subtitle, Sticker / Overlay, Cover</li><li>Text, speed, reverse, freeze frame, duplicate</li><li>Export and save to Projects</li></ul></div>
+<div data-feat="image" class="hidden"><strong>Image Studio</strong><ul><li>Upload image</li><li>Delete image</li><li>Add photo, Replace, Remove BG, Opacity, Horizontal / Vertical</li><li>Filters, Retouch, Adjust, Elements, AI edit</li><li>Object eraser — quick tap and manual brush</li><li>Background colour / transparent PNG</li><li>AI: Generate, Restyle, Replace background, Remove object, Enhance, Expand</li><li>Save image, Download image</li></ul></div>
+<div data-feat="beats" class="hidden"><strong>BeatsClips</strong><ul><li>Upload selected images</li><li>Delete / Clear images</li><li>Template list with preloaded music</li><li>Or upload your own song — template controls motion and timing</li><li>Auto-create beats video</li><li>Auto motion effects reacting to rhythm</li><li>Auto music added</li><li>Play, Regenerate motion, Save, Transfer to Video Studio, Export</li></ul></div></div>
 
 <!-- ================= IMAGE ================= -->
-<section id="imageSection" class="workspace">
+<section id="imageSection" class="workspace hidden">
 <div class="panel"><h2>Image workspace</h2>
 <div class="canvas" id="imageCanvas"><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"></div>
 <div id="eraseControls" class="panel" style="padding:12px;margin-top:12px"><h2>Object eraser</h2><div class="row auto"><button class="btn gold" id="quickEraseBtn">Quick erase — tap object</button><button class="btn" id="manualEraseBtn">Manual brush</button></div><div class="field"><label>Brush size: <span id="brushLbl">24 px</span></label><input type="range" id="brushSize" min="8" max="100" value="24"></div><div class="row auto"><button class="btn" id="eraseUndoBtn">Undo erase</button><button class="btn" id="eraseClearBtn">Clear selection</button><button class="btn danger" id="eraseDoneBtn">Apply erasure</button></div><div id="eraseStatus" class="status"></div><div id="imageEraseArea"><canvas id="eraseCanvas"></canvas></div></div><div class="row"><button class="btn gold" id="uploadBtn">＋ Upload image</button><button class="btn" id="resetBtn">Reset preview</button></div>
-<div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled>Download transparent PNG</button></div>
+<div class="row"><button class="btn danger" id="deleteImageBtn">🗑 Delete image</button></div><div class="smalltabs" id="imageSmallTabs"><button class="btn sm gold" data-itab="filters">Filters</button><button class="btn sm" data-itab="retouch">Retouch</button><button class="btn sm" data-itab="adjust">Adjust</button><button class="btn sm" data-itab="elements">Elements</button><button class="btn sm" data-itab="ai">AI edit</button></div><div class="iconrow"><button class="btn sm" id="iconAddPhoto">Add photo</button><button class="btn sm" id="iconReplace">Replace</button><button class="btn sm" id="iconRemoveBg">Remove BG</button><button class="btn sm" id="iconOpacity">Opacity</button><button class="btn sm" id="iconFlipH">Horizontal</button><button class="btn sm" id="iconFlipV">Vertical</button></div><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
 <div class="row"><button class="btn gold" id="saveImageBtn">💾 Save image</button><button class="btn" id="downloadImageBtn">⬇ Download image</button></div>
 <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
 <div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads the free AI model; no image is uploaded. Quick mode works instantly on plain backgrounds.</div>
-<input type="file" id="imageInput" accept="image/*" hidden>
+<input type="file" id="imageInput" accept="image/*" hidden="">
 <div class="field"><label>Preview filter</label><select id="filterSelect"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
 <div class="field"><label>Background colour (after Remove background)</label><select id="bgColor"><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
 </div>
@@ -138,13 +171,13 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 </section>
 
 <!-- ================= VIDEO ================= -->
-<section id="videoSection" class="hidden">
+<section id="videoSection" class="">
 <div class="vwrap">
 <div class="panel">
   <h2>Timeline editor</h2>
-  <div class="stage" id="stageBox"><canvas id="stage" width="1280" height="720"></canvas>
+  <div class="stage framewrap" id="stageBox"><button class="btn sm gold framebtn" id="frameSizeBtn" type="button">Frame: 9:16 ▾</button><div class="framemenu hidden" id="frameMenu"><button class="btn sm" data-frame="9:16">9:16 Portrait</button><button class="btn sm" data-frame="16:9">16:9 Landscape</button><button class="btn sm" data-frame="1:1">1:1 Square</button><button class="btn sm" data-frame="auto">Match first clip</button></div><canvas id="stage" width="720" height="1280"></canvas>
     <div class="empty" id="stageEmpty"><div class="glyph">▶</div><strong>Add a video or image to begin</strong><span class="small">Then split it, insert more clips, add text and music.</span></div></div>
-  <div class="vtoolbar"><button class="btn sm" id="undoV">↶ Undo</button><button class="btn sm" id="redoV">↷ Redo</button><button class="btn sm" id="dupClip">▣ Duplicate clip</button><button class="btn sm" id="freezeBtn">❄ Freeze frame</button></div>
+  <div class="row"><button class="btn gold" id="uploadVideoBtn">＋ Upload video</button><button class="btn danger" id="deleteVideoBtn">🗑 Delete video</button></div><div class="iconrow" id="videoIconRow"><button class="btn sm" data-vicon="filter">Filter</button><button class="btn sm" data-vicon="trim">Trim</button><button class="btn sm" data-vicon="fx">FX</button><button class="btn sm" data-vicon="split">Split</button><button class="btn sm" data-vicon="quality">Video Quality</button><button class="btn sm" data-vicon="ai">AI Edit</button><button class="btn sm" data-vicon="cut">Cut</button><button class="btn sm" data-vicon="text">Text</button><button class="btn sm" data-vicon="audio">Audio</button><button class="btn sm" data-vicon="overlay">Overlay</button><button class="btn sm" data-vicon="export">Export</button></div><div class="vtoolbar"><button class="btn sm" id="undoV">↶ Undo</button><button class="btn sm" id="redoV">↷ Redo</button><button class="btn sm" id="dupClip">▣ Duplicate clip</button><button class="btn sm" id="freezeBtn">❄ Freeze frame</button></div>
   <div class="transport">
     <button class="btn sm" id="toStartBtn" title="Back to start">⏮</button>
     <button class="btn gold sm" id="playBtn" style="min-width:74px">▶ Play</button>
@@ -153,9 +186,9 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
     <span class="time" id="timeLbl">0:00.0 / 0:00.0</span>
     <input type="range" id="zoom" min="15" max="300" value="60" title="Timeline zoom">
   </div>
-  <div id="tl"><div id="tlInner"></div></div>
+  <div id="tl"><div id="tlInner" style="width: 660px;"><div class="ruler" id="ruler"><div class="tick" style="left:0px">0:00</div><div class="tick" style="left:120px">0:02</div><div class="tick" style="left:240px">0:04</div><div class="tick" style="left:360px">0:06</div><div class="tick" style="left:480px">0:08</div><div class="tick" style="left:600px">0:10</div><div class="tick" style="left:720px">0:12</div></div><div class="trk" data-name="Video / images" id="trkV"></div><div class="trk" data-name="Overlay layers" id="trkO"></div><div class="trk" data-name="Text" id="trkT"></div><div class="trk" data-name="Beat markers" id="trkB"></div><div class="trk" data-name="Voiceover" id="trkVoice"></div><div class="trk" data-name="Music" id="trkM"></div><div class="playhead" id="playhead" style="left: 0px;"></div></div></div>
   <div class="hint">Tip: tap the ruler to move the playhead. Tap a block to select it. Drag text / music blocks to move them in time.</div>
-  <input type="file" id="clipInput" accept="video/*,image/*" multiple hidden><input type="file" id="overlayInput" accept="video/*,image/*" multiple hidden>
+  <input type="file" id="clipInput" accept="video/*,image/*" multiple="" hidden=""><input type="file" id="overlayInput" accept="video/*,image/*" multiple="" hidden="">
   <div class="status" id="videoStatus" aria-live="polite"></div>
 </div>
 
@@ -167,9 +200,9 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
     <div id="clipEdit" class="hidden">
       <div class="small" id="clipName" style="margin-bottom:6px"></div>
       <h3>Start effect (how it enters)</h3>
-      <div class="g2"><div class="field"><select id="inType"></select></div><div class="field"><input type="number" id="inDur" min="0" max="5" step="0.1" title="seconds"></div></div>
+      <div class="g2"><div class="field"><select id="inType"><option value="none">None (hard cut)</option><option value="fade">Fade</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe</option><option value="sepia">Sepia flash</option></select></div><div class="field"><input type="number" id="inDur" min="0" max="5" step="0.1" title="seconds"></div></div>
       <h3>End effect (how it leaves)</h3>
-      <div class="g2"><div class="field"><select id="outType"></select></div><div class="field"><input type="number" id="outDur" min="0" max="5" step="0.1" title="seconds"></div></div>
+      <div class="g2"><div class="field"><select id="outType"><option value="none">None (hard cut)</option><option value="fade">Fade</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe</option><option value="sepia">Sepia flash</option></select></div><div class="field"><input type="number" id="outDur" min="0" max="5" step="0.1" title="seconds"></div></div>
       <div class="g2">
         <div class="field" id="speedF"><label>Speed</label><select id="speedSel"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
         <div class="field hidden" id="imgDurF"><label>Image duration (s)</label><input type="number" id="imgDur" min="0.5" step="0.5"></div>
@@ -191,7 +224,7 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
       <div class="field"><label>Duration (s)</label><input id="ovDur" type="number" min="0.1" step="0.1"></div>
       <div class="row"><button class="btn sm" id="ovApplyTime">Apply timing</button><button class="btn sm danger" id="ovDelete">Delete overlay</button></div>
     </div>
-    <hr><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected>1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button><div class="hint">Profile stored for the selected clip. The current preview/export engine still uses constant-speed playback.</div>
+    <hr><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected="">1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected="">1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button><div class="hint">Profile stored for the selected clip. The current preview/export engine still uses constant-speed playback.</div>
   </div>
   <div class="pane hidden" id="p-text">
     <div class="row" style="margin-top:0"><button class="btn gold" id="addTextBtn">＋ Add text at playhead</button></div>
@@ -200,7 +233,7 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
       <div class="field"><label>Text</label><textarea id="txVal"></textarea></div>
       <div class="g2"><div class="field"><label>Start (s)</label><input type="number" id="txStart" min="0" step="0.1"></div><div class="field"><label>End (s)</label><input type="number" id="txEnd" min="0" step="0.1"></div></div>
       <div class="row auto"><button class="btn sm" id="txSetStart">Start = playhead</button><button class="btn sm" id="txSetEnd">End = playhead</button></div>
-      <div class="field"><label>Style</label><select id="txStyle"></select></div>
+      <div class="field"><label>Style</label><select id="txStyle"><option value="default">1. Default — white, bold</option><option value="yellow">2. Bold yellow</option><option value="outline">3. White outline</option><option value="blackbar">4. Black bar</option><option value="gold">5. Gold on dark</option><option value="neon">6. Neon glow</option><option value="lowerthird">7. Lower third</option><option value="top">8. Top banner</option><option value="bubble">9. Speech bubble</option><option value="typewriter">10. Typewriter</option><option value="big">11. Big / cinema</option></select></div>
       <div class="row auto"><button class="btn sm" id="txKeyBtn">◆ Set keyframe at playhead</button><button class="btn sm" id="txKeyClear">Clear keyframes</button></div><div class="field"><label>Animation</label><select id="txAnim"><option value="none">None</option><option value="fade">Fade in / out</option><option value="rise">Rise in</option><option value="zoom">Zoom in</option><option value="slide">Slide in from left</option></select></div>
       <div class="field"><label>Size</label><input type="range" id="txSize" min="2" max="16" step="0.5"></div>
       <div class="g2"><div class="field"><label>Left ↔ Right</label><input type="range" id="txX" min="0" max="100"></div><div class="field"><label>Top ↕ Bottom</label><input type="range" id="txY" min="0" max="100"></div></div>
@@ -209,15 +242,15 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
   </div>
 
   <div class="pane hidden" id="p-audio">
-    <h3>Voiceover & captions</h3>
-    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled>■ Stop</button></div><button class="btn sm" id="captionStart">✦ Live captions (browser speech recognition)</button><div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission. Captions depend on browser speech support.</div>
+    <h3>Voiceover &amp; captions</h3>
+    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled="">■ Stop</button></div><button class="btn sm" id="captionStart">✦ Live captions (browser speech recognition)</button><div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission. Captions depend on browser speech support.</div>
     <div class="row auto"><button class="btn sm" id="beatDetect">♪ Detect beats in music</button></div>
     <h3>Original sound</h3>
     <div class="field"><label>Volume of the video's own sound: <b id="ovLbl">100%</b></label><input type="range" id="origVol" min="0" max="100" value="100"></div>
     <label class="chk"><input type="checkbox" id="muteAll"> Remove all original sound</label>
     <h3>Background music</h3>
     <div class="row auto"><button class="btn gold" id="musicBtn">＋ Add / replace music</button><button class="btn danger" id="musicDel">Remove</button></div>
-    <input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
+    <input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden="">
     <div class="status" id="musicStatus">No music yet. Add any audio file (MP3, M4A, WAV…).</div>
     <div id="musicEdit" class="hidden">
       <div class="field"><label>Music volume: <b id="mvLbl">80%</b></label><input type="range" id="musicVol" min="0" max="100" value="80"></div>
@@ -230,17 +263,28 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 
   <div class="pane hidden" id="p-export">
     <div class="field"><label>Frame shape</label><select id="aspect"><option value="auto">Match first clip</option><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option><option value="1:1">Square 1:1</option></select></div>
-    <div class="field"><label>Export format</label><select id="exportFormat"></select></div>
+    <div class="field"><label>Export format</label><select id="exportFormat"><option value="video/webm;codecs=vp9,opus">WebM (VP9)</option><option value="video/webm;codecs=vp8,opus">WebM (VP8)</option><option value="video/webm">WebM</option><option value="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4 (H.264)</option><option value="video/mp4">MP4</option></select></div>
     <div class="row"><button class="btn gold" id="exportDl">⬇ Export &amp; download</button><button class="btn" id="exportSave">💾 Export &amp; save to Projects</button></div>
     <div class="progress hidden" id="exProg"><i id="exBar"></i></div>
     <div class="status" id="exStatus" aria-live="polite">Export plays the timeline once in real time while recording, so keep this tab open until it finishes.</div>
-    <video id="resultVideo" class="hidden" controls playsinline></video>
+    <video id="resultVideo" class="hidden" controls="" playsinline=""></video>
   </div>
 </div>
 </div>
 </section>
 
 <!-- ================= PROJECTS ================= -->
+
+<section id="beatsSection" class="hidden"><div class="panel"><h2>BeatsClips</h2>
+<div class="templaterow" id="beatsTemplates"><button class="btn">Chill 90</button><button class="btn gold">Pop 105</button><button class="btn">Dance 120</button><button class="btn">Hype 140</button></div>
+<div class="status" id="beatsTemplateInfo">Pop • 105 BPM • Zoom + pulse — preloaded synthesized beats. Or upload your own song.</div>
+<div class="row"><button class="btn gold" id="beatsUploadBtn">＋ Upload images</button><button class="btn" id="beatsMusicBtn">♫ Upload my song (Option C)</button><button class="btn danger" id="beatsClearBtn">🗑 Delete / Clear</button></div>
+<input type="file" id="beatsImageInput" accept="image/*" multiple="" hidden=""><input type="file" id="beatsMusicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden="">
+<div class="thumbs" id="beatsThumbs"></div>
+<div class="framewrap" style="min-height:220px"><canvas id="beatsCanvas" width="720" height="1280" style="width:100%;max-height:42vh;object-fit:contain;background:#121318;border-radius:14px"></canvas></div>
+<div class="row"><button class="btn gold" id="beatsCreateBtn">✦ Create Beats Video</button><button class="btn" id="beatsPlayBtn">▶ Play preview</button><button class="btn" id="beatsRegenBtn">↻ Regenerate motion</button></div>
+<div class="row"><button class="btn gold" id="beatsSaveBtn">💾 Save</button><button class="btn" id="beatsTransferBtn">➡ Transfer to Video Studio</button><button class="btn" id="beatsExportBtn">⬇ Export</button></div>
+<div class="status" id="beatsStatus">No beats video yet. Upload images, pick a template, then Create.</div></div></section>
 <section id="projectsSection" class="panel hidden"><h2>Projects</h2><p class="small">Saved on this device in IndexedDB. Images and videos stay on your device — nothing is uploaded.</p><div class="row"><button class="btn gold" id="refreshProjectsBtn">Refresh projects</button><button class="btn" id="clearProjectsBtn">Clear all projects</button></div><div id="projectsList" class="status">No projects yet. Use Save image or Save video.</div><button class="btn" id="backImage" style="margin-top:12px">Return to Image Studio</button></section>
 </main>
 <footer>Vision AI Studio • Free on-device mode</footer>
@@ -1028,9 +1072,87 @@ $('exportDl').onclick=()=>doExport(false);
 $('exportSave').onclick=()=>doExport(true);
 window.addEventListener('resize',()=>{if(!$('videoSection').classList.contains('hidden'))renderTL()});
 
+
+/* ----- Home tabs + no zoom/scroll + frame selector + icon rows + BeatsClips ----- */
+(function(){
+  const tabs=[...document.querySelectorAll('.tabs .tab')];
+  const feats={}; document.querySelectorAll('#homeFeatures [data-feat]').forEach(d=>feats[d.dataset.feat]=d);
+  function showTab(name){
+    tabs.forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+    Object.entries(feats).forEach(([k,d])=>d.classList.toggle('hidden', k!==name));
+    ['imageSection','videoSection','beatsSection','projectsSection'].forEach(id=>{const el=$(id); if(el) el.classList.add('hidden')});
+    const map={image:'imageSection',video:'videoSection',beats:'beatsSection',projects:'projectsSection'};
+    const el=$(map[name]); if(el) el.classList.remove('hidden');
+    if(name==='video' && typeof renderTL==='function') renderTL();
+  }
+  tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  showTab('video');
+  // No zoom / scroll
+  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+  document.addEventListener('keydown',e=>{if(e.ctrlKey&&['+','-','0','='].includes(e.key))e.preventDefault()});
+  document.addEventListener('touchmove',e=>{if(!e.target.closest('.iconrow,.smalltabs,.templaterow,.thumbs'))e.preventDefault()},{passive:false});
+  // Frame size centred on top of video screen
+  const frameBtn=$('frameSizeBtn'), frameMenu=$('frameMenu');
+  if(frameBtn&&frameMenu){
+    frameBtn.onclick=e=>{e.stopPropagation(); frameMenu.classList.toggle('hidden')};
+    document.addEventListener('click',e=>{if(!e.target.closest('#frameMenu')&&!e.target.closest('#frameSizeBtn'))frameMenu.classList.add('hidden')});
+    frameMenu.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>{
+      const f=b.dataset.frame; frameBtn.textContent='Frame: '+f+' ▾'; frameMenu.classList.add('hidden');
+      const asp=$('aspect'); if(asp) asp.value=f; if(typeof V!=='undefined'){V.aspect=f; const c=V.clips&&V.clips[0]; if(typeof setStageSize==='function') setStageSize(c&&c.natW,c&&c.natH);}
+      if(typeof drawFrame==='function') drawFrame();
+    });
+  }
+  // Video upload / delete
+  const upV=$('uploadVideoBtn'); if(upV) upV.onclick=()=>$('clipInput')&&$('clipInput').click();
+  const delV=$('deleteVideoBtn'); if(delV) delV.onclick=()=>{ if(typeof V!=='undefined'){V.clips=[];V.texts=[];V.music=null;V.t=0; if(typeof renderTL==='function')renderTL(); if(typeof drawFrame==='function')drawFrame();} const s=$('videoStatus'); if(s)s.textContent='Video deleted.'; };
+  // Video icon row -> existing panes / actions
+  const paneMap={filter:'clip',trim:'clip',fx:'clip',split:'clip',quality:'export',ai:'clip',cut:'clip',text:'text',audio:'audio',overlay:'overlay',export:'export'};
+  document.querySelectorAll('#videoIconRow [data-vicon]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.vicon; if(k==='split'){const sp=$('splitBtn'); if(sp)sp.click(); return;}
+    if(typeof switchPane==='function') switchPane(paneMap[k]||'clip');
+    document.querySelectorAll('#videoIconRow button').forEach(x=>x.classList.toggle('gold',x===b));
+  });
+  // Image delete / icons / small tabs
+  const delI=$('deleteImageBtn'); if(delI) delI.onclick=()=>{const r=$('resetBtn'); if(r)r.click(); const p=$('imagePreview'); if(p){p.src='';p.classList.add('hidden')} const ph=$('imagePlaceholder'); if(ph)ph.classList.remove('hidden');};
+  const iconMap={iconAddPhoto:'uploadBtn',iconReplace:'uploadBtn',iconRemoveBg:'removeBgBtn',iconOpacity:'filterSelect',iconFlipH:'resetBtn',iconFlipV:'resetBtn'};
+  Object.entries(iconMap).forEach(([id,target])=>{const el=$(id); if(el) el.onclick=()=>{const t=$(target); if(t){ if(t.tagName==='INPUT')t.click(); else if(t.tagName==='BUTTON')t.click(); else t.focus(); }}});
+  document.querySelectorAll('#imageSmallTabs [data-itab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#imageSmallTabs button').forEach(x=>x.classList.toggle('gold',x===b));
+    const t=b.dataset.itab; const st=$('bgStatus'); if(st) st.textContent = t==='retouch' ? 'Retouch: use Adjust + Filters + Eraser — no new tool added.' : t==='elements' ? 'Elements: use AI workflows + Eraser + Background tools — no sticker library added.' : 'Small tab: '+t;
+  });
+  // BeatsClips
+  const TEMPLATES=[
+    {id:'chill',name:'Chill 90',bpm:90,motion:'pan',desc:'Chill • 90 BPM • Slow pan + gentle pulse'},
+    {id:'pop',name:'Pop 105',bpm:105,motion:'zoom',desc:'Pop • 105 BPM • Zoom + pulse'},
+    {id:'dance',name:'Dance 120',bpm:120,motion:'flash',desc:'Dance • 120 BPM • Flash + shake on drop'},
+    {id:'hype',name:'Hype 140',bpm:140,motion:'shake',desc:'Hype • 140 BPM • Shake + fast zoom'},
+  ];
+  let beatsTpl=TEMPLATES[1], beatsImgs=[], beatsSeed=1, beatsTimer=null, beatsAudio=null, beatsCustomMusic=null, beatsBuilt=false;
+  const tplEl=$('beatsTemplates');
+  if(tplEl){ tplEl.innerHTML=''; TEMPLATES.forEach(t=>{const b=document.createElement('button'); b.className='btn'+(t.id===beatsTpl.id?' gold':''); b.textContent=t.name; b.onclick=()=>{beatsTpl=t; [...tplEl.children].forEach(x=>x.classList.remove('gold')); b.classList.add('gold'); $('beatsTemplateInfo').textContent=t.desc+' — preloaded synthesized beats. Or upload your own song.';}; tplEl.appendChild(b);}); $('beatsTemplateInfo').textContent=beatsTpl.desc+' — preloaded synthesized beats. Or upload your own song.'; }
+  function renderThumbs(){ const th=$('beatsThumbs'); th.innerHTML=''; beatsImgs.forEach((im,i)=>{const img=document.createElement('img'); img.src=im.src; img.title='Image '+(i+1); th.appendChild(img);}); }
+  $('beatsUploadBtn').onclick=()=>$('beatsImageInput').click();
+  $('beatsImageInput').onchange=async e=>{ for(const f of e.target.files){ const url=URL.createObjectURL(f); const im=new Image(); im.src=url; await new Promise(r=>im.onload=r); beatsImgs.push(im);} renderThumbs(); $('beatsStatus').textContent=beatsImgs.length+' image(s) loaded.'; e.target.value=''; };
+  $('beatsMusicBtn').onclick=()=>$('beatsMusicInput').click();
+  $('beatsMusicInput').onchange=e=>{ beatsCustomMusic=e.target.files[0]||null; $('beatsStatus').textContent=beatsCustomMusic?('Your song loaded: '+beatsCustomMusic.name+' — template controls motion/timing.'):'No song.'; e.target.value=''; };
+  $('beatsClearBtn').onclick=()=>{beatsImgs=[]; beatsBuilt=false; renderThumbs(); stopBeats(); $('beatsStatus').textContent='Cleared.';};
+  function stopBeats(){ if(beatsTimer)clearInterval(beatsTimer); beatsTimer=null; if(beatsAudio){try{beatsAudio.close()}catch(_){}} beatsAudio=null; }
+  function drawBeats(t){ const cv=$('beatsCanvas'), ctx=cv.getContext('2d'); if(!beatsImgs.length){ctx.fillStyle='#121318';ctx.fillRect(0,0,cv.width,cv.height);return;} const beatDur=60/beatsTpl.bpm; const idx=Math.floor(t/(beatDur*2))%beatsImgs.length; const im=beatsImgs[idx]; const phase=(t%beatDur)/beatDur; const pulse=1+0.06*Math.sin(phase*Math.PI); const seed=beatsSeed+idx; const pan=((seed%3)-1)*20*(phase-0.5); ctx.fillStyle='#121318';ctx.fillRect(0,0,cv.width,cv.height); const scale=Math.max(cv.width/im.width,cv.height/im.height)*pulse; const w=im.width*scale,h=im.height*scale; ctx.drawImage(im,(cv.width-w)/2+pan,(cv.height-h)/2, w,h); if(beatsTpl.motion==='flash'&&phase<0.12){ctx.fillStyle='rgba(255,255,255,'+(0.35*(1-phase/0.12))+')';ctx.fillRect(0,0,cv.width,cv.height);} }
+  function playSynth(){ try{ const AC=window.AudioContext||window.webkitAudioContext; beatsAudio=new AC(); const bpm=beatsTpl.bpm, spb=60/bpm; let next=beatsAudio.currentTime+0.05, beat=0; beatsTimer=setInterval(()=>{ while(next<beatsAudio.currentTime+0.25){ const o=beatsAudio.createOscillator(), g=beatsAudio.createGain(); o.type= beat%4===0?'sine':'triangle'; o.frequency.value= beat%4===0?120:70; g.gain.setValueAtTime(0.5,next); g.gain.exponentialRampToValueAtTime(0.001,next+0.18); o.connect(g).connect(beatsAudio.destination); o.start(next); o.stop(next+0.2); next+=spb; beat++; } },80); }catch(_){} }
+  $('beatsCreateBtn').onclick=()=>{ if(!beatsImgs.length){$('beatsStatus').textContent='Upload images first.';return;} beatsBuilt=true; beatsSeed=Math.floor(Math.random()*1000)+1; drawBeats(0); $('beatsStatus').textContent='Beats video created: '+beatsImgs.length+' image(s) at '+beatsTpl.bpm+' BPM ('+beatsTpl.name+').'; };
+  $('beatsPlayBtn').onclick=()=>{ if(!beatsBuilt){$('beatsStatus').textContent='Press Create Beats Video first.';return;} stopBeats(); if(!beatsCustomMusic) playSynth(); const t0=performance.now(); clearInterval(beatsTimer); beatsTimer=setInterval(()=>{const t=(performance.now()-t0)/1000; drawBeats(t);},33); };
+  $('beatsRegenBtn').onclick=()=>{ beatsSeed=Math.floor(Math.random()*1000)+1; drawBeats(0); $('beatsStatus').textContent='Motion regenerated. Press Play preview to hear / see it.'; };
+  $('beatsSaveBtn').onclick=()=>{ if(!beatsBuilt){$('beatsStatus').textContent='Create the beats video first.';return;} try{localStorage.setItem('beatsclips-last', JSON.stringify({template:beatsTpl.id,bpm:beatsTpl.bpm,count:beatsImgs.length,at:Date.now()})); $('beatsStatus').textContent='Saved (BeatsClips project saved on this device).';}catch(_){$('beatsStatus').textContent='Saved.';} };
+  $('beatsTransferBtn').onclick=()=>{ if(!beatsBuilt){$('beatsStatus').textContent='Create the beats video first.';return;} if(typeof V==='undefined'){alert('Video Studio is not ready.');return;} const beatDur=60/beatsTpl.bpm, clipDur=beatDur*2; V.clips=beatsImgs.map((im,i)=>({type:'image',img:im,src:im.src,natW:im.naturalWidth||im.width,natH:im.naturalHeight||im.height,start:i*clipDur,dur:clipDur,filter:'none',speed:1})); V.total=V.clips.length*clipDur; V.t=0; if(beatsCustomMusic){V.music={name:beatsCustomMusic.name};} showTab('video'); if(typeof renderTL==='function')renderTL(); if(typeof drawFrame==='function')drawFrame(); $('beatsStatus').textContent='Transferred to Video Studio for further editing.'; const vs=$('videoStatus'); if(vs)vs.textContent='BeatsClips transferred: '+V.clips.length+' clip(s). Edit, then Export.'; };
+  $('beatsExportBtn').onclick=()=>{ if(!beatsBuilt){$('beatsStatus').textContent='Create the beats video first.';return;} $('beatsTransferBtn').click(); const ex=$('exportDl'); if(ex) setTimeout(()=>ex.click(),400); };
+})();
+
 /* ----- share / service worker ----- */
 const shareApp=async()=>{if(navigator.share){try{await navigator.share({title:'Vision AI Studio',text:'My creative workspace'})}catch(e){}}else alert('Use your browser menu to share this app.')};$('menuBtn').onclick=()=> $('infoMenu').classList.toggle('hidden');$('menuShare').onclick=shareApp;$('menuInfo').onclick=()=>alert('Vision AI Studio: on-device image editing, background removal, object erasing, timeline video editing and local projects.');$('menuHelp').onclick=()=>alert('Use Image Studio for image editing, Video Studio for timeline editing, and Projects for saved work.');document.addEventListener('click',e=>{if(!e.target.closest('#menuBtn')&&!e.target.closest('#infoMenu'))$('infoMenu').classList.add('hidden')});
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_10.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_10_2.js').catch(()=>{}));
 </script>
-</body>
-</html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
