@@ -83,6 +83,12 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 #resultVideo{width:100%;border-radius:12px;margin-top:10px;background:#000}
 
 /* ---- VN-inspired two-page navigation and project hub ---- */
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+body{position:relative}
+#editorPage,#homePage,main{min-width:0;max-width:100%;overflow-x:clip}
+#tl{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;}
+#tlInner{position:relative;touch-action:pan-x pan-y}
+
 .home-page{max-width:920px;margin:0 auto;padding:18px 0 92px}
 .editor-page{width:100%;max-width:1200px;margin:0 auto;overflow-x:clip}.editor-page .vwrap,.editor-page .panel{min-width:0;max-width:100%}
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 22px}
@@ -134,16 +140,15 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
-  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Your projects</h1><p class="home-sub">Create, continue, and organize your edits.</p></div><button class="btn gold create-project" id="homeCreate">＋ New project</button></div>
-  <div class="home-search"><span>⌕</span><input id="homeSearch" type="search" placeholder="Search projects" aria-label="Search projects"></div>
-  <div class="home-categories" role="group" aria-label="Project categories"><button class="home-cat active" data-home-filter="all">All</button><button class="home-cat" data-home-filter="video">Video</button><button class="home-cat" data-home-filter="image">Images</button></div>
+  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Your projects</h1></div></div>
   <div class="home-quick-grid">
-    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video editor</b><small>Start a timeline project</small></span><span class="quick-arrow">›</span></button>
-    <button class="quick-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image studio</b><small>Edit or create an image</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video editor</b><small>Open video projects</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image studio</b><small>Open image projects</small></span><span class="quick-arrow">›</span></button>
   </div>
-  <div class="home-section-head"><h2>Recent projects</h2><button class="text-btn" id="homeViewAll">View all ›</button></div>
-  <div id="homeRecent" class="home-project-grid"><div class="home-empty">Your saved projects will appear here.</div></div>
-  <div class="home-bottom-nav"><button class="home-nav active" id="homeNavHome"><span>⌂</span>Home</button><button class="home-nav" id="homeNavCreate"><span>＋</span>Create</button><button class="home-nav" id="homeNavProjects"><span>▦</span>Projects</button><button class="home-nav" id="homeNavInfo"><span>ⓘ</span>Info</button></div>
+  <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
+  <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">Saved video projects will appear here.</div></div>
+  <div class="home-section-head" style="margin-top:24px"><h2>Image studio projects</h2><button class="text-btn" id="homeNewImage">＋ New</button></div>
+  <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">Saved image projects will appear here.</div></div>
 </section>
 <div id="editorPage" class="editor-page hidden">
 <section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
@@ -199,6 +204,10 @@ footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
     <div class="hint" id="clipNone">Select a clip on the timeline to edit its effects.</div>
     <div id="clipEdit" class="hidden">
       <div class="small" id="clipName" style="margin-bottom:6px"></div>
+      <h3>Beat-synced special effect</h3>
+      <div class="g2"><div class="field"><label>Effect</label><select id="beatFxType"></select></div><div class="field"><label>Duration (seconds)</label><input id="beatFxDur" type="number" min="0.1" max="8" step="0.1" value="0.6"></div></div>
+      <div class="row"><button class="btn gold sm" id="applyBeatFx">Apply at nearest beat</button><button class="btn sm" id="clearBeatFx">Clear clip effects</button></div>
+      <div class="small" id="beatFxStatus">Select a video or image clip, then apply an effect at a beat marker or the playhead.</div>
       <h3>Start transition</h3>
       <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1" title="Start transition duration in seconds"></div></div>
       <h3>End transition</h3>
@@ -301,21 +310,27 @@ function openEditor(tabName='video'){
 function openHome(){if(window.V&&V.playing)pauseV();$('editorPage').classList.add('hidden');$('homePage').classList.remove('hidden');$('homeBtn').style.display='none';renderHomeProjects();}
 tabs.forEach(t=>t.addEventListener('click',()=>openEditor(t.dataset.tab)));
 $('homeBtn').onclick=openHome;
-$('homeCreate').onclick=()=>openEditor('video');$('homeVideo').onclick=()=>openEditor('video');$('homeImage').onclick=()=>openEditor('image');
-$('homeViewAll').onclick=()=>openEditor('projects');$('homeNavProjects').onclick=()=>openEditor('projects');$('homeNavCreate').onclick=()=>openEditor('video');$('homeNavHome').onclick=openHome;
-$('homeNavInfo').onclick=()=>alert('Vision AI Studio — on-device creative tools for images and video. Use Share to share the app.');
-let homeFilter='all';document.querySelectorAll('[data-home-filter]').forEach(b=>b.onclick=()=>{homeFilter=b.dataset.homeFilter;document.querySelectorAll('[data-home-filter]').forEach(x=>x.classList.toggle('active',x===b));renderHomeProjects()});
-$('homeSearch').addEventListener('input',renderHomeProjects);
+$('homeCreate')?.addEventListener('click',()=>openEditor('video'));$('homeVideo').onclick=()=>openEditor('video');$('homeImage').onclick=()=>openEditor('image');
+$('homeViewAll')?.remove();$('homeNewVideo').onclick=()=>openEditor('video');$('homeNewImage').onclick=()=>openEditor('image');
+
 
 /* ---------- IndexedDB projects ---------- */
 let db=null;
-function openDB(){return new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('vision-ai-studio',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('projects'))r.result.createObjectStore('projects',{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)})}
+function openDB(){return new Promise((res,rej)=>{if(db)return res(db);const r=indexedDB.open('vision-ai-studio',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('projects'))r.result.createObjectStore('projects',{keyPath:'id',autoIncrement:true});if(!r.result.objectStoreNames.contains('autosaves'))r.result.createObjectStore('autosaves',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>rej(r.error)})}
 async function saveProject(name,type,blob){await openDB();return new Promise((res,rej)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').add({name,type,blob,created:new Date().toISOString()});tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
 async function listProjects(){await openDB();return new Promise((res,rej)=>{const r=db.transaction('projects','readonly').objectStore('projects').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error)})}
 async function deleteProject(id){await openDB();return new Promise((res,rej)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
 async function clearProjects(){await openDB();return new Promise((res,rej)=>{const tx=db.transaction('projects','readwrite');tx.objectStore('projects').clear();tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
 async function renderProjects(){const el=$('projectsList');try{const items=await listProjects();if(!items.length){el.textContent='No projects yet. Use Save image or Save video.';return}el.innerHTML='';items.forEach(p=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px';const url=URL.createObjectURL(p.blob);const media=p.type.startsWith('video')?`<video src="${url}" controls playsinline style="max-width:100%"></video>`:`<img src="${url}" style="max-width:100%">`;d.innerHTML=`<strong>${esc(p.name)}</strong><div class="small">${esc(p.type)} • ${new Date(p.created).toLocaleString()}</div>${media}<div class="row" style="margin-top:8px"><button class="btn" data-dl>Download</button><button class="btn" data-del>Delete</button></div>`;d.querySelector('[data-dl]').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=p.name;a.click()};d.querySelector('[data-del]').onclick=async()=>{await deleteProject(p.id);renderProjects()};el.appendChild(d)})}catch(e){el.textContent='Projects unavailable in this browser: '+e.message}}
-async function renderHomeProjects(){const host=$('homeRecent');if(!host)return;try{const q=($('homeSearch')?.value||'').toLowerCase().trim();const items=(await listProjects()).filter(p=>(homeFilter==='all'||(homeFilter==='video'?p.type.startsWith('video'):p.type.startsWith('image')))&&(!q||p.name.toLowerCase().includes(q))).sort((a,b)=>new Date(b.created)-new Date(a.created)).slice(0,9);host.innerHTML='';if(!items.length){host.innerHTML='<div class="home-empty">No matching saved projects yet. Start a new project to see it here.</div>';return}items.forEach(p=>{const card=document.createElement('article');card.className='home-project-card';const url=URL.createObjectURL(p.blob);const media=p.type.startsWith('video')?`<video src="${url}" muted playsinline preload="metadata"></video>`:`<img src="${url}" alt="">`;card.innerHTML=`<div class="home-project-thumb">${media}</div><div class="home-project-meta"><b>${esc(p.name)}</b><small>${new Date(p.created).toLocaleDateString()}</small></div>`;card.onclick=()=>{openEditor(p.type.startsWith('video')?'video':'image');if(p.type.startsWith('video'))$('videoStatus').textContent='Saved export selected from Projects. Import the source clips to continue editing.';else{const f=new File([p.blob],p.name,{type:p.type});const dt=new DataTransfer();dt.items.add(f);$('imageInput').files=dt.files;$('imageInput').dispatchEvent(new Event('change'))}};host.appendChild(card)})}catch(e){host.innerHTML='<div class="home-empty">Saved projects are unavailable in this browser.</div>'}}
+async function renderHomeProjects(){
+  const videoHost=$('homeVideoProjects'),imageHost=$('homeImageProjects');if(!videoHost||!imageHost)return;
+  try{
+    const items=(await listProjects()).sort((a,b)=>new Date(b.created)-new Date(a.created));
+    const render=(host,subset,kind)=>{host.innerHTML='';if(!subset.length){host.innerHTML='<div class="home-empty">No saved '+kind+' projects yet. Save a finished project to see it here.</div>';return}
+      subset.slice(0,12).forEach(p=>{const card=document.createElement('article');card.className='home-project-card';const url=URL.createObjectURL(p.blob);const media=p.type.startsWith('video')?`<video src="${url}" muted playsinline preload="metadata"></video>`:`<img src="${url}" alt="">`;card.innerHTML=`<div class="home-project-thumb">${media}</div><div class="home-project-meta"><b>${esc(p.name)}</b><small>${new Date(p.created).toLocaleDateString()}</small></div>`;card.onclick=()=>{openEditor(p.type.startsWith('video')?'video':'image');if(p.type.startsWith('video')){$('videoStatus').textContent='This is the saved export. Use Open project recovery to resume an in-progress edit.'}else{const f=new File([p.blob],p.name,{type:p.type});const dt=new DataTransfer();dt.items.add(f);$('imageInput').files=dt.files;$('imageInput').dispatchEvent(new Event('change'))}};host.appendChild(card)})};
+    render(videoHost,items.filter(p=>p.type.startsWith('video')),'video');render(imageHost,items.filter(p=>p.type.startsWith('image')),'image');
+  }catch(e){videoHost.innerHTML=imageHost.innerHTML='<div class="home-empty">Saved projects are unavailable in this browser.</div>'}
+}
 $('refreshProjectsBtn').onclick=renderProjects;
 renderHomeProjects();
 $('clearProjectsBtn').onclick=async()=>{if(confirm('Clear all projects?')){await clearProjects();renderProjects()}};
@@ -518,12 +533,13 @@ const FX=[['none','None (hard cut)'],['fade','Fade / dissolve'],['fade-black','F
 const TXT_STYLES=[['default','1. Default — white, bold'],['yellow','2. Bold yellow'],['outline','3. White outline'],['blackbar','4. Black bar'],['gold','5. Gold on dark'],['neon','6. Neon glow'],['lowerthird','7. Lower third'],['top','8. Top banner'],['bubble','9. Speech bubble'],['typewriter','10. Typewriter'],['big','11. Big / cinema']];
 for(const id of ['inType','outType'])$(id).innerHTML=FX.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 $('txStyle').innerHTML=TXT_STYLES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+$('beatFxType').innerHTML=FX.filter(([v])=>v!=='none').map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 
-const V=window.V={clips:[],overlays:[],texts:[],beats:[],music:null,t:0,total:0,playing:false,sel:null,selText:null,selMusic:false,
+const V=window.V={clips:[],overlays:[],texts:[],beats:[],beatFx:[],music:null,t:0,total:0,playing:false,sel:null,selText:null,selMusic:false,
   W:1280,H:720,aspect:'auto',pps:60,fitTimeline:true,origVol:1,muteAll:false,exporting:false,ac:null,onEnd:null,t0:0,w0:0,history:[],redo:[],historyLock:false,voiceTracks:[],ramp:null,selOverlay:null};
-function snapState(){return {clips:V.clips.map(c=>({...c})),overlays:V.overlays.map(c=>({...c})),texts:V.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))})),beats:[...(V.beats||[])],voiceTracks:[...(V.voiceTracks||[])],ramp:V.ramp,music:V.music,t:V.t,sel:V.sel,selText:V.selText,selMusic:V.selMusic,origVol:V.origVol,muteAll:V.muteAll,aspect:V.aspect}}
+function snapState(){return {clips:V.clips.map(c=>({...c})),overlays:V.overlays.map(c=>({...c})),texts:V.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))})),beats:[...(V.beats||[])],beatFx:(V.beatFx||[]).map(x=>({...x})),voiceTracks:[...(V.voiceTracks||[])],ramp:V.ramp,music:V.music,t:V.t,sel:V.sel,selText:V.selText,selMusic:V.selMusic,origVol:V.origVol,muteAll:V.muteAll,aspect:V.aspect}}
 function pushHistory(){if(V.historyLock)return;V.history.push(snapState());if(V.history.length>40)V.history.shift();V.redo.length=0;historyButtons()}
-function restoreState(st){V.historyLock=true;pauseV();V.clips=st.clips.map(c=>({...c}));V.overlays=(st.overlays||[]).map(c=>({...c}));V.texts=st.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))}));V.beats=st.beats||[];V.voiceTracks=st.voiceTracks||[];V.ramp=st.ramp||null;V.music=st.music;V.t=st.t;V.sel=st.sel;V.selText=st.selText;V.selMusic=st.selMusic;V.origVol=st.origVol;V.muteAll=st.muteAll;V.aspect=st.aspect;layout();renderTL();refreshPanels();V.historyLock=false;historyButtons()}
+function restoreState(st){V.historyLock=true;pauseV();V.clips=st.clips.map(c=>({...c}));V.overlays=(st.overlays||[]).map(c=>({...c}));V.texts=st.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))}));V.beats=st.beats||[];V.beatFx=st.beatFx||[];V.voiceTracks=st.voiceTracks||[];V.ramp=st.ramp||null;V.music=st.music;V.t=st.t;V.sel=st.sel;V.selText=st.selText;V.selMusic=st.selMusic;V.origVol=st.origVol;V.muteAll=st.muteAll;V.aspect=st.aspect;layout();renderTL();refreshPanels();V.historyLock=false;historyButtons()}
 function historyButtons(){if($('undoV')){$('undoV').disabled=!V.history.length;$('redoV').disabled=!V.redo.length}}
 $('undoV').onclick=()=>{if(!V.history.length)return;V.redo.push(snapState());restoreState(V.history.pop())};$('redoV').onclick=()=>{if(!V.redo.length)return;V.history.push(snapState());restoreState(V.redo.pop())};
 let uid=1;
@@ -560,14 +576,14 @@ function loadVideoClip(file){
     const to=setTimeout(()=>rej(new Error('Could not read '+file.name)),20000);
     v.onloadedmetadata=()=>{clearTimeout(to);
       const dur=isFinite(v.duration)?v.duration:0;
-      res(newClip({kind:'video',name:file.name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur}))};
+      res(newClip({kind:'video',name:file.name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}))};
     v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot play '+file.name))};
   });
 }
 function loadImageClip(file){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file),im=new Image();
-    im.onload=()=>res(newClip({kind:'image',name:file.name,url,el:im,natW:im.naturalWidth,natH:im.naturalHeight,dur:3}));
+    im.onload=()=>res(newClip({kind:'image',name:file.name,url,el:im,natW:im.naturalWidth,natH:im.naturalHeight,dur:3,file}));
     im.onerror=()=>rej(new Error('Could not read image '+file.name));
     im.src=url;
   });
@@ -576,7 +592,7 @@ function newClip(o){return Object.assign({id:uid++,speed:1,mute:false,filter:'no
 
 function splitClipAt(c,local){ // returns the new second half
   const i=V.clips.indexOf(c);
-  const c2=newClip({kind:c.kind,name:c.name,url:c.url,natW:c.natW,natH:c.natH,speed:c.speed,mute:c.mute,fileDur:c.fileDur});
+  const c2=newClip({kind:c.kind,name:c.name,url:c.url,file:c.file,natW:c.natW,natH:c.natH,speed:c.speed,mute:c.mute,fileDur:c.fileDur});
   if(c.kind==='video'){
     const cut=c.srcIn+sourceTimeAt(c,local);
     c2.el=makeVideoEl(c.url);c2.srcIn=cut;c2.srcOut=c.srcOut;c.srcOut=cut;
@@ -621,6 +637,8 @@ $('clipInput').onchange=async()=>{
   }catch(e){st.textContent=e.message}
 };
 $('addOverlayBtn').onclick=()=>$('overlayInput').click();$('beatMarkBtn').onclick=()=>{pushHistory();V.beats=V.beats||[];V.beats.push(+V.t.toFixed(2));V.beats.sort((a,b)=>a-b);renderTL();$('videoStatus').textContent='Beat marker added at '+fmtT(V.t)};
+$('applyBeatFx').onclick=()=>{const c=selClip();if(!c){$('beatFxStatus').textContent='Select a video or image clip first.';return}const duration=clamp(parseFloat($('beatFxDur').value)||.6,.1,8);const beat=(V.beats||[]).reduce((best,t)=>Math.abs(t-V.t)<Math.abs(best-V.t)?t:best,V.t);const start=clamp(beat,c.start,Math.max(c.start,c.start+c.d-duration));pushHistory();V.beatFx=V.beatFx||[];V.beatFx.push({id:uid++,clipId:c.id,start,duration,type:$('beatFxType').value});renderTL();$('beatFxStatus').textContent=$('beatFxType').selectedOptions[0].text+' applied at '+fmtT(start)+' for '+duration.toFixed(1)+'s.';drawFrame()};
+$('clearBeatFx').onclick=()=>{const c=selClip();if(!c)return;pushHistory();V.beatFx=(V.beatFx||[]).filter(x=>x.clipId!==c.id);renderTL();drawFrame();$('beatFxStatus').textContent='Timed effects cleared for this clip.'};
 $('overlayInput').onchange=async()=>{const files=[...$('overlayInput').files];$('overlayInput').value='';if(!files.length)return;pauseV();pushHistory();try{for(const f of files){const c=f.type.startsWith('image/')?await loadImageClip(f):await loadVideoClip(f);c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
 
 // Overlay controls and supplemental editor workflows
@@ -636,7 +654,7 @@ let voiceRec=null,voiceStream=null,voiceChunks=[];
 $('voiceStart').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Microphone recording is not supported in this browser.');voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceRec=new MediaRecorder(voiceStream);voiceRec.ondataavailable=e=>{if(e.data?.size)voiceChunks.push(e.data)};voiceRec.onstop=()=>{const blob=new Blob(voiceChunks,{type:voiceRec.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),el=new Audio(url);el.preload='auto';const track={id:uid++,name:'Voiceover '+(V.voiceTracks.length+1),url,blob,el,startAt:+V.t.toFixed(2),dur:0,node:null,gain:null};el.onloadedmetadata=()=>{track.dur=el.duration;renderTL()};V.voiceTracks.push(track);voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;$('voiceStatus').textContent='Voiceover saved at '+fmtT(track.startAt)+'.';renderTL()};voiceRec.start();$('voiceStart').disabled=true;$('voiceStop').disabled=false;$('voiceStatus').textContent='Recording…'}catch(e){$('voiceStatus').textContent='Recording failed: '+e.message}};
 $('voiceStop').onclick=()=>{if(voiceRec&&voiceRec.state!=='inactive')voiceRec.stop();$('voiceStart').disabled=false;$('voiceStop').disabled=true};
 $('captionStart').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceStatus').textContent='Speech recognition is not supported in this browser. You can still add captions manually using text overlays.';return}try{const r=new SR();r.continuous=true;r.interimResults=false;r.lang='en-US';r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const text=e.results[i][0].transcript.trim();if(text){const st=+V.t.toFixed(2);V.texts.push({id:uid++,text,start:st,end:st+Math.max(2,text.split(/\s+/).length*.35),style:'lowerthird',anim:'fade',size:4.5,x:50,y:88});renderTL()}}};r.onerror=e=>$('voiceStatus').textContent='Caption recognition stopped: '+e.error;r.onend=()=>$('voiceStatus').textContent='Caption session ended. Captions were added as text overlays.';r.start();$('voiceStatus').textContent='Listening for speech; final recognized phrases are added as caption overlays.'}catch(e){$('voiceStatus').textContent='Caption recognition could not start: '+e.message}};
-$('beatDetect').onclick=async()=>{if(!V.music?.url){$('musicStatus').textContent='Add music first to detect beats.';return}try{$('musicStatus').textContent='Analysing audio…';const res=await fetch(V.music.url),buf=await res.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');const ac=new AC(),decoded=await ac.decodeAudioData(buf),data=decoded.getChannelData(0),sr=decoded.sampleRate,hop=Math.max(1,Math.floor(sr*.12)),peaks=[];for(let i=hop;i<data.length-hop;i+=hop){let sum=0;for(let j=i-hop;j<i;j+=Math.max(1,Math.floor(hop/128)))sum+=data[j]*data[j];peaks.push({t:i/sr,e:sum/Math.max(1,Math.ceil(hop/128))})}let marks=[];for(let i=2;i<peaks.length-2;i++){if(peaks[i].e>peaks[i-1].e*1.35&&peaks[i].e>peaks[i+1].e&&peaks[i].e>peaks[i-2].e&&peaks[i].e>peaks[i+2].e&&peaks[i].e>.0005){if(!marks.length||peaks[i].t-marks[marks.length-1]>.22)marks.push(peaks[i].t)}}pushHistory();V.beats=marks.slice(0,500);renderTL();$('musicStatus').textContent='Detected '+V.beats.length+' candidate beat markers. (Energy peaks; approximate.)';ac.close()}catch(e){$('musicStatus').textContent='Beat analysis failed: '+e.message}};
+$('beatDetect').onclick=async()=>{if(!V.music?.url){$('musicStatus').textContent='Add music first to detect beats.';return}try{$('musicStatus').textContent='Analysing audio…';const res=await fetch(V.music.url),buf=await res.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');const ac=new AC(),decoded=await ac.decodeAudioData(buf),data=decoded.getChannelData(0),sr=decoded.sampleRate,hop=Math.max(1,Math.floor(sr*.12)),peaks=[];for(let i=hop;i<data.length-hop;i+=hop){let sum=0;for(let j=i-hop;j<i;j+=Math.max(1,Math.floor(hop/128)))sum+=data[j]*data[j];peaks.push({t:i/sr,e:sum/Math.max(1,Math.ceil(hop/128))})}let marks=[];for(let i=2;i<peaks.length-2;i++){if(peaks[i].e>peaks[i-1].e*1.35&&peaks[i].e>peaks[i+1].e&&peaks[i].e>peaks[i-2].e&&peaks[i].e>peaks[i+2].e&&peaks[i].e>.0005){if(!marks.length||peaks[i].t-marks[marks.length-1]>.22)marks.push(peaks[i].t)}}pushHistory();V.beats=marks.map(t=>V.music.startAt+t-(V.music.from||0)).filter(t=>t>=0).slice(0,500);renderTL();$('musicStatus').textContent='Detected '+V.beats.length+' candidate beat markers. (Energy peaks; approximate.)';ac.close()}catch(e){$('musicStatus').textContent='Beat analysis failed: '+e.message}};
 $('splitBtn').onclick=()=>{
   layout();const loc=locate(V.t);
   if(!loc){$('videoStatus').textContent='Add a clip first.';return}
@@ -676,7 +694,7 @@ $('musicInput').onchange=()=>{
   if(V.music){V.music.el.pause()}
   const url=URL.createObjectURL(f),el=new Audio();el.preload='auto';el.src=url;
   const old=V.music;
-  const m={name:f.name,el,url,dur:0,vol:old?old.vol:.8,startAt:0,from:0,fadeIn:1,fadeOut:2,loop:false,node:null,gain:null};
+  const m={name:f.name,file:f,el,url,dur:0,vol:old?old.vol:.8,startAt:0,from:0,fadeIn:1,fadeOut:2,loop:false,node:null,gain:null};
   el.onloadedmetadata=()=>{m.dur=el.duration;$('musicStatus').textContent='Music: '+f.name+' • '+fmtT(m.dur);renderTL()};
   el.onerror=()=>{$('musicStatus').textContent='This browser cannot play '+f.name;if(V.music===m){V.music=null;refreshPanels();renderTL()}};
   V.music=m;$('musicStatus').textContent='Loading '+f.name+'…';
@@ -813,6 +831,7 @@ function drawClip(ctx,c,local){
   const w=c.natW||el.videoWidth||W,h=c.natH||el.videoHeight||H;if(!w||!h)return;
   const s=Math.min(W/w,H/h),dw=w*s,dh=h*s;
   ctx.save();applyFx(ctx,type,p,W,H);
+  const timed=(V.beatFx||[]).filter(x=>x.clipId===c.id&&V.t>=x.start&&V.t<x.start+x.duration);if(timed.length){const fx=timed[timed.length-1],q=clamp((V.t-fx.start)/Math.max(.05,fx.duration),0,1);applyFx(ctx,fx.type,q,W,H)}
   const filters={warm:'sepia(.18) saturate(1.25)',cool:'hue-rotate(8deg) saturate(.85)',mono:'grayscale(1)',sepia:'sepia(.85)',contrast:'contrast(1.35) saturate(1.1)',fade:'contrast(.85) brightness(1.08) saturate(.8)'};if(c.filter&&filters[c.filter])ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+filters[c.filter];
   try{ctx.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}catch(e){}
   ctx.restore();
@@ -912,7 +931,7 @@ function renderTL(){
   for(const c of V.clips){
     const fi=c.inFx.type!=='none'?`<span class="fx in" style="width:${Math.min(c.inFx.dur,c.d/2)*pps}px"></span>`:'';
     const fo=c.outFx.type!=='none'?`<span class="fx out" style="width:${Math.min(c.outFx.dur,c.d/2)*pps}px"></span>`:'';
-    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${c.kind==='image'?'🖼 ':'🎞 '}${esc(c.name)}</div>`;
+    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${c.kind==='image'?'🖼 ':'🎞 '}${esc(c.name)}${(V.beatFx||[]).some(x=>x.clipId===c.id)?' ✦':''}</div>`;
   }
   h+='</div><div class="trk" data-name="Overlay layers" id="trkO">';for(const o of V.overlays)h+=`<div class="blk ${o.kind} overlay" data-overlay="${o.id}" style="left:${o.start*pps}px;width:${Math.max(8,o.d*pps)}px">▣ ${esc(o.name)}</div>`;h+='</div><div class="trk" data-name="Text" id="trkT">';
   for(const t of V.texts)h+=`<div class="blk text ${V.selText===t.id?'sel':''}" data-text="${t.id}" style="left:${t.start*pps}px;width:${Math.max(10,(t.end-t.start)*pps)}px">T ${esc(t.text.slice(0,30))}</div>`;
@@ -1012,7 +1031,7 @@ $('muteClip').onchange=()=>{pushHistory();const c=selClip();if(c)c.mute=$('muteC
 $('clipFilter').onchange=()=>{pushHistory();const c=selClip();if(c){c.filter=$('clipFilter').value;drawFrame()}};
 $('reverseClip').onchange=()=>{pushHistory();const c=selClip();if(c){c.reverse=$('reverseClip').checked;if(c.reverse)c.mute=true;refreshPanels()}};
 $('dupClip').onclick=()=>{const c=selClip();if(!c)return;pushHistory();const i=V.clips.indexOf(c),copy=newClip({...c,name:c.name+' copy',url:c.url,el:c.kind==='video'?makeVideoEl(c.url):c.el,node:null,gain:null,inFx:{type:'none',dur:.6},outFx:{type:'none',dur:.6}});if(c.kind==='video'){copy.srcIn=c.srcIn;copy.srcOut=c.srcOut;copy.fileDur=c.fileDur}else copy.dur=c.dur;V.clips.splice(i+1,0,copy);layout();V.sel=copy.id;V.t=copy.start;renderTL();refreshPanels()};
-$('freezeBtn').onclick=()=>{const loc=locate(V.t);if(!loc)return;const c=loc.clip;if(c.kind!=='video')return;pushHistory();pauseV();syncMedia();try{const cc=document.createElement('canvas');cc.width=V.W;cc.height=V.H;drawClip(sctx,c,loc.local);cc.getContext('2d').drawImage(stage,0,0);cc.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b),im=new Image();im.onload=()=>{const frozen=newClip({kind:'image',name:'Freeze frame',url,el:im,natW:V.W,natH:V.H,dur:2});const i=V.clips.indexOf(c);V.clips.splice(i+1,0,frozen);layout();V.sel=frozen.id;renderTL();refreshPanels()},im.onerror=()=>{};im.src=url},'image/png')}catch(err){$('videoStatus').textContent='Freeze frame unavailable: '+err.message}};
+$('freezeBtn').onclick=()=>{const loc=locate(V.t);if(!loc)return;const c=loc.clip;if(c.kind!=='video')return;pushHistory();pauseV();syncMedia();try{const cc=document.createElement('canvas');cc.width=V.W;cc.height=V.H;drawClip(sctx,c,loc.local);cc.getContext('2d').drawImage(stage,0,0);cc.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b),im=new Image();im.onload=()=>{const frozen=newClip({kind:'image',name:'Freeze frame',url,file:b,el:im,natW:V.W,natH:V.H,dur:2});const i=V.clips.indexOf(c);V.clips.splice(i+1,0,frozen);layout();V.sel=frozen.id;renderTL();refreshPanels()},im.onerror=()=>{};im.src=url},'image/png')}catch(err){$('videoStatus').textContent='Freeze frame unavailable: '+err.message}};
 $('delClip').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i<0)return;pauseV();V.clips[i].el.pause&&V.clips[i].el.pause();V.clips.splice(i,1);V.sel=null;relayout();if(!V.clips.length){V.t=0}};
 $('moveL').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i>0){[V.clips[i-1],V.clips[i]]=[V.clips[i],V.clips[i-1]];relayout()}};
 $('moveR').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i>=0&&i<V.clips.length-1){[V.clips[i+1],V.clips[i]]=[V.clips[i],V.clips[i+1]];relayout()}};
@@ -1097,6 +1116,28 @@ window.addEventListener('resize',()=>{if(!$('videoSection').classList.contains('
 
 /* ----- share / service worker ----- */
 $('shareBtn').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Vision AI Studio',text:'My creative workspace'})}catch(e){}}else alert('Use your browser menu to share this app.')};
+/* ---- Crash/close recovery: lightweight project state + source blobs in IndexedDB ---- */
+let autosaveTimer=0,autosaveBusy=false,autosavePending=false,lastAutosaveAt=0;
+function serialClip(c){return {...c,url:null,el:null,node:null,gain:null,file:c.file||null};}
+function makeRecoverySnapshot(){
+  return {schema:1,savedAt:Date.now(),video:{clips:V.clips.map(serialClip),overlays:V.overlays.map(serialClip),texts:V.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))})),beats:[...(V.beats||[])],beatFx:(V.beatFx||[]).map(x=>({...x})),voiceTracks:(V.voiceTracks||[]).map(v=>({...v,url:null,el:null,node:null,gain:null,blob:v.blob||null})),music:V.music?({...V.music,url:null,el:null,node:null,gain:null,file:V.music.file||null}):null,t:V.t,sel:V.sel,selText:V.selText,selMusic:V.selMusic,selOverlay:V.selOverlay,aspect:V.aspect,origVol:V.origVol,muteAll:V.muteAll,pps:V.pps},image:{originalFile:originalFile||null,currentBlob:currentBlob||null,processedBlob:processedBlob||null,filter:$('filterSelect')?.value||'none',bgColor:$('bgColor')?.value||''},activeTab:document.querySelector('.tab.active')?.dataset.tab||'video',editorVisible:!$('editorPage').classList.contains('hidden'),activePane:document.querySelector('.stab.active')?.dataset.p||'clip',timelineScroll:$('tl')?.scrollLeft||0};
+}
+async function persistRecoveryNow(){if(autosaveBusy){autosavePending=true;return}autosaveBusy=true;try{await openDB();const record={id:'active-project',snapshot:makeRecoverySnapshot()};await new Promise((resolve,reject)=>{const tx=db.transaction('autosaves','readwrite');tx.objectStore('autosaves').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});lastAutosaveAt=Date.now()}catch(e){console.warn('Autosave unavailable',e)}finally{autosaveBusy=false;if(autosavePending){autosavePending=false;persistRecoveryNow()}}}
+function scheduleRecovery(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>persistRecoveryNow(),900)}
+async function restoreRecovery(){try{await openDB();const rec=await new Promise((resolve,reject)=>{const r=db.transaction('autosaves','readonly').objectStore('autosaves').get('active-project');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});if(!rec?.snapshot)return;const s=rec.snapshot;const restoreMedia=async(c)=>{if(!c.file&&c.kind==='video')return c;if(c.kind==='video'){c.url=URL.createObjectURL(c.file);c.el=makeVideoEl(c.url);await new Promise(r=>{if(c.el.readyState>=1)return r();c.el.onloadedmetadata=r;c.el.onerror=r})}else if(c.kind==='image'){c.url=URL.createObjectURL(c.file||c.url);c.el=new Image();await new Promise(r=>{c.el.onload=r;c.el.onerror=r;c.el.src=c.url})}return c};
+  const v=s.video||{};V.clips=[];for(const c of v.clips||[])V.clips.push(await restoreMedia({...c}));V.overlays=[];for(const c of v.overlays||[])V.overlays.push(await restoreMedia({...c}));V.texts=v.texts||[];V.beats=v.beats||[];V.beatFx=v.beatFx||[];V.voiceTracks=[];for(const t of v.voiceTracks||[]){const url=URL.createObjectURL(t.blob);const el=new Audio(url);el.preload='auto';V.voiceTracks.push({...t,url,el,node:null,gain:null})}if(v.music?.file){const url=URL.createObjectURL(v.music.file),el=new Audio(url);el.preload='auto';V.music={...v.music,url,el,node:null,gain:null}}V.t=v.t||0;V.sel=v.sel;V.selText=v.selText;V.selMusic=v.selMusic;V.selOverlay=v.selOverlay;V.aspect=v.aspect||'auto';V.origVol=v.origVol??1;V.muteAll=!!v.muteAll;V.pps=v.pps||60;layout();V.t=clamp(V.t,0,V.total);if(V.clips.length)setStageSize(V.clips[0].natW,V.clips[0].natH);renderTL();refreshPanels();drawFrame();if(s.editorVisible){openEditor(s.activeTab||'video');switchPane(s.activePane||'clip');requestAnimationFrame(()=>{$('tl').scrollLeft=s.timelineScroll||0})}
+  if(s.image?.originalFile){originalFile=s.image.originalFile;currentBlob=s.image.currentBlob||originalFile;processedBlob=s.image.processedBlob||null;setPreview(currentBlob);$('filterSelect').value=s.image.filter||'none';$('bgColor').value=s.image.bgColor||'';if(processedBlob)downloadPng.disabled=false}
+  $('videoStatus').textContent='Recovered your in-progress project from the last saved session.';
+}catch(e){console.warn('Recovery restore skipped',e)}}
+// Save after editor mutations and whenever the app becomes hidden; the latter is the most reliable mobile lifecycle signal.
+const _renderTL=renderTL;renderTL=function(){_renderTL();scheduleRecovery()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(autosaveTimer);persistRecoveryNow()} });
+['imageInput','filterSelect','bgColor'].forEach(id=>$(id)?.addEventListener('change',scheduleRecovery));
+window.addEventListener('pagehide',()=>{clearTimeout(autosaveTimer);persistRecoveryNow()});
+window.addEventListener('load',()=>{restoreRecovery();if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});},{once:true});
+document.addEventListener('input',e=>{if(e.target.closest('#editorPage'))scheduleRecovery()},{passive:true});
+document.addEventListener('change',e=>{if(e.target.closest('#editorPage'))scheduleRecovery()},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('#editorPage'))setTimeout(scheduleRecovery,0)},{passive:true});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_10.js').catch(()=>{}));
 </script>
 </body>
