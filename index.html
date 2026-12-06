@@ -696,12 +696,39 @@ $('muteAll').onchange=()=>{V.muteAll=$('muteAll').checked};
 
 /* ----- playback engine ----- */
 function pauseAllMedia(){V.clips.concat(V.overlays||[]).forEach(c=>{if(c.kind==='video'&&!c.el.paused)c.el.pause()});if(V.music&&!V.music.el.paused)V.music.el.pause();(V.voiceTracks||[]).forEach(vt=>{if(!vt.el.paused)vt.el.pause()})}
-function pauseV(){V.playing=false;pauseAllMedia();setPlayLbl()}
-function playV(){
-  if(!V.clips.length)return;
+function pauseV(){V.playing=false;V.playRequest=(V.playRequest||0)+1;pauseAllMedia();setPlayLbl()}
+// Resolve the exact source frame represented by the timeline playhead before playback starts.
+async function seekVideoToTimeline(t){
+  const loc=locate(t);if(!loc||loc.clip.kind!=='video')return true;
+  const c=loc.clip,el=c.el;
+  const offset=sourceTimeAt(c,loc.local);
+  const target=clamp(c.reverse?c.srcOut-offset:c.srcIn+offset,c.srcIn,Math.max(c.srcIn,c.srcOut-0.001));
+  if(!isFinite(target)||!el||!isFinite(el.duration))return false;
+  if(Math.abs((el.currentTime||0)-target)<=0.015&&!el.seeking){drawFrame();return true}
+  el.pause();
+  await new Promise(resolve=>{
+    let settled=false;
+    const done=()=>{if(settled)return;settled=true;el.removeEventListener('seeked',done);el.removeEventListener('error',done);clearTimeout(timer);resolve()};
+    const timer=setTimeout(done,1800);
+    el.addEventListener('seeked',done,{once:true});el.addEventListener('error',done,{once:true});
+    try{el.currentTime=target}catch(_){done()}
+    if(!el.seeking&&Math.abs((el.currentTime||0)-target)<=0.015)done();
+  });
+  drawFrame();
+  return Math.abs((el.currentTime||0)-target)<=0.12;
+}
+async function playV(){
+  if(!V.clips.length||V.seekingForPlay)return;
   ensureAudio();layout();
   if(V.t>=V.total-0.03)V.t=0;
-  V.playing=true;V.t0=V.t;V.w0=performance.now();setPlayLbl();
+  const request=(V.playRequest||0)+1;V.playRequest=request;V.seekingForPlay=true;
+  // Freeze the timeline while the browser seeks, preventing the playhead and source frame from drifting apart.
+  V.playing=false;pauseAllMedia();setPlayLbl();
+  const targetTime=V.t;
+  await seekVideoToTimeline(targetTime);
+  V.seekingForPlay=false;
+  if(V.playRequest!==request||Math.abs(V.t-targetTime)>0.001)return;
+  V.playing=true;V.t0=targetTime;V.w0=performance.now();setPlayLbl();
 }
 function setPlayLbl(){$('playBtn').textContent=V.playing?'❚❚ Pause':'▶ Play'}
 $('playBtn').onclick=()=>{V.playing?pauseV():playV()};
@@ -910,7 +937,7 @@ $('fitTimeline').onclick=()=>{V.fitTimeline=true;renderTL();tl.scrollLeft=0};
 function timeFromEvent(e){const r=tlInner.getBoundingClientRect();return clamp((e.clientX-r.left)/V.pps,0,Math.max(V.total,0.001))}
 let drag=null;
 tlInner.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#playhead')){pauseV();drag={kind:'scrub'};tlInner.setPointerCapture(e.pointerId);V.t=timeFromEvent(e);updatePlayhead();e.preventDefault();return}
+  if(e.target.closest('#playhead')){pauseV();drag={kind:'scrub'};tlInner.setPointerCapture(e.pointerId);V.t=timeFromEvent(e);updatePlayhead();drawFrame();e.preventDefault();return}
   const b=e.target.closest('.blk');
   if(b){
     if(b.dataset.clip){V.sel=+b.dataset.clip;V.selText=null;V.selMusic=false;pauseV();V.t=clamp(timeFromEvent(e),0,V.total);renderTL();refreshPanels();switchPane('clip');return}
@@ -920,7 +947,7 @@ tlInner.addEventListener('pointerdown',e=>{
     if(b.dataset.music){V.selMusic=true;V.sel=null;V.selText=null;drag={kind:'music',x0:e.clientX,s0:V.music.startAt};tlInner.setPointerCapture(e.pointerId);renderTL();refreshPanels();switchPane('audio');return}
   }
   // ruler or empty area = scrub
-  pauseV();drag={kind:'scrub'};tlInner.setPointerCapture(e.pointerId);V.t=timeFromEvent(e);
+  pauseV();drag={kind:'scrub'};tlInner.setPointerCapture(e.pointerId);V.t=timeFromEvent(e);updatePlayhead();drawFrame();
 });
 tlInner.addEventListener('pointermove',e=>{
   if(!drag)return;
@@ -929,7 +956,13 @@ tlInner.addEventListener('pointermove',e=>{
   if(drag.kind==='text'){const len=drag.e0-drag.s0,s=Math.max(0,drag.s0+dt);drag.tx.start=+s.toFixed(2);drag.tx.end=+(s+len).toFixed(2);const el=tlInner.querySelector(`[data-text="${drag.tx.id}"]`);if(el)el.style.left=drag.tx.start*V.pps+'px';fillTextPane()}
   if(drag.kind==='music'){V.music.startAt=+Math.max(0,drag.s0+dt).toFixed(2);const el=tlInner.querySelector('[data-music]');if(el)el.style.left=V.music.startAt*V.pps+'px';$('mStart').value=V.music.startAt}
 });
-const endDrag=()=>{if(drag&&drag.kind!=='scrub')renderTL();drag=null};
+const endDrag=()=>{
+  const finished=drag;drag=null;
+  if(finished&&finished.kind==='scrub'){
+    const finalT=V.t;
+    seekVideoToTimeline(finalT).then(()=>{if(!V.playing&&Math.abs(V.t-finalT)<0.001)drawFrame()});
+  }else if(finished)renderTL();
+};
 tlInner.addEventListener('pointerup',endDrag);tlInner.addEventListener('pointercancel',endDrag);
 
 /* ----- side panels ----- */
