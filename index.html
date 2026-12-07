@@ -445,12 +445,12 @@ function applyImageView(){
   if(eraseOverlay?.classList.contains('active'))positionEraseOverlay();
 }
 function resetImageView(){imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;preview.style.transform='';imageCanvas.classList.remove('zoomed');}
-function gestureMetrics(){const pts=[...imageView.pointers.values()];if(pts.length<2)return null;const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;return {distance:Math.hypot(dx,dy),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2};}
+function gestureMetrics(){const pts=[...imageView.pointers.values()];if(pts.length<2)return null;const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y,rect=imageCanvas.getBoundingClientRect();return {distance:Math.hypot(dx,dy),cx:(pts[0].x+pts[1].x)/2-rect.left,cy:(pts[0].y+pts[1].y)/2-rect.top};}
 imageCanvas.addEventListener('pointerdown',e=>{
   if(preview.classList.contains('hidden')||eraseActive||e.target===eraseOverlay||e.target.closest('#imageFullscreenBtn'))return;
   imageCanvas.setPointerCapture?.(e.pointerId);imageView.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const m=gestureMetrics();imageView.start=m?{kind:'pinch',distance:Math.max(1,m.distance),cx:m.cx,cy:m.cy,scale:imageView.scale,x:imageView.x,y:imageView.y}:{kind:'pan',x:e.clientX,y:e.clientY,baseX:imageView.x,baseY:imageView.y};
-  if(imageView.pointers.size>1)e.preventDefault();
+  if(imageView.pointers.size>1){e.preventDefault();e.stopPropagation();}
 });
 imageCanvas.addEventListener('pointermove',e=>{
   if(!imageView.pointers.has(e.pointerId)||eraseActive)return;
@@ -460,8 +460,8 @@ imageCanvas.addEventListener('pointermove',e=>{
     if(!imageView.start||imageView.start.kind!=='pinch')imageView.start={kind:'pinch',distance:Math.max(1,m.distance),cx:m.cx,cy:m.cy,scale:imageView.scale,x:imageView.x,y:imageView.y};
     const st=imageView.start,next=Math.max(1,Math.min(5,st.scale*m.distance/st.distance));
     const ratio=next/Math.max(.001,st.scale);imageView.scale=next;
-    imageView.x=st.cx-(st.cx-st.x)*ratio+(m.cx-st.cx);imageView.y=st.cy-(st.cy-st.y)*ratio+(m.cy-st.cy);
-    applyImageView();e.preventDefault();
+    imageView.x=m.cx-(st.cx-st.x)*ratio;imageView.y=m.cy-(st.cy-st.y)*ratio;
+    applyImageView();e.preventDefault();e.stopPropagation();
   }else if(imageView.start?.kind==='pan'){
     imageView.x=imageView.start.baseX+(e.clientX-imageView.start.x);imageView.y=imageView.start.baseY+(e.clientY-imageView.start.y);applyImageView();e.preventDefault();
   }
