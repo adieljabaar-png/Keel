@@ -1,8 +1,30 @@
-<!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#101114">
 <meta name="description" content="Vision AI Studio — a creative image and video workspace.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -168,10 +190,17 @@ body{position:relative}
   min-height:180px;
 }
 #imageSection .canvas img{max-height:100%}
+#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;z-index:2147483001!important;width:auto!important;min-width:42px!important;height:42px!important;padding:0 12px!important;gap:6px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;background:#202127!important;border:1px solid #ffffff55!important;box-shadow:0 4px 18px rgba(0,0,0,.55)!important;}
+#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle::after{content:"Minimise";font-size:14px;font-weight:600;letter-spacing:.02em;}
 #imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;background:#202127eF;border:1px solid #ffffff35;color:#fff;font-size:23px;line-height:1;display:grid;place-items:center;touch-action:manipulation}
-#imageCanvas.image-canvas-fullscreen{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important;margin:0!important;background:#101114!important;box-shadow:none!important;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
-#imageCanvas.image-canvas-fullscreen img{max-width:100%!important;max-height:100%!important;object-fit:contain}
-body.image-canvas-fullscreen-open{overflow:hidden!important}
+/* Fullscreen targets only the image workspace element. The image is scaled
+   to fit the workspace without cropping; the fixed fallback is used where the
+   browser does not permit element fullscreen (notably iPhone Safari). */
+#imageCanvas:fullscreen,#imageCanvas:-webkit-full-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;background:#101114!important}
+#imageCanvas.image-canvas-fullscreen{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;height:var(--image-fs-h,100dvh)!important;touch-action:none!important;max-height:none!important;min-height:0!important;z-index:2147483000!important;border-radius:0!important;margin:0!important;background:#101114!important;box-shadow:none!important;align-items:center;justify-content:center;overflow:hidden!important;overscroll-behavior:none!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+#imageCanvas.image-canvas-fullscreen img#imagePreview{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;flex:0 0 100%!important;}
+#imageCanvas.image-canvas-fullscreen #eraseOverlay{max-width:100%!important;max-height:100%!important}
+html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
 .editor-page #stageBox{
   position:-webkit-sticky;
   position:sticky;
@@ -200,7 +229,7 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden>Install</button><button class="btn" id="shareBtn">Share</button></div></header>
+<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
@@ -210,9 +239,9 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
     <button class="quick-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image studio</b><small>Open image projects</small></span><span class="quick-arrow">›</span></button>
   </div>
   <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
-  <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">Saved video projects will appear here.</div></div>
+  <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">No saved video projects yet. Save a finished project to see it here.</div></div>
   <div class="home-section-head" style="margin-top:24px"><h2>Image studio projects</h2><button class="text-btn" id="homeNewImage">＋ New</button></div>
-  <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">Saved image projects will appear here.</div></div>
+  <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">No saved image projects yet. Save a finished project to see it here.</div></div>
 </section>
 <div id="editorPage" class="editor-page hidden">
 <section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
@@ -222,10 +251,10 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
 <section id="imageSection" class="workspace">
 <div class="panel"><h2>Image workspace</h2>
 <div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
-<div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled>↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled>✕ Delete image</button></div>
-<div class="row image-history"><button class="btn sm" id="undoImage" disabled aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled aria-label="Redo one image edit">↷ Redo</button></div>
-<div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled>Download transparent PNG</button></div>
-<div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled>Remove selection</button><button class="btn" id="eraseCancelBtn" disabled>Cancel selection</button></div>
+<div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
+<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div>
+<div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
+<div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div>
 <div id="eraseTools" class="erase-tools hidden">
   <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="telea">Small object — OpenCV Telea (fast)</option><option value="lama">Large object — LaMa AI (model download on first use)</option></select></div>
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
@@ -233,13 +262,13 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
   <div class="small" id="eraseStatus" aria-live="polite">Paint over the unwanted object, or tap a similarly coloured connected area. Processing stays on this device.</div>
 </div>
-<div class="row"><button class="btn" id="refineBgBtn" disabled>Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled></label></div>
+<div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div>
 <div class="row"><button class="btn gold" id="saveImageBtn">💾 Save image</button><button class="btn" id="downloadImageBtn">⬇ Download image</button></div>
 <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
 <div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads the free AI model; no image is uploaded. Quick mode works instantly on plain backgrounds.</div>
-<input type="file" id="imageInput" accept="image/*" hidden>
-<div class="field"><label>Preview filter</label><select id="filterSelect"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
-<div class="field"><label>Background colour (after Remove background)</label><select id="bgColor"><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
+<input type="file" id="imageInput" accept="image/*" hidden="">
+<div class="field"><label>Preview filter</label><select id="filterSelect" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
+<div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
 </div>
 <div class="panel"><h2>AI creative assistant</h2>
 <div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div>
@@ -267,7 +296,7 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
   </div>
   <div id="tl"><div id="tlInner"></div></div>
   <div class="hint">Tip: tap the ruler to move the playhead. Tap a block to select it. Drag text / music blocks to move them in time.</div>
-  <input type="file" id="clipInput" accept="video/*,image/*" multiple hidden><input type="file" id="overlayInput" accept="video/*,image/*" multiple hidden>
+  <input type="file" id="clipInput" accept="video/*,image/*" multiple="" hidden=""><input type="file" id="overlayInput" accept="video/*,image/*" multiple="" hidden="">
   <div class="status" id="videoStatus" aria-live="polite"></div>
 </div>
 
@@ -279,13 +308,13 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
     <div id="clipEdit" class="hidden">
       <div class="small" id="clipName" style="margin-bottom:6px"></div>
       <h3>Beat-synced special effect</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="beatFxType"></select></div><div class="field"><label>Duration (seconds)</label><input id="beatFxDur" type="number" min="0.1" max="8" step="0.1" value="0.6"></div></div>
+      <div class="g2"><div class="field"><label>Effect</label><select id="beatFxType"><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input id="beatFxDur" type="number" min="0.1" max="8" step="0.1" value="0.6"></div></div>
       <div class="row"><button class="btn gold sm" id="applyBeatFx">Apply at nearest beat</button><button class="btn sm" id="clearBeatFx">Clear clip effects</button></div>
       <div class="small" id="beatFxStatus">Select a video or image clip, then apply an effect at a beat marker or the playhead.</div>
       <h3>Start transition</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1" title="Start transition duration in seconds"></div></div>
+      <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"><option value="none">None (hard cut)</option><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1" title="Start transition duration in seconds"></div></div>
       <h3>End transition</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="outType" aria-label="Clip end transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="outDur" min="0" max="5" step="0.1" title="End transition duration in seconds"></div></div>
+      <div class="g2"><div class="field"><label>Effect</label><select id="outType" aria-label="Clip end transition"><option value="none">None (hard cut)</option><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="outDur" min="0" max="5" step="0.1" title="End transition duration in seconds"></div></div>
       <div class="g2">
         <div class="field" id="speedF"><label>Speed</label><select id="speedSel"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
         <div class="field hidden" id="imgDurF"><label>Image duration (s)</label><input type="number" id="imgDur" min="0.5" step="0.5"></div>
@@ -307,7 +336,7 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
       <div class="field"><label>Duration (s)</label><input id="ovDur" type="number" min="0.1" step="0.1"></div>
       <div class="row"><button class="btn sm" id="ovApplyTime">Apply timing</button><button class="btn sm danger" id="ovDelete">Delete overlay</button></div>
     </div>
-    <hr><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected>1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button><div class="hint">Profile stored for the selected clip. The current preview/export engine still uses constant-speed playback.</div>
+    <hr><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected="">1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected="">1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button><div class="hint">Profile stored for the selected clip. The current preview/export engine still uses constant-speed playback.</div>
   </div>
   <div class="pane hidden" id="p-text">
     <div class="row" style="margin-top:0"><button class="btn gold" id="addTextBtn">＋ Add text at playhead</button></div>
@@ -316,7 +345,7 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
       <div class="field"><label>Text</label><textarea id="txVal"></textarea></div>
       <div class="g2"><div class="field"><label>Start (s)</label><input type="number" id="txStart" min="0" step="0.1"></div><div class="field"><label>End (s)</label><input type="number" id="txEnd" min="0" step="0.1"></div></div>
       <div class="row auto"><button class="btn sm" id="txSetStart">Start = playhead</button><button class="btn sm" id="txSetEnd">End = playhead</button></div>
-      <div class="field"><label>Style</label><select id="txStyle"></select></div>
+      <div class="field"><label>Style</label><select id="txStyle"><option value="default">1. Default — white, bold</option><option value="yellow">2. Bold yellow</option><option value="outline">3. White outline</option><option value="blackbar">4. Black bar</option><option value="gold">5. Gold on dark</option><option value="neon">6. Neon glow</option><option value="lowerthird">7. Lower third</option><option value="top">8. Top banner</option><option value="bubble">9. Speech bubble</option><option value="typewriter">10. Typewriter</option><option value="big">11. Big / cinema</option></select></div>
       <div class="row auto"><button class="btn sm" id="txKeyBtn">◆ Set keyframe at playhead</button><button class="btn sm" id="txKeyClear">Clear keyframes</button></div><div class="field"><label>Animation</label><select id="txAnim"><option value="none">None</option><option value="fade">Fade in / out</option><option value="rise">Rise in</option><option value="zoom">Zoom in</option><option value="slide">Slide in from left</option></select></div>
       <div class="field"><label>Size</label><input type="range" id="txSize" min="2" max="16" step="0.5"></div>
       <div class="g2"><div class="field"><label>Left ↔ Right</label><input type="range" id="txX" min="0" max="100"></div><div class="field"><label>Top ↕ Bottom</label><input type="range" id="txY" min="0" max="100"></div></div>
@@ -325,15 +354,15 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
   </div>
 
   <div class="pane hidden" id="p-audio">
-    <h3>Voiceover & captions</h3>
-    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled>■ Stop</button></div><button class="btn sm" id="captionStart">✦ Live captions (browser speech recognition)</button><div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission. Captions depend on browser speech support.</div>
+    <h3>Voiceover &amp; captions</h3>
+    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled="">■ Stop</button></div><button class="btn sm" id="captionStart">✦ Live captions (browser speech recognition)</button><div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission. Captions depend on browser speech support.</div>
     <div class="row auto"><button class="btn sm" id="beatDetect">♪ Detect beats in music</button></div>
     <h3>Original sound</h3>
     <div class="field"><label>Volume of the video's own sound: <b id="ovLbl">100%</b></label><input type="range" id="origVol" min="0" max="100" value="100"></div>
     <label class="chk"><input type="checkbox" id="muteAll"> Remove all original sound</label>
     <h3>Background music</h3>
     <div class="row auto"><button class="btn gold" id="musicBtn">＋ Add / replace music</button><button class="btn danger" id="musicDel">Remove</button></div>
-    <input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
+    <input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden="">
     <div class="status" id="musicStatus">No music yet. Add any audio file (MP3, M4A, WAV…).</div>
     <div id="musicEdit" class="hidden">
       <div class="field"><label>Music volume: <b id="mvLbl">80%</b></label><input type="range" id="musicVol" min="0" max="100" value="80"></div>
@@ -346,11 +375,11 @@ body.image-canvas-fullscreen-open{overflow:hidden!important}
 
   <div class="pane hidden" id="p-export">
     <div class="field"><label>Frame shape</label><select id="aspect"><option value="auto">Match first clip</option><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option><option value="1:1">Square 1:1</option></select></div>
-    <div class="field"><label>Export format</label><select id="exportFormat"></select></div>
+    <div class="field"><label>Export format</label><select id="exportFormat"><option value="video/webm;codecs=vp9,opus">WebM (VP9)</option><option value="video/webm;codecs=vp8,opus">WebM (VP8)</option><option value="video/webm">WebM</option><option value="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4 (H.264)</option><option value="video/mp4">MP4</option></select></div>
     <div class="row"><button class="btn gold" id="exportDl">⬇ Export &amp; download</button><button class="btn" id="exportSave">💾 Export &amp; save to Projects</button></div>
     <div class="progress hidden" id="exProg"><i id="exBar"></i></div>
     <div class="status" id="exStatus" aria-live="polite">Export plays the timeline once in real time while recording, so keep this tab open until it finishes.</div>
-    <video id="resultVideo" class="hidden" controls playsinline></video>
+    <video id="resultVideo" class="hidden" controls="" playsinline=""></video>
   </div>
 </div>
 </div>
@@ -428,16 +457,77 @@ function setPreview(blob){
 const imageView={scale:1,x:0,y:0,pointers:new Map(),start:null};
 const imageCanvas=$('imageCanvas');
 const imageFullscreenBtn=$('imageFullscreenBtn');
+const viewportMeta=document.querySelector('meta[name="viewport"]');
+const normalViewportContent=viewportMeta?.getAttribute('content')||'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+let imageFullscreenScrollY=0;
+const isIPhone=/iPhone/i.test(navigator.userAgent||'');
+const hasNativeImageFullscreen=!!(imageCanvas.requestFullscreen||imageCanvas.webkitRequestFullscreen);
+function syncImageFullscreenSize(){
+  if(!imageCanvas.classList.contains('image-canvas-fullscreen'))return;
+  const vv=window.visualViewport;
+  if(vv&&vv.height>0)imageCanvas.style.setProperty('--image-fs-h',vv.height+'px');
+}
+function onImageFullscreenTouchMove(e){
+  if(!imageCanvas.classList.contains('image-canvas-fullscreen'))return;
+  if(e.target.closest&&e.target.closest('#imageFullscreenBtn'))return; // minimise must stay tappable
+  e.preventDefault(); // scroll disabled in fullscreen; canvas gestures use pointer events below
+}
+function onImageFullscreenWheel(e){
+  if(imageCanvas.classList.contains('image-canvas-fullscreen'))e.preventDefault();
+}
 function setImageFullscreen(enabled){
+  if(enabled){
+    imageFullscreenScrollY=window.scrollY||window.pageYOffset||0;
+    document.body.style.setProperty('--image-fullscreen-scroll-top',`${-imageFullscreenScrollY}px`);
+    viewportMeta?.setAttribute('content','width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  }
   imageCanvas.classList.toggle('image-canvas-fullscreen',enabled);
   document.body.classList.toggle('image-canvas-fullscreen-open',enabled);
-  imageFullscreenBtn.textContent=enabled?'⤢':'⛶';
+  document.documentElement.classList.toggle('image-viewport-fullscreen-open',enabled);
+  imageFullscreenBtn.textContent=enabled?'⤡':'⛶';
   imageFullscreenBtn.setAttribute('aria-pressed',String(enabled));
-  imageFullscreenBtn.setAttribute('aria-label',enabled?'Exit image workspace full screen':'Enter image workspace full screen');
-  imageFullscreenBtn.title=enabled?'Exit full screen':'Full screen';
-  if(!enabled){imageView.pointers.clear();imageView.start=null;}
+  imageFullscreenBtn.setAttribute('aria-label',enabled?'Minimise image workspace':'Enter image workspace full screen');
+  imageFullscreenBtn.title=enabled?'Minimise':'Full screen';
+  if(enabled){
+    syncImageFullscreenSize();
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',syncImageFullscreenSize);
+    window.addEventListener('resize',syncImageFullscreenSize);
+    document.addEventListener('touchmove',onImageFullscreenTouchMove,{passive:false});
+    document.addEventListener('wheel',onImageFullscreenWheel,{passive:false});
+  }else{
+    if(window.visualViewport)window.visualViewport.removeEventListener('resize',syncImageFullscreenSize);
+    window.removeEventListener('resize',syncImageFullscreenSize);
+    document.removeEventListener('touchmove',onImageFullscreenTouchMove);
+    document.removeEventListener('wheel',onImageFullscreenWheel);
+    imageCanvas.style.removeProperty('--image-fs-h');
+    // Restore original scale on minimise: clear pinch-zoom / pan transform.
+    if(typeof resetImageView==='function')resetImageView();else{imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;if(preview)preview.style.transform='';}
+    viewportMeta?.setAttribute('content',normalViewportContent);
+    document.body.style.removeProperty('--image-fullscreen-scroll-top');
+    window.scrollTo(0,imageFullscreenScrollY);
+  }
 }
-imageFullscreenBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setImageFullscreen(!imageCanvas.classList.contains('image-canvas-fullscreen'));});
+imageFullscreenBtn.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  const entering=!imageCanvas.classList.contains('image-canvas-fullscreen');
+  if(entering){
+    setImageFullscreen(true);
+    /* iPhone Safari: no Fullscreen API for <div>/canvas - CSS fixed fallback above is the fullscreen. Only use native API where it exists (iPad/desktop/Android). */
+    if(!isIPhone&&hasNativeImageFullscreen){
+      const request=imageCanvas.requestFullscreen||imageCanvas.webkitRequestFullscreen;
+      if(request){try{const result=request.call(imageCanvas);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}
+    }
+  }else{
+    setImageFullscreen(false);
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const result=exit.call(document);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}
+  }
+});
+function onNativeFullscreenExit(){
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement&&imageCanvas.classList.contains('image-canvas-fullscreen'))setImageFullscreen(false);
+}
+document.addEventListener('fullscreenchange',onNativeFullscreenExit);
+document.addEventListener('webkitfullscreenchange',onNativeFullscreenExit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&imageCanvas.classList.contains('image-canvas-fullscreen'))setImageFullscreen(false);});
 function applyImageView(){
   preview.style.transform=`translate3d(${imageView.x}px,${imageView.y}px,0) scale(${imageView.scale})`;
@@ -1462,5 +1552,6 @@ document.addEventListener('change',e=>{if(e.target.closest('#editorPage'))schedu
 document.addEventListener('click',e=>{if(e.target.closest('#editorPage'))setTimeout(scheduleRecovery,0)},{passive:true});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_10.js').catch(()=>{}));
 </script>
-</body>
-</html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
