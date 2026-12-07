@@ -37,8 +37,11 @@ main{width:100%;max-width:1200px;margin:auto;padding:24px 16px 80px;overflow:vis
 .erase-tools .row{margin-top:0}.image-history .btn{min-width:0}
 #imageSection .btn{font-size:13px;padding:8px 10px;min-height:38px}
 #imageSection .field{margin:10px 0}
+.image-file-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
+.image-file-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:9px 6px}
+@media(max-width:380px){.image-file-actions{gap:5px}.image-file-actions .btn{font-size:11px;padding:8px 4px}}
 #imageSection .canvas{position:sticky;top:calc(66px + env(safe-area-inset-top));z-index:4;min-height:220px;height:min(38vh,430px);background:#121318;box-shadow:0 8px 24px #0007}
-#imageSection .canvas img{max-width:100%;max-height:100%;width:auto;height:auto}
+#imageSection .canvas img{max-width:100%;max-height:100%;width:auto;height:auto;transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}#imageSection .canvas{touch-action:none;overscroll-behavior:contain}#imageSection .canvas img{cursor:grab}#imageSection .canvas.zoomed img{cursor:grab}
 #imageSection .canvas .placeholder{max-width:100%;max-height:100%}
 #imageSection .panel{overflow:visible}
 @media(max-width:760px){#imageSection .canvas{top:calc(58px + env(safe-area-inset-top));height:min(34vh,360px);min-height:210px}#imageSection .btn{font-size:12px;padding:7px 8px}#imageSection .row{gap:6px}#imageSection .canvas img{max-height:100%}}
@@ -165,6 +168,10 @@ body{position:relative}
   min-height:180px;
 }
 #imageSection .canvas img{max-height:100%}
+#imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;background:#202127eF;border:1px solid #ffffff35;color:#fff;font-size:23px;line-height:1;display:grid;place-items:center;touch-action:manipulation}
+#imageCanvas.image-canvas-fullscreen{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;min-height:0!important;z-index:99999!important;border-radius:0!important;margin:0!important;background:#101114!important;box-shadow:none!important;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
+#imageCanvas.image-canvas-fullscreen img{max-width:100%!important;max-height:100%!important;object-fit:contain}
+body.image-canvas-fullscreen-open{overflow:hidden!important}
 .editor-page #stageBox{
   position:-webkit-sticky;
   position:sticky;
@@ -214,8 +221,8 @@ body{position:relative}
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="workspace">
 <div class="panel"><h2>Image workspace</h2>
-<div class="canvas" id="imageCanvas"><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
-<div class="row"><button class="btn gold" id="uploadBtn">＋ Upload image</button><button class="btn" id="resetBtn">Reset preview</button></div>
+<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
+<div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled>↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled>✕ Delete image</button></div>
 <div class="row image-history"><button class="btn sm" id="undoImage" disabled aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled aria-label="Redo one image edit">↷ Redo</button></div>
 <div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled>Download transparent PNG</button></div>
 <div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled>Remove selection</button><button class="btn" id="eraseCancelBtn" disabled>Cancel selection</button></div>
@@ -412,28 +419,82 @@ const bgBtn=$('removeBgBtn'),quickBtn=$('quickBgBtn'),bgStatus=$('bgStatus'),bgP
 
 function setPreview(blob){
   if(previewUrl)URL.revokeObjectURL(previewUrl);
-  currentBlob=blob;previewUrl=URL.createObjectURL(blob);
+  currentBlob=blob;resetImageView();previewUrl=URL.createObjectURL(blob);
   preview.src=previewUrl;preview.classList.remove('hidden');ph.classList.add('hidden');
 }
+
+/* Lightweight image-canvas gestures: one-finger pan and two-finger pinch zoom.
+   CSS transforms keep the source pixels untouched; the erase-selection tool owns gestures while active. */
+const imageView={scale:1,x:0,y:0,pointers:new Map(),start:null};
+const imageCanvas=$('imageCanvas');
+const imageFullscreenBtn=$('imageFullscreenBtn');
+function setImageFullscreen(enabled){
+  imageCanvas.classList.toggle('image-canvas-fullscreen',enabled);
+  document.body.classList.toggle('image-canvas-fullscreen-open',enabled);
+  imageFullscreenBtn.textContent=enabled?'⤢':'⛶';
+  imageFullscreenBtn.setAttribute('aria-pressed',String(enabled));
+  imageFullscreenBtn.setAttribute('aria-label',enabled?'Exit image workspace full screen':'Enter image workspace full screen');
+  imageFullscreenBtn.title=enabled?'Exit full screen':'Full screen';
+  if(!enabled){imageView.pointers.clear();imageView.start=null;}
+}
+imageFullscreenBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setImageFullscreen(!imageCanvas.classList.contains('image-canvas-fullscreen'));});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&imageCanvas.classList.contains('image-canvas-fullscreen'))setImageFullscreen(false);});
+function applyImageView(){
+  preview.style.transform=`translate3d(${imageView.x}px,${imageView.y}px,0) scale(${imageView.scale})`;
+  imageCanvas.classList.toggle('zoomed',imageView.scale>1.001);
+  if(eraseOverlay?.classList.contains('active'))positionEraseOverlay();
+}
+function resetImageView(){imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;preview.style.transform='';imageCanvas.classList.remove('zoomed');}
+function gestureMetrics(){const pts=[...imageView.pointers.values()];if(pts.length<2)return null;const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;return {distance:Math.hypot(dx,dy),cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2};}
+imageCanvas.addEventListener('pointerdown',e=>{
+  if(preview.classList.contains('hidden')||eraseActive||e.target===eraseOverlay||e.target.closest('#imageFullscreenBtn'))return;
+  imageCanvas.setPointerCapture?.(e.pointerId);imageView.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const m=gestureMetrics();imageView.start=m?{kind:'pinch',distance:Math.max(1,m.distance),cx:m.cx,cy:m.cy,scale:imageView.scale,x:imageView.x,y:imageView.y}:{kind:'pan',x:e.clientX,y:e.clientY,baseX:imageView.x,baseY:imageView.y};
+  if(imageView.pointers.size>1)e.preventDefault();
+});
+imageCanvas.addEventListener('pointermove',e=>{
+  if(!imageView.pointers.has(e.pointerId)||eraseActive)return;
+  imageView.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(imageView.pointers.size>=2){
+    const m=gestureMetrics();if(!m)return;
+    if(!imageView.start||imageView.start.kind!=='pinch')imageView.start={kind:'pinch',distance:Math.max(1,m.distance),cx:m.cx,cy:m.cy,scale:imageView.scale,x:imageView.x,y:imageView.y};
+    const st=imageView.start,next=Math.max(1,Math.min(5,st.scale*m.distance/st.distance));
+    const ratio=next/Math.max(.001,st.scale);imageView.scale=next;
+    imageView.x=st.cx-(st.cx-st.x)*ratio+(m.cx-st.cx);imageView.y=st.cy-(st.cy-st.y)*ratio+(m.cy-st.cy);
+    applyImageView();e.preventDefault();
+  }else if(imageView.start?.kind==='pan'){
+    imageView.x=imageView.start.baseX+(e.clientX-imageView.start.x);imageView.y=imageView.start.baseY+(e.clientY-imageView.start.y);applyImageView();e.preventDefault();
+  }
+});
+function endImageGesture(e){imageView.pointers.delete(e.pointerId);if(imageView.pointers.size===1){const [id,p]=[...imageView.pointers.entries()][0];imageView.start={kind:'pan',x:p.x,y:p.y,baseX:imageView.x,baseY:imageView.y};}else if(!imageView.pointers.size)imageView.start=null;}
+imageCanvas.addEventListener('pointerup',endImageGesture);imageCanvas.addEventListener('pointercancel',endImageGesture);imageCanvas.addEventListener('lostpointercapture',endImageGesture);
 
 /* Image undo/redo stores lightweight Blob references and UI state, not repeated pixel copies. */
 const imageUndo=[],imageRedo=[];let applyingImageHistory=false;
 function imageSnapshot(){return {originalFile,currentBlob,processedBlob,filter:$('filterSelect').value,bgColor:$('bgColor').value,previewClass:preview.className,previewFilter:preview.style.filter,canvasBg:$('imageCanvas').style.background,checker:$('imageCanvas').classList.contains('checker')}}
 function imageHistoryButtons(){$('undoImage').disabled=!imageUndo.length;$('redoImage').disabled=!imageRedo.length}
 function pushImageUndo(){if(applyingImageHistory||(!currentBlob&&!originalFile))return;imageUndo.push(imageSnapshot());if(imageUndo.length>20)imageUndo.shift();imageRedo.length=0;imageHistoryButtons()}
-function applyImageSnapshot(st){applyingImageHistory=true;originalFile=st.originalFile;currentBlob=st.currentBlob;processedBlob=st.processedBlob;$('filterSelect').value=st.filter;$('filterSelect').dataset.prev=st.filter;$('bgColor').value=st.bgColor;$('bgColor').dataset.prev=st.bgColor;$('imageCanvas').style.background=st.canvasBg;$('imageCanvas').classList.toggle('checker',!!st.checker);if(st.currentBlob){setPreview(st.currentBlob);preview.className=st.previewClass;preview.style.filter=st.previewFilter}else{preview.removeAttribute('src');preview.className='hidden';ph.classList.remove('hidden')}downloadPng.disabled=!processedBlob;$('refineBgBtn').disabled=!processedBlob;$('edgeFeather').disabled=!processedBlob;clearEraseSelection();applyingImageHistory=false;imageHistoryButtons()}
+function applyImageSnapshot(st){applyingImageHistory=true;originalFile=st.originalFile;currentBlob=st.currentBlob;processedBlob=st.processedBlob;$('filterSelect').value=st.filter;$('filterSelect').dataset.prev=st.filter;$('bgColor').value=st.bgColor;$('bgColor').dataset.prev=st.bgColor;$('imageCanvas').style.background=st.canvasBg;$('imageCanvas').classList.toggle('checker',!!st.checker);if(st.currentBlob){setPreview(st.currentBlob);preview.className=st.previewClass;preview.style.filter=st.previewFilter}else{preview.removeAttribute('src');preview.className='hidden';ph.classList.remove('hidden')}downloadPng.disabled=!processedBlob;$('refineBgBtn').disabled=!processedBlob;$('edgeFeather').disabled=!processedBlob;clearEraseSelection();applyingImageHistory=false;updateImageFileActionButtons();imageHistoryButtons()}
 $('undoImage').onclick=()=>{if(!imageUndo.length)return;imageRedo.push(imageSnapshot());applyImageSnapshot(imageUndo.pop())};
 $('redoImage').onclick=()=>{if(!imageRedo.length)return;imageUndo.push(imageSnapshot());applyImageSnapshot(imageRedo.pop())};
+function updateImageFileActionButtons(){const hasImage=!!(currentBlob&&originalFile);$('resetBtn').disabled=!hasImage;$('deleteImageBtn').disabled=!hasImage;}
 $('uploadBtn').onclick=()=>input.click();
-input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();$('eraseTools').classList.add('hidden');bgStatus.textContent='Image loaded. Choose an edit.';imageHistoryButtons()};
+input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();$('eraseTools').classList.add('hidden');bgStatus.textContent='Image loaded. Choose an edit.';input.value='';updateImageFileActionButtons();imageHistoryButtons()};
 $('resetBtn').onclick=()=>{
-  pushImageUndo();
-  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
-  preview.removeAttribute('src');preview.classList.add('hidden');ph.classList.remove('hidden');input.value='';
-  originalFile=null;processedBlob=null;currentBlob=null;downloadPng.disabled=true;
-  $('filterSelect').value='none';$('filterSelect').dataset.prev='none';preview.className='hidden';preview.style.filter='';
-  bgStatus.textContent='Image reset.';clearEraseSelection();$('eraseTools').classList.add('hidden');$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;imageHistoryButtons();
+  if(!originalFile)return;
+  pushImageUndo();processedBlob=null;downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
+  $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';
+  setPreview(originalFile);preview.className='';preview.style.filter='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
+  bgStatus.textContent='Preview reset to the original uploaded image. The image remains loaded.';clearEraseSelection();$('eraseTools').classList.add('hidden');updateImageFileActionButtons();imageHistoryButtons();
 };
+$('deleteImageBtn').onclick=()=>{
+  if(!originalFile&&!currentBlob)return;pushImageUndo();
+  if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.removeAttribute('src');preview.classList.add('hidden');preview.style.filter='';ph.classList.remove('hidden');input.value='';
+  originalFile=null;processedBlob=null;currentBlob=null;resetImageView();downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
+  $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
+  clearEraseSelection();$('eraseTools').classList.add('hidden');bgStatus.textContent='Image deleted from the workspace.';updateImageFileActionButtons();imageHistoryButtons();
+};
+updateImageFileActionButtons();
 $('filterSelect').onchange=e=>{
   const old=e.target.dataset.prev??'none';if(currentBlob&&e.target.value!==old){pushImageUndo();if(imageUndo.length)imageUndo[imageUndo.length-1].filter=old;}e.target.dataset.prev=e.target.value;
   const v=e.target.value;preview.className=v==='none'?'':'filter-'+v;
