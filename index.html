@@ -190,16 +190,28 @@ body{position:relative}
   min-height:180px;
 }
 #imageSection .canvas img{max-height:100%}
-#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;z-index:2147483001!important;width:auto!important;min-width:42px!important;height:42px!important;padding:0 12px!important;gap:6px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;background:#202127!important;border:1px solid #ffffff55!important;box-shadow:0 4px 18px rgba(0,0,0,.55)!important;}
-#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle::after{content:"Minimise";font-size:14px;font-weight:600;letter-spacing:.02em;}
-#imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;background:#202127eF;border:1px solid #ffffff35;color:#fff;font-size:23px;line-height:1;display:grid;place-items:center;touch-action:manipulation}
-/* Fullscreen targets only the image workspace element. The image is scaled
-   to fit the workspace without cropping; the fixed fallback is used where the
-   browser does not permit element fullscreen (notably iPhone Safari). */
-#imageCanvas:fullscreen,#imageCanvas:-webkit-full-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;background:#101114!important}
-#imageCanvas.image-canvas-fullscreen{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;height:var(--image-fs-h,100dvh)!important;touch-action:none!important;max-height:none!important;min-height:0!important;z-index:2147483000!important;border-radius:0!important;margin:0!important;background:#101114!important;box-shadow:none!important;align-items:center;justify-content:center;overflow:hidden!important;overscroll-behavior:none!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);}
-#imageCanvas.image-canvas-fullscreen img#imagePreview{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;flex:0 0 100%!important;}
+/* ===== Image workspace: full screen preview =====
+   Two modes, same look:
+   1) Native Fullscreen API where the browser allows it (Chrome, Edge, Opera, Firefox, desktop Safari, Android, iPad).
+   2) CSS fixed-overlay fallback for iPhone (Safari, Chrome and Opera on iOS are all WebKit and cannot fullscreen a <div>).
+   While active the workspace is moved to <body> (a spacer holds its place), so no sticky / overflow / transform /
+   stacking-context ancestor can clip, offset or cover it. Size comes from the visual viewport (see JS) so it always
+   fits the visible screen, including iOS Safari toolbars, notches and rotation. */
+#imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:12px;background:#202127eF;border:1px solid #ffffff35;color:#fff;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+#imageCanvas .image-fullscreen-toggle svg{width:22px;height:22px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#imageCanvas:fullscreen,#imageCanvas:-webkit-full-screen{width:100%;height:100%;max-width:none;max-height:none;border-radius:0}
+#imageCanvas.image-canvas-fullscreen{position:fixed!important;top:0!important;top:var(--image-fs-top,0px)!important;left:0!important;left:var(--image-fs-left,0px)!important;right:auto!important;bottom:auto!important;width:100vw!important;width:var(--image-fs-w,100vw)!important;height:100vh!important;height:100dvh!important;height:var(--image-fs-h,100dvh)!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;z-index:2147483000!important;overflow:hidden!important;display:flex!important;align-items:center;justify-content:center;touch-action:none!important;overscroll-behavior:none!important;background:#121318}
+#imageCanvas.image-canvas-fullscreen img#imagePreview{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;object-fit:fill!important;flex:0 0 auto;margin:auto!important;transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#imageCanvas.image-canvas-fullscreen img#imagePreview.hidden{display:none!important}
+#imageCanvas.image-canvas-fullscreen .placeholder{max-width:100%;max-height:100%}
 #imageCanvas.image-canvas-fullscreen #eraseOverlay{max-width:100%!important;max-height:100%!important}
+#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle{top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)!important;z-index:2147483001;background:#202127;border-color:#ffffff66;box-shadow:0 4px 18px rgba(0,0,0,.55);visibility:visible;opacity:1;pointer-events:auto}
+html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
+#imageCanvas .image-rotate-toggle{display:none!important}
+#imageCanvas.image-canvas-fullscreen:not(.no-image) .image-rotate-toggle{display:grid!important;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 66px);z-index:2147483001;width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:12px;background:#202127;border:1px solid #ffffff66;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#imageCanvas .image-rotate-toggle svg{width:22px;height:22px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#imageCanvas.image-canvas-fullscreen.fs-rotated img#imagePreview{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;width:var(--rot-w)!important;height:var(--rot-h)!important;flex:none}
+.image-fs-spacer{display:block;flex:0 0 auto;visibility:hidden;pointer-events:none}
 html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
 .editor-page #stageBox{
   position:-webkit-sticky;
@@ -250,7 +262,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="workspace">
 <div class="panel"><h2>Image workspace</h2>
-<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
+<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
 <div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
 <div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div>
 <div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
@@ -454,90 +466,158 @@ function setPreview(blob){
 
 /* Lightweight image-canvas gestures: one-finger pan and two-finger pinch zoom.
    CSS transforms keep the source pixels untouched; the erase-selection tool owns gestures while active. */
-const imageView={scale:1,x:0,y:0,pointers:new Map(),start:null};
+const imageView={scale:1,x:0,y:0,rot:0,pointers:new Map(),start:null};
 const imageCanvas=$('imageCanvas');
 const imageFullscreenBtn=$('imageFullscreenBtn');
-const viewportMeta=document.querySelector('meta[name="viewport"]');
-const normalViewportContent=viewportMeta?.getAttribute('content')||'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
-let imageFullscreenScrollY=0;
-const isIPhone=/iPhone/i.test(navigator.userAgent||'');
+const imageRotateBtn=$('imageRotateBtn');
+/* ---- Image workspace full screen (native Fullscreen API + CSS fallback) ---- */
+const FS_ICON_EXPAND='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const FS_ICON_MINIMISE='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+let imageFullscreenScrollY=0,imageFsSpacer=null,imageFsSyncTimer=0,imageFsExitTimer=0;
+const isIPhone=/iPhone|iPod/i.test(navigator.userAgent||'');
+const nativeFsElement=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
 const hasNativeImageFullscreen=!!(imageCanvas.requestFullscreen||imageCanvas.webkitRequestFullscreen);
+const isImageFullscreen=()=>imageCanvas.classList.contains('image-canvas-fullscreen');
 function syncImageFullscreenSize(){
-  if(!imageCanvas.classList.contains('image-canvas-fullscreen'))return;
-  const vv=window.visualViewport;
-  if(vv&&vv.height>0)imageCanvas.style.setProperty('--image-fs-h',vv.height+'px');
+  if(!isImageFullscreen())return;
+  const vv=window.visualViewport,s=imageCanvas.style;
+  const w=vv&&vv.width>0?vv.width:window.innerWidth,h=vv&&vv.height>0?vv.height:window.innerHeight;
+  s.setProperty('--image-fs-w',w+'px');
+  s.setProperty('--image-fs-h',h+'px');
+  s.setProperty('--image-fs-top',(vv?vv.offsetTop:0)+'px');
+  s.setProperty('--image-fs-left',(vv?vv.offsetLeft:0)+'px');
+  applyImageRotationLayout();
+  if(typeof eraseOverlay!=='undefined'&&eraseOverlay&&eraseOverlay.classList.contains('active')&&typeof positionEraseOverlay==='function')positionEraseOverlay();
+}
+function syncImageFullscreenSizeSoon(){
+  syncImageFullscreenSize();
+  requestAnimationFrame(syncImageFullscreenSize);
+  clearTimeout(imageFsSyncTimer);
+  imageFsSyncTimer=setTimeout(syncImageFullscreenSize,350); // iOS reports stale sizes right after rotation
 }
 function onImageFullscreenTouchMove(e){
-  if(!imageCanvas.classList.contains('image-canvas-fullscreen'))return;
-  if(e.target.closest&&e.target.closest('#imageFullscreenBtn'))return; // minimise must stay tappable
-  e.preventDefault(); // scroll disabled in fullscreen; canvas gestures use pointer events below
+  if(!isImageFullscreen())return;
+  if(e.target.closest&&e.target.closest('#imageFullscreenBtn,#imageRotateBtn'))return; // minimise must stay tappable
+  e.preventDefault(); // page scroll is locked in fullscreen; image gestures use pointer events below
 }
-function onImageFullscreenWheel(e){
-  if(imageCanvas.classList.contains('image-canvas-fullscreen'))e.preventDefault();
+function onImageFullscreenWheel(e){if(isImageFullscreen())e.preventDefault();}
+function setImageFullscreenButton(on){
+  imageFullscreenBtn.innerHTML=on?FS_ICON_MINIMISE:FS_ICON_EXPAND;
+  imageFullscreenBtn.setAttribute('aria-pressed',String(on));
+  imageFullscreenBtn.setAttribute('aria-label',on?'Minimise image workspace':'Enter image workspace full screen');
+  imageFullscreenBtn.title=on?'Minimise':'Full screen';
 }
-function setImageFullscreen(enabled){
-  if(enabled){
-    imageFullscreenScrollY=window.scrollY||window.pageYOffset||0;
-    document.body.style.setProperty('--image-fullscreen-scroll-top',`${-imageFullscreenScrollY}px`);
-    viewportMeta?.setAttribute('content','width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
-  }
-  imageCanvas.classList.toggle('image-canvas-fullscreen',enabled);
-  document.body.classList.toggle('image-canvas-fullscreen-open',enabled);
-  document.documentElement.classList.toggle('image-viewport-fullscreen-open',enabled);
-  imageFullscreenBtn.textContent=enabled?'⤡':'⛶';
-  imageFullscreenBtn.setAttribute('aria-pressed',String(enabled));
-  imageFullscreenBtn.setAttribute('aria-label',enabled?'Minimise image workspace':'Enter image workspace full screen');
-  imageFullscreenBtn.title=enabled?'Minimise':'Full screen';
-  if(enabled){
-    syncImageFullscreenSize();
-    if(window.visualViewport)window.visualViewport.addEventListener('resize',syncImageFullscreenSize);
-    window.addEventListener('resize',syncImageFullscreenSize);
-    document.addEventListener('touchmove',onImageFullscreenTouchMove,{passive:false});
-    document.addEventListener('wheel',onImageFullscreenWheel,{passive:false});
-  }else{
-    if(window.visualViewport)window.visualViewport.removeEventListener('resize',syncImageFullscreenSize);
-    window.removeEventListener('resize',syncImageFullscreenSize);
-    document.removeEventListener('touchmove',onImageFullscreenTouchMove);
-    document.removeEventListener('wheel',onImageFullscreenWheel);
-    imageCanvas.style.removeProperty('--image-fs-h');
-    // Restore original scale on minimise: clear pinch-zoom / pan transform.
-    if(typeof resetImageView==='function')resetImageView();else{imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;if(preview)preview.style.transform='';}
-    viewportMeta?.setAttribute('content',normalViewportContent);
-    document.body.style.removeProperty('--image-fullscreen-scroll-top');
-    window.scrollTo(0,imageFullscreenScrollY);
-  }
+function restoreImagePageScroll(){
+  const y=imageFullscreenScrollY;
+  window.scrollTo(0,y);
+  requestAnimationFrame(()=>{window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y));});
 }
+function enterImageFullscreen(){
+  if(isImageFullscreen())return;
+  imageFullscreenScrollY=window.scrollY||window.pageYOffset||0;
+  // Leave a same-size spacer so the page layout does not jump while the workspace is lifted out.
+  const rect=imageCanvas.getBoundingClientRect(),cs=getComputedStyle(imageCanvas);
+  imageFsSpacer=document.createElement('div');
+  imageFsSpacer.className='image-fs-spacer';
+  imageFsSpacer.setAttribute('aria-hidden','true');
+  imageFsSpacer.style.height=rect.height+'px';
+  imageFsSpacer.style.margin=cs.margin;
+  imageCanvas.parentNode.insertBefore(imageFsSpacer,imageCanvas);
+  document.body.style.setProperty('--image-fullscreen-scroll-top',`${-imageFullscreenScrollY}px`);
+  document.body.classList.add('image-canvas-fullscreen-open');
+  document.documentElement.classList.add('image-viewport-fullscreen-open');
+  imageCanvas.classList.add('image-canvas-fullscreen');
+  imageCanvas.classList.toggle('no-image',preview.classList.contains('hidden'));
+  document.body.appendChild(imageCanvas);
+  setImageFullscreenButton(true);
+  syncImageFullscreenSizeSoon();
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',syncImageFullscreenSizeSoon);window.visualViewport.addEventListener('scroll',syncImageFullscreenSize);}
+  window.addEventListener('resize',syncImageFullscreenSizeSoon);
+  window.addEventListener('orientationchange',syncImageFullscreenSizeSoon);
+  document.addEventListener('touchmove',onImageFullscreenTouchMove,{passive:false});
+  document.addEventListener('wheel',onImageFullscreenWheel,{passive:false});
+}
+function leaveImageFullscreen(){
+  if(!isImageFullscreen())return;
+  clearTimeout(imageFsExitTimer);clearTimeout(imageFsSyncTimer);
+  if(window.visualViewport){window.visualViewport.removeEventListener('resize',syncImageFullscreenSizeSoon);window.visualViewport.removeEventListener('scroll',syncImageFullscreenSize);}
+  window.removeEventListener('resize',syncImageFullscreenSizeSoon);
+  window.removeEventListener('orientationchange',syncImageFullscreenSizeSoon);
+  document.removeEventListener('touchmove',onImageFullscreenTouchMove);
+  document.removeEventListener('wheel',onImageFullscreenWheel);
+  // Restore the workspace to exactly where it was (also ends native fullscreen if it is still active).
+  imageCanvas.classList.remove('image-canvas-fullscreen','no-image','fs-rotated');
+  ['--image-fs-w','--image-fs-h','--image-fs-top','--image-fs-left'].forEach(k=>imageCanvas.style.removeProperty(k));
+  if(imageFsSpacer&&imageFsSpacer.parentNode){imageFsSpacer.parentNode.insertBefore(imageCanvas,imageFsSpacer);imageFsSpacer.remove();}
+  imageFsSpacer=null;
+  // Restore the original scale/position of the image: clear pinch-zoom / pan.
+  resetImageView();
+  setImageFullscreenButton(false);
+  document.body.classList.remove('image-canvas-fullscreen-open');
+  document.documentElement.classList.remove('image-viewport-fullscreen-open');
+  document.body.style.removeProperty('--image-fullscreen-scroll-top');
+  restoreImagePageScroll();
+  requestAnimationFrame(()=>{if(typeof eraseOverlay!=='undefined'&&eraseOverlay&&eraseOverlay.classList.contains('active')&&typeof positionEraseOverlay==='function')positionEraseOverlay();});
+}
+function requestNativeImageFullscreen(){
+  if(isIPhone||!hasNativeImageFullscreen)return; // iPhone: the CSS overlay above is the fullscreen
+  const request=imageCanvas.requestFullscreen||imageCanvas.webkitRequestFullscreen;
+  try{
+    const result=request.call(imageCanvas,{navigationUI:'hide'});
+    if(result&&typeof result.catch==='function')result.catch(()=>{}); // refused: CSS overlay stays active
+  }catch(_){}
+}
+function exitImageFullscreen(){
+  if(!nativeFsElement()){leaveImageFullscreen();return;}
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  try{
+    const result=exit.call(document);
+    if(result&&typeof result.catch==='function')result.catch(()=>leaveImageFullscreen());
+  }catch(_){leaveImageFullscreen();return;}
+  // fullscreenchange finishes the job; this timer is a safety net if the event never arrives.
+  clearTimeout(imageFsExitTimer);
+  imageFsExitTimer=setTimeout(()=>{if(isImageFullscreen())leaveImageFullscreen();},700);
+}
+setImageFullscreenButton(false);
 imageFullscreenBtn.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
-  const entering=!imageCanvas.classList.contains('image-canvas-fullscreen');
-  if(entering){
-    setImageFullscreen(true);
-    /* iPhone Safari: no Fullscreen API for <div>/canvas - CSS fixed fallback above is the fullscreen. Only use native API where it exists (iPad/desktop/Android). */
-    if(!isIPhone&&hasNativeImageFullscreen){
-      const request=imageCanvas.requestFullscreen||imageCanvas.webkitRequestFullscreen;
-      if(request){try{const result=request.call(imageCanvas);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}
-    }
-  }else{
-    setImageFullscreen(false);
-    const exit=document.exitFullscreen||document.webkitExitFullscreen;
-    if(exit&&(document.fullscreenElement||document.webkitFullscreenElement)){try{const result=exit.call(document);if(result&&typeof result.catch==='function')result.catch(()=>{});}catch(_){}}
-  }
+  if(isImageFullscreen())exitImageFullscreen();
+  else{enterImageFullscreen();requestNativeImageFullscreen();}
 });
-function onNativeFullscreenExit(){
-  if(!document.fullscreenElement&&!document.webkitFullscreenElement&&imageCanvas.classList.contains('image-canvas-fullscreen'))setImageFullscreen(false);
+function onNativeFullscreenChange(){
+  // Fires when the browser leaves native fullscreen (our button, Esc, swipe, system back).
+  if(!nativeFsElement()&&isImageFullscreen())leaveImageFullscreen();
+  else syncImageFullscreenSizeSoon();
 }
-document.addEventListener('fullscreenchange',onNativeFullscreenExit);
-document.addEventListener('webkitfullscreenchange',onNativeFullscreenExit);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&imageCanvas.classList.contains('image-canvas-fullscreen'))setImageFullscreen(false);});
+document.addEventListener('fullscreenchange',onNativeFullscreenChange);
+document.addEventListener('webkitfullscreenchange',onNativeFullscreenChange);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isImageFullscreen())exitImageFullscreen();});
 function applyImageView(){
-  preview.style.transform=`translate3d(${imageView.x}px,${imageView.y}px,0) scale(${imageView.scale})`;
+  const rot=isImageFullscreen()?(imageView.rot||0):0,turned=rot%180!==0;
+  preview.style.transform=`translate3d(${imageView.x}px,${imageView.y}px,0)${turned?' translate(-50%,-50%)':''} scale(${imageView.scale})${rot?` rotate(${rot}deg)`:''}`;
   imageCanvas.classList.toggle('zoomed',imageView.scale>1.001);
   if(eraseOverlay?.classList.contains('active'))positionEraseOverlay();
 }
-function resetImageView(){imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;preview.style.transform='';imageCanvas.classList.remove('zoomed');}
+function resetImageView(){imageView.scale=1;imageView.x=0;imageView.y=0;imageView.rot=0;imageView.pointers.clear();imageView.start=null;preview.style.transform='';imageCanvas.classList.remove('zoomed');applyImageRotationLayout();}
+/* Rotated 90/270: the image is sized so its long side fills the screen height (or the screen width if that is the tighter fit), centred. */
+function applyImageRotationLayout(){
+  const turned=isImageFullscreen()&&(imageView.rot||0)%180!==0;
+  imageCanvas.classList.toggle('fs-rotated',turned);
+  if(!turned){preview.style.removeProperty('--rot-w');preview.style.removeProperty('--rot-h');return;}
+  const cs=getComputedStyle(imageCanvas),r=imageCanvas.getBoundingClientRect();
+  const aw=r.width-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0),ah=r.height-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0);
+  const asp=(preview.naturalWidth/preview.naturalHeight)||1,W=Math.max(1,Math.min(ah,aw*asp));
+  preview.style.setProperty('--rot-w',W+'px');preview.style.setProperty('--rot-h',(W/asp)+'px');
+}
+imageRotateBtn.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!isImageFullscreen())return;
+  imageView.rot=((imageView.rot||0)+90)%360;imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;
+  applyImageRotationLayout();applyImageView();
+});
 function gestureMetrics(){const pts=[...imageView.pointers.values()];if(pts.length<2)return null;const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y,rect=imageCanvas.getBoundingClientRect();return {distance:Math.hypot(dx,dy),cx:(pts[0].x+pts[1].x)/2-rect.left,cy:(pts[0].y+pts[1].y)/2-rect.top};}
 imageCanvas.addEventListener('pointerdown',e=>{
-  if(preview.classList.contains('hidden')||eraseActive||e.target===eraseOverlay||e.target.closest('#imageFullscreenBtn'))return;
+  if(preview.classList.contains('hidden')||eraseActive||e.target===eraseOverlay||e.target.closest('#imageFullscreenBtn,#imageRotateBtn'))return;
   imageCanvas.setPointerCapture?.(e.pointerId);imageView.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const m=gestureMetrics();imageView.start=m?{kind:'pinch',distance:Math.max(1,m.distance),cx:m.cx,cy:m.cy,scale:imageView.scale,x:imageView.x,y:imageView.y}:{kind:'pan',x:e.clientX,y:e.clientY,baseX:imageView.x,baseY:imageView.y};
   if(imageView.pointers.size>1){e.preventDefault();e.stopPropagation();}
