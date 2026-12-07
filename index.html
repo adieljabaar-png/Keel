@@ -147,6 +147,56 @@ body{position:relative}
 
 /* Compact controls + pinned preview areas for mobile */
 @media(max-width:760px){.tab,.stab{font-size:12px;padding:7px 9px;min-height:34px}.tabs{gap:5px;margin:12px 0}.editor-page #stageBox{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:6;background:#000;box-shadow:0 8px 24px #0008}.editor-page .vtoolbar .btn,.editor-page .transport .btn{font-size:12px;padding:6px 8px;min-height:34px}.editor-page .stabs{padding:5px;gap:3px}.editor-page .stab{min-height:46px;padding:4px 2px}.editor-page .stab span{font-size:17px}.editor-page .stab small{font-size:9px}}
+
+/* ---- Persistent media preview: lightweight CSS-only viewport pin ----
+   Keep previews in the visible editing band while their workspace controls scroll.
+   The existing panel remains the sticky containing block; no scroll listeners or
+   repeated media redraws are needed. */
+#imageSection{align-items:start}
+#imageSection>.panel:first-child{align-self:stretch;min-width:0}
+#imageSection .canvas{
+  position:-webkit-sticky;
+  position:sticky;
+  top:calc(env(safe-area-inset-top, 0px) + 40px);
+  align-self:start;
+  z-index:8;
+  height:min(38vh,430px);
+  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
+  min-height:180px;
+}
+#imageSection .canvas img{max-height:100%}
+.editor-page #stageBox{
+  position:-webkit-sticky;
+  position:sticky;
+  top:calc(env(safe-area-inset-top, 0px) + 40px);
+  z-index:8;
+  align-self:start;
+  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
+}
+.editor-page #stage{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px)}
+@media(max-width:760px){
+  #imageSection .canvas{
+    top:calc(env(safe-area-inset-top, 0px) + 40px);
+    height:min(34vh,360px);
+    height:min(34dvh,360px);
+    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
+    min-height:180px;
+  }
+  .editor-page #stageBox{
+    top:calc(env(safe-area-inset-top, 0px) + 40px);
+    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
+    aspect-ratio:16/9;
+  }
+  .editor-page #stage{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px)}
+}
+@media(max-height:560px){
+  #imageSection .canvas,.editor-page #stageBox{
+    position:relative;
+    top:auto;
+    max-height:none;
+  }
+}
+
 </style>
 </head>
 <body>
