@@ -268,7 +268,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
 <div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div>
 <div id="eraseTools" class="erase-tools hidden">
-  <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="telea">Small object — OpenCV Telea (fast)</option><option value="lama">Large object — LaMa AI (model download on first use)</option></select></div>
+  <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="lama-hq">Best quality — LaMa AI (about 208 MB, downloaded once)</option><option value="lama-light">Lighter — LaMa AI for phones (about 62 MB)</option><option value="telea">Quick fill — small objects (no AI)</option></select></div>
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
   <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
@@ -831,7 +831,7 @@ preview.addEventListener('load',()=>{setupEraseCanvas().catch(()=>{})});window.a
 function erasePoint(e){const r=preview.getBoundingClientRect();return {x:Math.max(0,Math.min(eraseOverlay.width-1,(e.clientX-r.left)*eraseOverlay.width/r.width)),y:Math.max(0,Math.min(eraseOverlay.height-1,(e.clientY-r.top)*eraseOverlay.height/r.height))}}
 function paintEraseDot(p){const radius=Number($('eraseBrushSize').value)*eraseOverlay.width/Math.max(1,preview.getBoundingClientRect().width)/2;eraseMaskCtx.fillStyle='rgba(255,45,55,.62)';eraseMaskCtx.beginPath();eraseMaskCtx.arc(p.x,p.y,Math.max(1,radius),0,Math.PI*2);eraseMaskCtx.fill();eraseHasSelection=true}
 function updateEraseButtons(){$('eraseApplyBtn').disabled=!eraseHasSelection;$('eraseCancelBtn').disabled=!eraseHasSelection}
-$('eraseObjectBtn').onclick=async()=>{if(!currentBlob){bgStatus.textContent='Upload an image first.';return}await setupEraseCanvas();$('eraseTools').classList.remove('hidden');eraseOverlay.classList.add('active');eraseActive=true;$('eraseStatus').textContent='Select a small object with OpenCV Telea, or choose LaMa AI for larger objects. LaMa downloads its model on first use; processing stays on-device.';$('eraseCancelBtn').disabled=false;positionEraseOverlay()};
+$('eraseObjectBtn').onclick=async()=>{if(!currentBlob){bgStatus.textContent='Upload an image first.';return}await setupEraseCanvas();$('eraseTools').classList.remove('hidden');eraseOverlay.classList.add('active');eraseActive=true;$('eraseStatus').textContent='Paint over the object you want gone, then press Remove selection. The AI model downloads once and is saved on this device; your photo never leaves it.';$('eraseCancelBtn').disabled=false;positionEraseOverlay()};
 $('eraseBrushMode').onclick=()=>{eraseMode='brush';$('eraseBrushMode').classList.add('gold');$('eraseQuickMode').classList.remove('gold');$('eraseBrushMode').setAttribute('aria-pressed','true');$('eraseQuickMode').setAttribute('aria-pressed','false')};
 $('eraseQuickMode').onclick=()=>{eraseMode='quick';$('eraseQuickMode').classList.add('gold');$('eraseBrushMode').classList.remove('gold');$('eraseQuickMode').setAttribute('aria-pressed','true');$('eraseBrushMode').setAttribute('aria-pressed','false')};
 $('eraseBrushSize').oninput=e=>$('eraseBrushLabel').textContent=e.target.value+' px';$('eraseTolerance').oninput=e=>$('eraseToleranceLabel').textContent=e.target.value;
@@ -866,14 +866,170 @@ async function loadOpenCV(){
   })().catch(e=>{cvReadyPromise=null;throw e});
   return cvReadyPromise;
 }
-async function inpaintTelea(){
-  // OpenCV's cv.inpaint is synchronous. Run it in a dedicated worker so a slow
-  // operation cannot block the app's UI thread (all tabs, scrolling, and touch).
-  const w=eraseSourceCanvas.width,h=eraseSourceCanvas.height;
-  const image=eraseSourceCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
-  const rawMask=eraseMaskCtx.getImageData(0,0,w,h).data;
-  const mask=new Uint8ClampedArray(w*h);
-  for(let p=0;p<w*h;p++){mask[p]=rawMask[p*4+3]>8?255:0;if((p&65535)===65535)await yieldToUI()}
+/* ================= Object erase: crop-based, full-resolution inpainting =================
+   Why results used to look distorted, and what this does instead:
+   - The AI only ever sees a square window around the selection (with surrounding context), at the photo's native
+     detail, instead of the whole photo squashed into 512x512.
+   - Only the selected pixels are replaced, at the original resolution, so the rest of the photo is untouched
+     (no downscaling) and the seam is feathered with plain pixel maths (works in Safari, which has no canvas blur).
+   - LaMa is driven through its real interface (separate image + mask inputs, output already 0-255). */
+const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+const ERASE_MAX_PIXELS=16000000; // iOS Safari canvas limit is ~16.7M pixels
+const LAMA_MODELS={
+  'lama-hq':{url:'https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx',mb:208,name:'LaMa (best quality)'},
+  'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa (light)'}
+};
+const lamaSessions={};
+(function pickDefaultEraseMethod(){
+  const sel=$('eraseAlgorithm');if(!sel)return;
+  const phone=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent||'')||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+  sel.value=phone?'lama-light':'lama-hq';
+})();
+function eraseStatus(t){$('eraseStatus').textContent=t}
+
+/* ---------- small pixel helpers (no canvas filters, so they behave the same in every browser) ---------- */
+function dilateMask(m,w,h,r){ // square dilation, O(n)
+  if(r<=0)return m;
+  const tmp=new Uint8Array(w*h),out=new Uint8Array(w*h),INF=1e9;
+  for(let y=0;y<h;y++){const o=y*w;let d=INF;for(let x=0;x<w;x++){if(m[o+x])d=0;else if(d<INF)d++;if(d<=r)tmp[o+x]=1}d=INF;for(let x=w-1;x>=0;x--){if(m[o+x])d=0;else if(d<INF)d++;if(d<=r)tmp[o+x]=1}}
+  for(let x=0;x<w;x++){let d=INF;for(let y=0;y<h;y++){const i=y*w+x;if(tmp[i])d=0;else if(d<INF)d++;if(d<=r)out[i]=1}d=INF;for(let y=h-1;y>=0;y--){const i=y*w+x;if(tmp[i])d=0;else if(d<INF)d++;if(d<=r)out[i]=1}}
+  return out;
+}
+function boxPass(src,dst,w,h,r,horizontal){
+  const n=2*r+1;
+  if(horizontal){for(let y=0;y<h;y++){const o=y*w;let s=0;for(let x=-r;x<=r;x++)s+=src[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){dst[o+x]=(s/n+.5)|0;s+=src[o+Math.min(w-1,x+r+1)]-src[o+Math.max(0,x-r)]}}}
+  else{for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=src[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){dst[y*w+x]=(s/n+.5)|0;s+=src[Math.min(h-1,y+r+1)*w+x]-src[Math.max(0,y-r)*w+x]}}}
+}
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function maskToCanvas(m,w,h){const c=mk(w,h),x=c.getContext('2d'),d=x.createImageData(w,h);for(let i=0;i<m.length;i++)if(m[i])d.data[i*4+3]=255;x.putImageData(d,0,0);return c}
+
+/* ---------- build the job: full-res image, selection, and a context window around it ---------- */
+async function prepareEraseJob(){
+  const bmp=await createImageBitmap(currentBlob);
+  let W=bmp.width,H=bmp.height;const sc=Math.min(1,Math.sqrt(ERASE_MAX_PIXELS/(W*H)));
+  if(sc<1){W=Math.max(1,Math.floor(W*sc));H=Math.max(1,Math.floor(H*sc))}
+  const full=mk(W,H),fctx=full.getContext('2d',{willReadFrequently:true});fctx.drawImage(bmp,0,0,W,H);bmp.close?.();
+  const sel=mk(W,H),sctx=sel.getContext('2d',{willReadFrequently:true});sctx.imageSmoothingEnabled=true;sctx.drawImage(eraseOverlay,0,0,W,H);
+  const sd=sctx.getImageData(0,0,W,H).data;
+  let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++){for(let x=0,i=(y*W)*4+3;x<W;x++,i+=4){if(sd[i]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}if((y&255)===255)await yieldToUI()}
+  if(x1<0)throw new Error('Nothing is selected.');
+  const r=Math.max(2,Math.round(Math.max(W,H)*0.004)); // cover halos / soft shadows around the object
+  const bx0=Math.max(0,x0-r),by0=Math.max(0,y0-r),bx1=Math.min(W-1,x1+r),by1=Math.min(H-1,y1+r);
+  const bw=bx1-bx0+1,bh=by1-by0+1,need=Math.max(bw,bh),maxS=Math.min(W,H);
+  let win;
+  if(need<=maxS){
+    const S=Math.min(maxS,Math.round(Math.max(need*2,need+160,320)));
+    const wx=Math.min(W-S,Math.max(0,Math.round((bx0+bx1+1)/2-S/2))),wy=Math.min(H-S,Math.max(0,Math.round((by0+by1+1)/2-S/2)));
+    win={x:wx,y:wy,w:S,h:S};
+  }else win={x:0,y:0,w:W,h:H};
+  let m=new Uint8Array(win.w*win.h);
+  for(let y=0;y<win.h;y++){const so=((win.y+y)*W+win.x)*4+3,o=y*win.w;for(let x=0;x<win.w;x++)if(sd[so+x*4]>24)m[o+x]=1}
+  m=dilateMask(m,win.w,win.h,r);
+  return {full,W,H,win,maskWin:m,r};
+}
+
+/* ---------- engine 1: LaMa AI (ONNX Runtime Web) ---------- */
+async function loadOrt(){
+  if(ortReadyPromise)return ortReadyPromise;
+  ortReadyPromise=(async()=>{
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',()=>!!window.ort);
+    ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+    ort.env.wasm.proxy=true; // inference stays off the UI thread (must be set before creating a session)
+    ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency||2):1;
+    return ort;
+  })().catch(e=>{ortReadyPromise=null;throw e});
+  return ortReadyPromise;
+}
+async function fetchModelBytes(model){
+  let cache=null;try{if(self.caches)cache=await caches.open('vision-ai-models-v1')}catch(_){}
+  if(cache){try{const hit=await cache.match(model.url);if(hit)return new Uint8Array(await hit.arrayBuffer())}catch(_){}}
+  const resp=await fetch(model.url);
+  if(!resp.ok)throw new Error('AI model download failed (HTTP '+resp.status+').');
+  const total=Number(resp.headers.get('content-length'))||model.mb*1048576;
+  const mbOf=n=>(n/1048576).toFixed(0);
+  let bytes;
+  if(resp.body&&resp.body.getReader){
+    const reader=resp.body.getReader(),parts=[];let got=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;eraseStatus('Downloading '+model.name+' AI model… '+mbOf(got)+' / '+mbOf(total)+' MB (one time only, then saved on this device)')}
+    bytes=new Uint8Array(got);let o=0;for(const p of parts){bytes.set(p,o);o+=p.length}
+  }else bytes=new Uint8Array(await resp.arrayBuffer());
+  if(cache){try{await cache.put(model.url,new Response(bytes,{headers:{'content-type':'application/octet-stream'}}))}catch(_){}}
+  return bytes;
+}
+async function loadLamaSession(key){
+  if(key==='lama')key='lama-hq';
+  if(lamaSessions[key])return lamaSessions[key];
+  lamaSessions[key]=(async()=>{
+    const ortLib=await loadOrt(),model=LAMA_MODELS[key]||LAMA_MODELS['lama-hq'];
+    eraseStatus('Loading '+model.name+' AI model…');
+    const bytes=await fetchModelBytes(model);
+    eraseStatus('Starting the AI engine…');
+    return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+  })().catch(e=>{delete lamaSessions[key];throw e});
+  return lamaSessions[key];
+}
+async function runLama512(session,rgba,hole){
+  const plane=512*512,names=session.inputNames,chw=new Float32Array(3*plane),mk32=new Float32Array(plane);
+  for(let p=0;p<plane;p++){const i=p*4,m=hole[p];mk32[p]=m;if(!m){chw[p]=rgba[i]/255;chw[plane+p]=rgba[i+1]/255;chw[2*plane+p]=rgba[i+2]/255}}
+  const feeds={};
+  if(names.length>=2){ // standard LaMa export: separate "image" [1,3,512,512] and "mask" [1,1,512,512] (1 = erase)
+    let mi=names.findIndex(n=>/mask/i.test(n));if(mi<0)mi=1;const ii=mi===0?1:0;
+    feeds[names[ii]]=new ort.Tensor('float32',chw,[1,3,512,512]);
+    feeds[names[mi]]=new ort.Tensor('float32',mk32,[1,1,512,512]);
+  }else{ // single 4-channel export: RGB + mask
+    const four=new Float32Array(4*plane);four.set(chw);four.set(mk32,3*plane);
+    feeds[names[0]]=new ort.Tensor('float32',four,[1,4,512,512]);
+  }
+  const res=await session.run(feeds),out=res[session.outputNames[0]].data;
+  let max=0;for(let i=0;i<out.length;i+=61)if(out[i]>max)max=out[i];
+  const k=max<=2?255:1; // the usual ONNX export already outputs 0-255; some exports output 0-1
+  const px=new Uint8ClampedArray(plane*4);
+  for(let p=0;p<plane;p++){const i=p*4;px[i]=out[p]*k;px[i+1]=out[plane+p]*k;px[i+2]=out[2*plane+p]*k;px[i+3]=255}
+  return px;
+}
+async function fillWithLama(job,key){
+  const session=await loadLamaSession(key);
+  eraseStatus('Preparing the area around your selection…');
+  const {win,maskWin,full}=job,f=512/Math.max(win.w,win.h),dw=Math.max(1,Math.round(win.w*f)),dh=Math.max(1,Math.round(win.h*f)),ox=Math.floor((512-dw)/2),oy=Math.floor((512-dh)/2);
+  const c=mk(512,512),cx=c.getContext('2d',{willReadFrequently:true});
+  cx.fillStyle='#808080';cx.fillRect(0,0,512,512);cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,ox,oy,dw,dh);
+  if(ox>0){cx.drawImage(c,ox,oy,1,dh,0,oy,ox,dh);cx.drawImage(c,ox+dw-1,oy,1,dh,ox+dw,oy,512-ox-dw,dh)}
+  if(oy>0){cx.drawImage(c,ox,oy,dw,1,ox,0,dw,oy);cx.drawImage(c,ox,oy+dh-1,dw,1,ox,oy+dh,dw,512-oy-dh)}
+  const rgba=cx.getImageData(0,0,512,512).data;
+  const mc=mk(512,512),mx=mc.getContext('2d',{willReadFrequently:true});mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,win.w,win.h,ox,oy,dw,dh);
+  const md=mx.getImageData(0,0,512,512).data;let hole=new Uint8Array(512*512);for(let p=0;p<hole.length;p++)hole[p]=md[p*4+3]>8?1:0;
+  hole=dilateMask(hole,512,512,1);
+  eraseStatus('Reconstructing the background with AI…');await yieldToUI();
+  const px=await runLama512(session,rgba,hole);
+  const filled=mk(512,512);filled.getContext('2d').putImageData(new ImageData(px,512,512),0,0);
+  const out=mk(win.w,win.h),ox2=out.getContext('2d',{willReadFrequently:true});ox2.imageSmoothingQuality='high';ox2.drawImage(filled,ox,oy,dw,dh,0,0,win.w,win.h);
+  return out;
+}
+
+/* ---------- engine 2: quick fill for small objects (OpenCV Telea, with a built-in fallback) ---------- */
+async function pushPullFill(rgba,mask,w,h){
+  const L=[];let cw=w,ch=h,col=new Float32Array(w*h*3),wt=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){const k=mask[i]?0:1;wt[i]=k;col[i*3]=rgba[i*4]*k;col[i*3+1]=rgba[i*4+1]*k;col[i*3+2]=rgba[i*4+2]*k}
+  L.push({w:cw,h:ch,col,wt});
+  while(cw>1||ch>1){
+    const nw=Math.max(1,(cw+1)>>1),nh=Math.max(1,(ch+1)>>1),c2=new Float32Array(nw*nh*3),w2=new Float32Array(nw*nh);
+    for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){let r=0,g=0,b=0,s=0;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=Math.min(ch-1,2*y+dy)*cw+Math.min(cw-1,2*x+dx);r+=col[i*3];g+=col[i*3+1];b+=col[i*3+2];s+=wt[i]}const o=y*nw+x;c2[o*3]=r/4;c2[o*3+1]=g/4;c2[o*3+2]=b/4;w2[o]=s/4}
+    cw=nw;ch=nh;col=c2;wt=w2;L.push({w:cw,h:ch,col,wt});await yieldToUI();
+  }
+  let top=L[L.length-1],fill=new Float32Array(3);if(top.wt[0]>0){fill[0]=top.col[0]/top.wt[0];fill[1]=top.col[1]/top.wt[0];fill[2]=top.col[2]/top.wt[0]}else fill.fill(128);
+  for(let l=L.length-2;l>=0;l--){
+    const cur=L[l],up=L[l+1],nf=new Float32Array(cur.w*cur.h*3);
+    for(let y=0;y<cur.h;y++){const fy=Math.max(0,Math.min(up.h-1,(y+.5)/2-.5)),y0=Math.floor(fy),y1=Math.min(up.h-1,y0+1),ty=fy-y0;
+      for(let x=0;x<cur.w;x++){const fx=Math.max(0,Math.min(up.w-1,(x+.5)/2-.5)),x0=Math.floor(fx),x1=Math.min(up.w-1,x0+1),tx=fx-x0,o=(y*cur.w+x),k=1-Math.min(1,cur.wt[o]);
+        for(let c=0;c<3;c++){const a=fill[(y0*up.w+x0)*3+c]*(1-tx)+fill[(y0*up.w+x1)*3+c]*tx,b=fill[(y1*up.w+x0)*3+c]*(1-tx)+fill[(y1*up.w+x1)*3+c]*tx;nf[o*3+c]=cur.col[o*3+c]+k*(a*(1-ty)+b*ty)}}}
+    fill=nf;if((l&1)===0)await yieldToUI();
+  }
+  const out=new Uint8ClampedArray(w*h*4);
+  for(let i=0;i<w*h;i++){const j=i*4;if(mask[i]){out[j]=fill[i*3];out[j+1]=fill[i*3+1];out[j+2]=fill[i*3+2]}else{out[j]=rgba[j];out[j+1]=rgba[j+1];out[j+2]=rgba[j+2]}out[j+3]=255}
+  return out;
+}
+function teleaInWorker(image,mask,w,h,radius){
   const workerSource=`
     let cvReady;
     function waitForCV(){
@@ -881,127 +1037,71 @@ async function inpaintTelea(){
       cvReady=new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(new Error('OpenCV worker timed out loading.')),60000);
         self.Module={onRuntimeInitialized(){clearTimeout(timeout);resolve(self.cv)}};
-        importScripts('https://docs.opencv.org/4.x/opencv.js');
+        try{importScripts('https://docs.opencv.org/4.x/opencv.js')}catch(e){clearTimeout(timeout);reject(new Error('Could not load OpenCV.'));return}
         if(self.cv&&self.cv.Mat&&self.cv.inpaint){clearTimeout(timeout);resolve(self.cv)}
       });
       return cvReady;
     }
     self.onmessage=async(event)=>{
       const {w,h,image,mask,radius}=event.data;
-      let src,srcRgb,maskMat,dst,rgba,kernel;
+      let src,srcRgb,maskMat,dst,rgba;
       try{
         const cv=await waitForCV();
-        const pixels=new Uint8ClampedArray(image);
-        const imageData=new ImageData(pixels,w,h);
-        src=cv.matFromImageData(imageData);srcRgb=new cv.Mat();
+        src=cv.matFromImageData(new ImageData(new Uint8ClampedArray(image),w,h));srcRgb=new cv.Mat();
         maskMat=new cv.Mat(h,w,cv.CV_8UC1);maskMat.data.set(new Uint8Array(mask));
         dst=new cv.Mat();rgba=new cv.Mat();
         cv.cvtColor(src,srcRgb,cv.COLOR_RGBA2RGB);
-        kernel=cv.Mat.ones(3,3,cv.CV_8U);
-        cv.dilate(maskMat,maskMat,kernel,new cv.Point(-1,-1),2);
-        cv.inpaint(srcRgb,maskMat,dst,Math.max(3,radius),cv.INPAINT_TELEA);
+        cv.inpaint(srcRgb,maskMat,dst,radius,cv.INPAINT_TELEA);
         cv.cvtColor(dst,rgba,cv.COLOR_RGB2RGBA);
         const result=new Uint8ClampedArray(rgba.data);
-        const maskResult=new Uint8Array(maskMat.data);
-        self.postMessage({ok:true,pixels:result.buffer,mask:maskResult.buffer},[result.buffer,maskResult.buffer]);
+        self.postMessage({ok:true,pixels:result.buffer},[result.buffer]);
       }catch(error){self.postMessage({ok:false,error:error&&error.message?error.message:String(error)})}
-      finally{for(const mat of [src,srcRgb,maskMat,dst,rgba,kernel]){try{mat&&mat.delete()}catch(_){}}}
+      finally{for(const mat of [src,srcRgb,maskMat,dst,rgba]){try{mat&&mat.delete()}catch(_){}}}
     };
   `;
-  const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
-  const worker=new Worker(workerUrl);
-  try{
-    const result=await new Promise((resolve,reject)=>{
-      const timeout=setTimeout(()=>{worker.terminate();reject(new Error('OpenCV processing timed out. Try a smaller selection or LaMa.'))},120000);
-      worker.onmessage=e=>{clearTimeout(timeout);e.data&&e.data.ok?resolve(e.data):reject(new Error(e.data&&e.data.error||'OpenCV worker failed.'))};
-      worker.onerror=e=>{clearTimeout(timeout);reject(new Error(e.message||'OpenCV worker could not start.'))};
-      worker.postMessage({w,h,image:image.buffer,mask:mask.buffer,radius:Math.max(3,Number($('eraseBrushSize').value)*.18)},[image.buffer,mask.buffer]);
-    });
-    const filled=document.createElement('canvas');filled.width=w;filled.height=h;
-    filled.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(result.pixels),w,h),0,0);
-    const output=document.createElement('canvas');output.width=w;output.height=h;const o=output.getContext('2d');o.drawImage(eraseSourceCanvas,0,0);
-    const alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d');
-    const md=ac.createImageData(w,h),returnedMask=new Uint8Array(result.mask);for(let p=0;p<w*h;p++){md.data[p*4]=md.data[p*4+1]=md.data[p*4+2]=255;md.data[p*4+3]=returnedMask[p];if((p&65535)===65535)await yieldToUI()}
-    ac.putImageData(md,0,0);
-    const patch=document.createElement('canvas');patch.width=w;patch.height=h;const pc=patch.getContext('2d');pc.drawImage(filled,0,0);pc.globalCompositeOperation='destination-in';pc.filter='blur(1px)';pc.drawImage(alpha,0,0);pc.filter='none';o.drawImage(patch,0,0);
-    return await new Promise((resolve,reject)=>output.toBlob(b=>b?resolve(b):reject(new Error('Could not encode the erased image.')),'image/png'));
-  }finally{worker.terminate();URL.revokeObjectURL(workerUrl)}
+  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})),worker=new Worker(url);
+  return new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{worker.terminate();reject(new Error('OpenCV timed out.'))},120000);
+    worker.onmessage=e=>{clearTimeout(timeout);e.data&&e.data.ok?resolve(new Uint8ClampedArray(e.data.pixels)):reject(new Error(e.data&&e.data.error||'OpenCV failed.'))};
+    worker.onerror=e=>{clearTimeout(timeout);reject(new Error(e.message||'OpenCV worker could not start.'))};
+    worker.postMessage({w,h,image:image.buffer,mask:mask.buffer,radius},[image.buffer,mask.buffer]);
+  }).finally(()=>{worker.terminate();URL.revokeObjectURL(url)});
+}
+async function fillWithTelea(job){
+  const {win,maskWin,full}=job,ts=Math.min(1,1024/Math.max(win.w,win.h)),tw=Math.max(1,Math.round(win.w*ts)),th=Math.max(1,Math.round(win.h*ts));
+  const c=mk(tw,th),cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,0,0,tw,th);
+  const img=cx.getImageData(0,0,tw,th).data;
+  const mc=mk(tw,th),mx=mc.getContext('2d',{willReadFrequently:true});mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,tw,th);
+  const md=mx.getImageData(0,0,tw,th).data,mask=new Uint8ClampedArray(tw*th);for(let p=0;p<mask.length;p++)mask[p]=md[p*4+3]>8?255:0;
+  let px;
+  eraseStatus('Filling the area…');
+  try{px=await teleaInWorker(new Uint8ClampedArray(img),new Uint8ClampedArray(mask),tw,th,Math.max(3,Math.round(job.r*ts*1.5)))}
+  catch(e){eraseStatus('OpenCV is unavailable, using the built-in fill…');px=await pushPullFill(img,mask,tw,th)}
+  const small=mk(tw,th);small.getContext('2d').putImageData(new ImageData(px,tw,th),0,0);
+  const out=mk(win.w,win.h),ox=out.getContext('2d',{willReadFrequently:true});ox.imageSmoothingQuality='high';ox.drawImage(small,0,0,win.w,win.h);
+  return out;
 }
 
-async function loadOrt(){
-  if(ortReadyPromise)return ortReadyPromise;
-  ortReadyPromise=(async()=>{
-    await loadScriptOnce('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',()=>!!window.ort);
-    ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
-    // Keep LaMa inference off the UI thread; proxy must be set before session creation.
-    ort.env.wasm.proxy=true;
-    ort.env.wasm.numThreads=1;
-    return ort;
-  })().catch(e=>{ortReadyPromise=null;throw e});
-  return ortReadyPromise;
-}
-async function loadLamaSession(){
-  if(lamaSessionPromise)return lamaSessionPromise;
-  lamaSessionPromise=(async()=>{
-    const ort=await loadOrt();
-    const model='https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx';
-    // Use WASM proxy-worker execution on all browsers, including iOS Safari.
-    // Avoid WebGPU-first here: support varies by browser and CPU preprocessing can still block.
-    return await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'})
-  })().catch(e=>{lamaSessionPromise=null;throw e});
-  return lamaSessionPromise;
-}
-function make512Canvas(source,maskSource){
-  const side=512,w=source.width,h=source.height,scale=Math.min(side/w,side/h),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),x=Math.floor((side-cw)/2),y=Math.floor((side-ch)/2);
-  const c=document.createElement('canvas');c.width=c.height=side;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#777';ctx.fillRect(0,0,side,side);ctx.drawImage(source,x,y,cw,ch);
-  const m=document.createElement('canvas');m.width=m.height=side;const mc=m.getContext('2d',{willReadFrequently:true});mc.drawImage(maskSource,x,y,cw,ch);
-  const mi=mc.getImageData(0,0,side,side),data=mi.data;
-  // Expand the mask slightly at model resolution to cover selection-edge halos.
-  const base=new Uint8Array(side*side);for(let p=0;p<base.length;p++)base[p]=data[p*4+3]>8?1:0;
-  for(let y0=1;y0<side-1;y0++)for(let x0=1;x0<side-1;x0++){const p=y0*side+x0;if(base[p]||base[p-1]||base[p+1]||base[p-side]||base[p+side])data[p*4+3]=255}
-  mc.putImageData(mi,0,0);
-  return {canvas:c,mask:m,rect:{x,y,w:cw,h:ch}};
-}
-const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
-async function inpaintLama(){
-  $('eraseStatus').textContent='Loading free LaMa model (about 62 MB) on first use…';
-  const session=await loadLamaSession();
-  $('eraseStatus').textContent='Preparing image and selection for LaMa…';
-  const w=eraseSourceCanvas.width,h=eraseSourceCanvas.height;
-  const maskCanvas=document.createElement('canvas');maskCanvas.width=w;maskCanvas.height=h;
-  const mc=maskCanvas.getContext('2d',{willReadFrequently:true});mc.drawImage(eraseOverlay,0,0,w,h);
-  const {canvas,mask,rect}=make512Canvas(eraseSourceCanvas,maskCanvas);
-  const image=canvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,512,512).data;
-  const maskData=mask.getContext('2d',{willReadFrequently:true}).getImageData(0,0,512,512).data;
-  const input=new Float32Array(4*512*512),plane=512*512;
-  for(let p=0;p<plane;p++){
-    const m=maskData[p*4+3]>8?1:0,si=p*4;
-    input[p]=m?0:image[si]/255;input[plane+p]=m?0:image[si+1]/255;input[plane*2+p]=m?0:image[si+2]/255;input[plane*3+p]=m;
-    if((p&65535)===65535)await yieldToUI();
-  }
-  $('eraseStatus').textContent='Reconstructing the selected area with LaMa…';
-  const tensor=new ort.Tensor('float32',input,[1,4,512,512]);
-  const feeds={};feeds[session.inputNames[0]]=tensor;
-  const result=await session.run(feeds),out=result[session.outputNames[0]].data;
-  const filled=document.createElement('canvas');filled.width=filled.height=512;
-  const fctx=filled.getContext('2d'),fdata=fctx.createImageData(512,512);
-  for(let p=0;p<plane;p++){const i=p*4;fdata.data[i]=Math.max(0,Math.min(255,Math.round(out[p]*255)));fdata.data[i+1]=Math.max(0,Math.min(255,Math.round(out[plane+p]*255)));fdata.data[i+2]=Math.max(0,Math.min(255,Math.round(out[plane*2+p]*255)));fdata.data[i+3]=255;if((p&65535)===65535)await yieldToUI()}
-  fctx.putImageData(fdata,0,0);
-  const patch=document.createElement('canvas');patch.width=w;patch.height=h;
-  const pc=patch.getContext('2d');pc.drawImage(filled,rect.x,rect.y,rect.w,rect.h);
-  const alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d');
-  ac.drawImage(maskCanvas,0,0);ac.filter='blur(1.2px)';ac.drawImage(maskCanvas,0,0);ac.filter='none';
-  const pctx=patch.getContext('2d');pctx.globalCompositeOperation='destination-in';pctx.drawImage(alpha,0,0);
-  const output=document.createElement('canvas');output.width=w;output.height=h;const o=output.getContext('2d');o.drawImage(eraseSourceCanvas,0,0);o.drawImage(patch,0,0);
-  return await new Promise(resolve=>output.toBlob(resolve,'image/png'));
+/* ---------- paste the result back: only selected pixels change, with a soft feathered edge ---------- */
+async function compositeEraseJob(job,filled){
+  const {full,win,maskWin,r}=job,n=win.w*win.h,fctx=full.getContext('2d',{willReadFrequently:true});
+  const orig=fctx.getImageData(win.x,win.y,win.w,win.h),od=orig.data,fd=filled.getContext('2d',{willReadFrequently:true}).getImageData(0,0,win.w,win.h).data;
+  let a=new Uint8Array(n),b=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=maskWin[i]?255:0;
+  const fr=Math.max(1,Math.floor(r/2));
+  for(let k=0;k<2;k++){boxPass(a,b,win.w,win.h,fr,true);boxPass(b,a,win.w,win.h,fr,false);await yieldToUI()}
+  for(let i=0;i<n;i++){const al=a[i];if(!al)continue;const j=i*4,t=al/255;od[j]=od[j]+(fd[j]-od[j])*t;od[j+1]=od[j+1]+(fd[j+1]-od[j+1])*t;od[j+2]=od[j+2]+(fd[j+2]-od[j+2])*t;od[j+3]=od[j+3]+(255-od[j+3])*t;if((i&1048575)===1048575)await yieldToUI()}
+  fctx.putImageData(orig,win.x,win.y);
+  return await new Promise((resolve,reject)=>full.toBlob(bl=>bl?resolve(bl):reject(new Error('Could not encode the result.')),'image/png'));
 }
 async function selectedObjectInpaint(){
   const mode=$('eraseAlgorithm').value;
-  if(mode==='lama')return inpaintLama();
-  $('eraseStatus').textContent='Loading OpenCV for small-object cleanup…';
-  return inpaintTelea();
+  eraseStatus('Preparing the selection at full resolution…');
+  const job=await prepareEraseJob();
+  const filled=mode==='telea'?await fillWithTelea(job):await fillWithLama(job,mode);
+  eraseStatus('Blending the result…');
+  return await compositeEraseJob(job,filled);
 }
-$('eraseApplyBtn').onclick=async()=>{if($('eraseApplyBtn').disabled)return;$('eraseApplyBtn').disabled=true;$('eraseStatus').textContent='Processing in the background. Other app controls should remain responsive…';try{const mode=$('eraseAlgorithm').value;const result=await selectedObjectInpaint();if(!result)throw new Error('Could not create the result');pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');$('eraseStatus').textContent=mode==='lama'?'Object reconstructed with free, on-device LaMa AI. Inspect the result; complex backgrounds may still need another pass.':'Small object removed with OpenCV Telea. Large or detailed objects should use LaMa AI.';imageHistoryButtons()}catch(e){$('eraseStatus').textContent='Could not remove selection: '+e.message;$('eraseApplyBtn').disabled=false}};
+$('eraseApplyBtn').onclick=async()=>{if($('eraseApplyBtn').disabled)return;$('eraseApplyBtn').disabled=true;$('eraseStatus').textContent='Processing in the background. Other app controls should remain responsive…';try{const mode=$('eraseAlgorithm').value;const result=await selectedObjectInpaint();if(!result)throw new Error('Could not create the result');pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');$('eraseStatus').textContent=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';imageHistoryButtons()}catch(e){$('eraseStatus').textContent='Could not remove selection: '+e.message;$('eraseApplyBtn').disabled=false}};
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d'),ad=ac.createImageData(w,h);for(let p=0;p<w*h;p++){const a=im.data[p*4+3];ad.data[p*4]=ad.data[p*4+1]=ad.data[p*4+2]=255;ad.data[p*4+3]=a}ac.putImageData(ad,0,0);const blurred=document.createElement('canvas');blurred.width=w;blurred.height=h;const bc=blurred.getContext('2d');bc.filter='blur('+radius+'px)';bc.drawImage(alpha,0,0);const ba=bc.getImageData(0,0,w,h).data;for(let p=0;p<w*h;p++)im.data[p*4+3]=ba[p*4+3];ctx.putImageData(im,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=b;setPreview(b);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
 $('generateBtn').onclick=async()=>{
