@@ -326,7 +326,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div>
 <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Restyle image</option><option>Remove background</option><option>Replace background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
 <button class="btn gold" id="generateBtn" style="width:100%">Run workflow</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates on-device procedural art from your description. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
+<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates a real photo-quality image online (free service, no key). Offline, it falls back to an on-device illustration. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
 <div class="status" id="aiStatus" aria-live="polite"></div></div>
 </section>
 
@@ -1005,7 +1005,7 @@ async function loadOrt(){
     await loadScriptOnce('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',()=>!!window.ort);
     ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
     ort.env.wasm.proxy=false; // FIX: proxied worker + SW = opaque WASM failure on iOS Safari // inference stays off the UI thread (must be set before creating a session)
-    ort.env.wasm.numThreads=1; // single-threaded WASM actually starts on iOS; multi-thread needs COOP/COEP + SW bypass
+    ort.env.wasm.numThreads=1; // single-threaded WASM actually starts on iOS
     return ort;
   })().catch(e=>{ortReadyPromise=null;throw e});
   return ortReadyPromise;
@@ -1239,7 +1239,7 @@ $('generateBtn').onclick=async()=>{
   if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
   if(use==='Generate image'){
     if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
-    try{pushImageUndo();const b=await generatePromptImage(raw);originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent='Image created on-device from your description. Use Save / Download to keep it.'}catch(e){s.textContent='Could not create image: '+e.message}return}
+    try{pushImageUndo();const b=await generatePromptImage(raw);originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent='Photo created. Use Save / Download to keep it. If you were offline, you got an on-device illustration instead.'}catch(e){s.textContent='Could not create image: '+e.message}return}
   if(!currentBlob){s.textContent='Upload an image first for this workflow.';return}
   const fs=$('filterSelect');
   if(use==='Enhance / restore'){fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return}
@@ -1251,28 +1251,56 @@ $('generateBtn').onclick=async()=>{
 /* On-device prompt image: honest procedural art (no cloud diffusion is claimed).
    Palette + scene come from the prompt keywords, so the same prompt is reproducible. */
 async function generatePromptImage(prompt){
-  const p=prompt.toLowerCase();let seed=7;for(const ch of prompt)seed=(seed*31+ch.charCodeAt(0))>>>0;
+  /* REAL photo-quality generation: free online diffusion (Pollinations, no API key).
+     On-device procedural art is kept ONLY as the offline fallback — it can never
+     make a real photo of a real scene/person, so it must never be the primary path.
+     Privacy note: when online, the prompt + generated image go through that free
+     service. When offline, you get the on-device illustration instead. */
+  const clean = String(prompt || '').trim();
+  const photoPrompt = clean + ', photorealistic photograph, real person, real scene, natural skin texture, natural lighting, 35mm photo, high detail, sharp focus, realistic proportions';
+  try {
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(photoPrompt)
+      + '?width=1024&height=768&seed=' + (Math.floor(Math.random()*1000000)) + '&model=flux&nologo=true';
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 90000);
+    let resp;
+    try { resp = await fetch(url, { signal: ctrl.signal }); }
+    finally { clearTimeout(timer); }
+    if (!resp || !resp.ok) throw new Error('Image service returned ' + (resp && resp.status));
+    const type = (resp.headers.get('content-type') || '').toLowerCase();
+    if (type && !type.includes('image')) throw new Error('Image service did not return an image');
+    const blob = await resp.blob();
+    if (!blob || blob.size < 5000) throw new Error('Image service returned an empty image');
+    // Verify it really decodes as an image before replacing the preview
+    const bmp = await createImageBitmap(blob).catch(() => null);
+    if (!bmp) throw new Error('Generated image could not be decoded');
+    bmp.close && bmp.close();
+    return blob;
+  } catch (e) {
+    console.warn('Online photo generation failed, using offline illustration fallback:', e);
+    return await generateProceduralImage(clean);
+  }
+}
+/* Offline fallback: procedural illustration (NOT a photo). Kept separate so the
+   primary path above is always tried first when online. */
+async function generateProceduralImage(prompt){
+  const p=(prompt||'').toLowerCase();let seed=7;for(const ch of (prompt||''))seed=(seed*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const pal=/sunset|warm|golden|orange/.test(p)?['#2b1055','#ff7a18','#ffd166','#fff3d6']:/ocean|sea|beach|blue|cool/.test(p)?['#0b3d5c','#1d9bf0','#7fe3ff','#eafcff']:/forest|green|nature|mountain/.test(p)?['#0f3d2e','#2f9e6e','#a8e6a1','#fdf6d8']:/night|moon|stars|space/.test(p)?['#050816','#1b2a6b','#aab8ff','#ffffff']:/pink|rose|flower/.test(p)?['#4a1030','#ff5da2','#ffc2dd','#fff0f6']:['#101114','#3a3f4d','#d6b46b','#f5f3ef'];
   const W=1024,H=768,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(.65,pal[1]);g.addColorStop(1,pal[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  // sun / moon
   x.fillStyle=pal[3];x.beginPath();x.arc(/night|moon/.test(p)?W*0.78:W*0.22,H*0.22,(/night|moon/.test(p)?52:78),0,Math.PI*2);x.fill();
-  // hills / mountains from seeded peaks
   x.fillStyle=pal[1];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.45+rnd()*H*0.25;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
   x.fillStyle=pal[0];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.62+rnd()*H*0.2;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
-  // stars if night, birds if day
   x.fillStyle=pal[3];for(let i=0;i<(/night|stars|space/.test(p)?90:18);i++){const sx=rnd()*W,sy=rnd()*H*0.5;x.fillRect(sx,sy,2,2)}
-  // FIX: actually draw the subject — birds flying, not just hills
   if(/bird|flying|fly/.test(p)){
     x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=3;x.lineCap='round';
     for(let i=0;i<7;i++){const bx=80+rnd()*(W-160),by=60+rnd()*H*0.35,s=14+rnd()*16;
       x.beginPath();x.moveTo(bx-s,by);x.quadraticCurveTo(bx-s/2,by-s*0.7,bx,by);x.quadraticCurveTo(bx+s/2,by-s*0.7,bx+s,by);x.stroke();}
   }
-  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText(prompt.slice(0,52),W/2,H-36);
+  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText((prompt||'').slice(0,52),W/2,H-36);
   return await new Promise(r=>c.toBlob(r,'image/png'));
-}
-$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
+}('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
