@@ -3,6 +3,7 @@
 .edit-types button{width:100%;text-align:left}
 .edit-types button.active{background:#d6b46b;color:#111}
 .edit-panel{border:1px solid #d6b46b33;border-radius:10px;padding:10px;margin:8px 0}
+.field:has(#filterSelect){display:none !important}
 .filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .filter-grid button{padding:10px 4px}
 </style><style>
@@ -56,9 +57,6 @@
 <meta name="theme-color" content="#101114">
 <meta name="description" content="Vision AI Studio — a creative image and video workspace.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon.svg">
 <title>Vision AI Studio</title>
 <style>
@@ -290,10 +288,10 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home" style="display: inline-flex;">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
+<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
-<section id="homePage" class="home-page hidden">
+<section id="homePage" class="home-page">
   <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Your projects</h1></div></div>
   <div class="home-quick-grid">
     <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video editor</b><small>Open video projects</small></span><span class="quick-arrow">›</span></button>
@@ -304,7 +302,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
   <div class="home-section-head" style="margin-top:24px"><h2>Image studio projects</h2><button class="text-btn" id="homeNewImage">＋ New</button></div>
   <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">No saved image projects yet. Save a finished project to see it here.</div></div>
 </section>
-<div id="editorPage" class="editor-page">
+<div id="editorPage" class="editor-page hidden">
 <section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
 <div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div>
 
@@ -313,12 +311,13 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="panel"><h2>Image workspace</h2>
 <div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
 <div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
-<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div><div class="edit-types" id="editTypeList" role="tablist" aria-label="Types of editing">
+<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div><select id="filterSelect" style="display:none" aria-hidden="true" tabindex="-1" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select>
+<div class="edit-types" id="editTypeList" role="tablist" aria-label="Types of editing">
 <button class="btn" data-edit="remove-bg" type="button">Remove background</button>
 <button class="btn" data-edit="erase" type="button">Erase object</button>
 <button class="btn" data-edit="ai" type="button">AI creative assistant</button>
 <button class="btn" data-edit="filters" type="button">Colour filters</button>
-<button class="btn active" data-edit="enhance" type="button">Auto enhance</button>
+<button class="btn" data-edit="enhance" type="button">Auto enhance</button>
 <button class="btn" data-edit="resize" type="button">Resize &amp; Format</button>
 <button class="btn" data-edit="beat" type="button">Beat maker</button>
 </div><div class="edit-panel hidden" id="panel-remove-bg"><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div><div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div><div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div></div><div class="edit-panel hidden" id="panel-erase"><div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div><div id="eraseTools" class="erase-tools hidden">
@@ -329,7 +328,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
   <div class="small" id="eraseStatus" aria-live="polite">Paint over the unwanted object, or tap a similarly coloured connected area. Processing stays on this device.</div>
 </div></div>
-<div class="small" id="editTypeHint">Showing: enhance</div>
+<div class="small" id="editTypeHint">Choose a type of editing above. Only its settings will show.</div>
 <div class="edit-panel hidden" id="panel-filters">
 <h3>Colour filters</h3><p class="small">Tap a filter to preview it live on your image. Apply keeps it, Original cancels.</p>
 <div class="filter-grid" id="filterGrid"><button class="btn" type="button">Original</button><button class="btn" type="button">Warm</button><button class="btn" type="button">Cool</button><button class="btn" type="button">Mono</button><button class="btn" type="button">Vivid</button><button class="btn" type="button">Vintage</button><button class="btn" type="button">Noir</button><button class="btn" type="button">Sepia</button><button class="btn" type="button">Fade</button><button class="btn" type="button">Sunset</button><button class="btn" type="button">Cold</button><button class="btn" type="button">Portrait</button></div>
@@ -340,7 +339,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="row"><button class="btn gold" id="filterApplyBtn" type="button">Apply filter</button><button class="btn" id="filterResetBtn" type="button">Original</button></div>
 <div class="status" id="filterStatus" aria-live="polite"></div>
 </div>
-<div class="edit-panel" id="panel-enhance">
+<div class="edit-panel hidden" id="panel-enhance">
 <h3>Auto enhance</h3><p class="small">On-device correction: histogram auto-levels, grey-world white balance, S-curve contrast, vibrance, gentle sharpen. Nothing is uploaded.</p>
 <div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
 <div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
@@ -361,6 +360,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="edit-panel hidden" id="panel-beat">
 <h3>Beat maker</h3><p class="small">Preloaded royalty-free loops are generated on-device by the music engine - no download, no copyrighted song. Pick a track, pick a dance, press Play. The image dances in the preview. Record saves a dancing video.</p>
 <div class="field"><label>Preloaded music</label><select id="beatTrack"><option value="dance">Dance - 128 BPM</option><option value="hiphop">Hip-hop - 90 BPM</option><option value="chill">Chill - 80 BPM</option><option value="afro">Afrobeat - 105 BPM</option><option value="gospel">Gospel groove - 100 BPM</option></select></div>
+<div class="field"><label><input type="checkbox" id="beatBlink"> Blink on/off with the rhythm — image blinks off and on with the beat</label></div>
 <div class="field"><label>Dance move</label><select id="beatMove"><option value="pulse">Pulse - big to small</option><option value="twist">Twist and shake</option><option value="bounce">Bounce</option><option value="spin">Spin on the beat</option><option value="all">All moves together</option></select></div>
 <div class="field"><label>Or upload your own track (MP3 / WAV)</label><input type="file" id="beatFile" accept="audio/*"></div>
 <div class="row"><button class="btn gold" id="beatPlayBtn" type="button">Play and dance</button><button class="btn" id="beatStopBtn" type="button">Stop</button><button class="btn" id="beatRecordBtn" type="button">Record 10s video</button></div>
@@ -375,7 +375,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
 <div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads the free AI model; no image is uploaded. Quick mode works instantly on plain backgrounds.</div>
 <input type="file" id="imageInput" accept="image/*" hidden="">
-<div class="field hidden"><label>Preview filter</label><select id="filterSelect" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
+
 
 </div>
 <div class="panel edit-panel hidden" id="panel-ai"><h2>AI creative assistant</h2>
@@ -1965,6 +1965,7 @@ function showEdit(name){
 }
 window.showEditPanel=showEdit;
 document.addEventListener('DOMContentLoaded', function(){
+  if(window.__editPanelsInit) return; window.__editPanelsInit=true;
   // Build wrappers for the three existing groups
   var removeRow=$('removeBgBtn')&&$('removeBgBtn').parentElement;
   var refineRow=$('refineBgBtn')&&$('refineBgBtn').parentElement;
@@ -1973,8 +1974,8 @@ document.addEventListener('DOMContentLoaded', function(){
   var saveRow=$('saveImageBtn')&&$('saveImageBtn').parentElement;
   var bgColorField=$('bgColor')&&$('bgColor').closest('.field');
   var filterField=$('filterSelect')&&$('filterSelect').closest('.field');
-  var panelRemove=document.createElement('div'); panelRemove.className='edit-panel hidden'; panelRemove.id='panel-remove-bg';
-  var panelErase=document.createElement('div'); panelErase.className='edit-panel hidden'; panelErase.id='panel-erase';
+  var panelRemove=document.getElementById('panel-remove-bg')||document.createElement('div'); panelRemove.className='edit-panel hidden'; panelRemove.id='panel-remove-bg';
+  var panelErase=document.getElementById('panel-erase')||document.createElement('div'); panelErase.className='edit-panel hidden'; panelErase.id='panel-erase';
   var list=$('editTypeList');
   if(removeRow){ panelRemove.appendChild(removeRow); if(refineRow) panelRemove.appendChild(refineRow); if(bgColorField) panelRemove.appendChild(bgColorField); } // Save stays outside all panels so it is always visible
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
@@ -1999,6 +2000,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function filterString(){ if(curFilter==='none') return 'brightness('+$('fBright').value+'%) contrast('+$('fContrast').value+'%) saturate('+$('fSat').value+'%) hue-rotate('+$('fHue').value+'deg)'; return curFilter; }
   function previewFilter(){ var pv=$('imagePreview'); if(pv) pv.style.filter=filterString(); }
   var grid=$('filterGrid');
+  if(grid) grid.innerHTML=''; // idempotent: never append the same 12 filters twice
   FILTERS.forEach(function(f){
     var b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=f[0];
     b.addEventListener('click', function(){ curFilter=f[1]; previewFilter(); $('filterStatus').textContent='Previewing: '+f[0]+'. Press Apply filter to keep it.'; });
@@ -2078,14 +2080,18 @@ document.addEventListener('DOMContentLoaded', function(){
   });
   // ---- Beat maker ----
   var beatCtx=null, beatAnalyser=null, beatSrc=null, beatGain=null, beatTimer=null, beatRaf=null, beatEnergy=0, beatFileUrl=null, beatRecorder=null, beatChunks=[];
+  var beatBlinkOffUntil=0, beatLastBlinkAt=0;
   var TRACKS={dance:{bpm:128,pattern:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],bass:55},hiphop:{bpm:90,pattern:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],bass:48},chill:{bpm:80,pattern:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],bass:60},afro:{bpm:105,pattern:[1,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1],bass:52},gospel:{bpm:100,pattern:[1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0],bass:50}};
-  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf) cancelAnimationFrame(beatRaf); try{ if(beatSrc) beatSrc.stop(); }catch(e){} try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; var pv=$('imagePreview'); if(pv) pv.style.transform=''; $('beatStatus').textContent='Stopped.'; }
+  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf) cancelAnimationFrame(beatRaf); try{ if(beatSrc) beatSrc.stop(); }catch(e){} try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; var pv=$('imagePreview'); if(pv){ pv.style.transform=''; pv.style.opacity='1'; } $('beatStatus').textContent='Stopped.'; }
   function danceLoop(){
     var data=new Uint8Array(beatAnalyser?beatAnalyser.frequencyBinCount:0);
     var lastBeat=0;
     function frame(t){
       var bass=0; if(beatAnalyser){ beatAnalyser.getByteFrequencyData(data); for(var i=0;i<8;i++) bass+=data[i]; bass=bass/8/255; }
       beatEnergy=beatEnergy*0.82+bass*0.18;
+      // Blink: on a strong beat (energy spike) turn the image off briefly, then back on — in time with the rhythm
+      var blinkOn=$('beatBlink')&&$('beatBlink').checked;
+      if(blinkOn && beatEnergy>0.55 && t-beatLastBlinkAt>280){ beatBlinkOffUntil=t+130; beatLastBlinkAt=t; }
       var e=Math.min(1, beatEnergy*1.6);
       var pv=$('imagePreview'); if(pv){
         var move=$('beatMove').value; var scale=1, rot=0, ty=0;
@@ -2094,6 +2100,8 @@ document.addEventListener('DOMContentLoaded', function(){
         if(move==='bounce'||move==='all'){ ty=-Math.abs(Math.sin(t/260))*e*26; }
         if(move==='spin'||move==='all'){ rot+=Math.sin(t/900)*e*10; }
         pv.style.transform='translateY('+ty+'px) scale('+scale+') rotate('+rot+'deg)';
+        if($('beatBlink')&&$('beatBlink').checked){ pv.style.opacity=(t<beatBlinkOffUntil)?'0.08':'1'; }
+        else { pv.style.opacity='1'; }
         pv.style.transition='transform 90ms linear';
       }
       beatRaf=requestAnimationFrame(frame);

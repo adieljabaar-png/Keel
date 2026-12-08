@@ -1,0 +1,31 @@
+{
+  "name": "Vision AI Studio",
+  "short_name": "Vision AI",
+  "description": "Image studio: remove background, erase objects, AI images, filters, enhance, resize, beat maker.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f12",
+  "theme_color": "#d6b46b",
+  "categories": [
+    "photo",
+    "entertainment",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
