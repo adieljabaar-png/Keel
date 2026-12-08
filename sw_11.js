@@ -4,7 +4,7 @@
    This bypass MUST be the first check in the fetch handler, before any
    cache / method check. Reversing the order re-breaks iOS Safari.
 */
-const CACHE = 'vision-ai-studio-v11';
+const CACHE = 'vision-ai-studio-v12';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -25,6 +25,7 @@ function mustBypass(url) {
   return (
     url.includes('cdn.jsdelivr.net/npm/onnxruntime-web') ||
     url.includes('huggingface.co') ||
+    url.includes('pollinations.ai') ||
     url.endsWith('.wasm') || url.endsWith('.mjs') || url.endsWith('.onnx') ||
     url.includes('.wasm?') || url.includes('.mjs?') || url.includes('.onnx?')
   );
