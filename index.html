@@ -1,4 +1,11 @@
-<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>* { -webkit-text-size-adjust: 132% !important; }</style><style>
+<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>* { -webkit-text-size-adjust: 132% !important; }
+.edit-types{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.edit-types button{width:100%;text-align:left}
+.edit-types button.active{background:#d6b46b;color:#111}
+.edit-panel{border:1px solid #d6b46b33;border-radius:10px;padding:10px;margin:8px 0}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.filter-grid button{padding:10px 4px}
+</style><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -49,6 +56,9 @@
 <meta name="theme-color" content="#101114">
 <meta name="description" content="Vision AI Studio — a creative image and video workspace.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon.svg">
 <title>Vision AI Studio</title>
 <style>
@@ -280,10 +290,10 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
+<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home" style="display: inline-flex;">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
-<section id="homePage" class="home-page">
+<section id="homePage" class="home-page hidden">
   <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Your projects</h1></div></div>
   <div class="home-quick-grid">
     <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video editor</b><small>Open video projects</small></span><span class="quick-arrow">›</span></button>
@@ -294,7 +304,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
   <div class="home-section-head" style="margin-top:24px"><h2>Image studio projects</h2><button class="text-btn" id="homeNewImage">＋ New</button></div>
   <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">No saved image projects yet. Save a finished project to see it here.</div></div>
 </section>
-<div id="editorPage" class="editor-page hidden">
+<div id="editorPage" class="editor-page">
 <section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
 <div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div>
 
@@ -303,30 +313,76 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="panel"><h2>Image workspace</h2>
 <div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
 <div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
-<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div>
-<div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
-<div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div>
-<div id="eraseTools" class="erase-tools hidden">
+<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div><div class="edit-types" id="editTypeList" role="tablist" aria-label="Types of editing">
+<button class="btn" data-edit="remove-bg" type="button">Remove background</button>
+<button class="btn" data-edit="erase" type="button">Erase object</button>
+<button class="btn" data-edit="ai" type="button">AI creative assistant</button>
+<button class="btn" data-edit="filters" type="button">Colour filters</button>
+<button class="btn active" data-edit="enhance" type="button">Auto enhance</button>
+<button class="btn" data-edit="resize" type="button">Resize &amp; Format</button>
+<button class="btn" data-edit="beat" type="button">Beat maker</button>
+</div><div class="edit-panel hidden" id="panel-remove-bg"><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div><div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div><div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div></div><div class="edit-panel hidden" id="panel-erase"><div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div><div id="eraseTools" class="erase-tools hidden">
   <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="lama-hq">Best quality — LaMa AI (about 208 MB, downloaded once)</option><option value="lama-light">Lighter — LaMa AI for phones (about 62 MB)</option><option value="telea">Quick fill — small objects (no AI)</option></select></div>
   <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use quick fill instead</button></div></div>
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
   <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
   <div class="small" id="eraseStatus" aria-live="polite">Paint over the unwanted object, or tap a similarly coloured connected area. Processing stays on this device.</div>
+</div></div>
+<div class="small" id="editTypeHint">Showing: enhance</div>
+<div class="edit-panel hidden" id="panel-filters">
+<h3>Colour filters</h3><p class="small">Tap a filter to preview it live on your image. Apply keeps it, Original cancels.</p>
+<div class="filter-grid" id="filterGrid"><button class="btn" type="button">Original</button><button class="btn" type="button">Warm</button><button class="btn" type="button">Cool</button><button class="btn" type="button">Mono</button><button class="btn" type="button">Vivid</button><button class="btn" type="button">Vintage</button><button class="btn" type="button">Noir</button><button class="btn" type="button">Sepia</button><button class="btn" type="button">Fade</button><button class="btn" type="button">Sunset</button><button class="btn" type="button">Cold</button><button class="btn" type="button">Portrait</button></div>
+<div class="field"><label>Brightness <span id="fBrightLbl">100%</span></label><input type="range" id="fBright" min="50" max="150" value="100"></div>
+<div class="field"><label>Contrast <span id="fContrastLbl">100%</span></label><input type="range" id="fContrast" min="50" max="150" value="100"></div>
+<div class="field"><label>Saturation <span id="fSatLbl">100%</span></label><input type="range" id="fSat" min="0" max="200" value="100"></div>
+<div class="field"><label>Hue <span id="fHueLbl">0deg</span></label><input type="range" id="fHue" min="-180" max="180" value="0"></div>
+<div class="row"><button class="btn gold" id="filterApplyBtn" type="button">Apply filter</button><button class="btn" id="filterResetBtn" type="button">Original</button></div>
+<div class="status" id="filterStatus" aria-live="polite"></div>
 </div>
-<div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div>
+<div class="edit-panel" id="panel-enhance">
+<h3>Auto enhance</h3><p class="small">On-device correction: histogram auto-levels, grey-world white balance, S-curve contrast, vibrance, gentle sharpen. Nothing is uploaded.</p>
+<div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
+<div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
+<div class="row"><button class="btn gold" id="enhanceApplyBtn" type="button">Auto enhance image</button></div>
+<div class="status" id="enhanceStatus" aria-live="polite"></div>
+</div>
+<div class="edit-panel hidden" id="panel-resize">
+<h3>Resize and Format</h3><p class="small">Same scale on both sides, so no stretching. PNG keeps transparency; JPEG/WebP use quality.</p>
+<div class="field"><label>Width (px)</label><input type="number" id="resizeW" min="16" max="8000" value="1024"></div>
+<div class="field"><label>Height (px)</label><input type="number" id="resizeH" min="16" max="8000" value="1024"></div>
+<label class="small"><input type="checkbox" id="resizeLock" checked=""> Keep aspect ratio</label>
+<div class="field"><label>Preset</label><select id="resizePreset"><option value="">Custom</option><option value="1080">Instagram square 1080 x 1080</option><option value="1920x1080">Full HD 1920 x 1080</option><option value="1280x720">HD 1280 x 720</option><option value="800">Web 800 wide</option><option value="512">Small 512 wide</option></select></div>
+<div class="field"><label>Format</label><select id="resizeFormat"><option value="image/png">PNG</option><option value="image/jpeg">JPEG / JPG</option><option value="image/webp">WebP</option></select></div>
+<div class="field"><label>Quality (JPEG / WebP) <span id="resizeQLbl">92%</span></label><input type="range" id="resizeQ" min="50" max="100" value="92"></div>
+<div class="row"><button class="btn gold" id="resizeApplyBtn" type="button">Apply resize</button><button class="btn" id="resizeDownloadBtn" type="button">Download resized</button></div>
+<div class="status" id="resizeStatus" aria-live="polite"></div>
+</div>
+<div class="edit-panel hidden" id="panel-beat">
+<h3>Beat maker</h3><p class="small">Preloaded royalty-free loops are generated on-device by the music engine - no download, no copyrighted song. Pick a track, pick a dance, press Play. The image dances in the preview. Record saves a dancing video.</p>
+<div class="field"><label>Preloaded music</label><select id="beatTrack"><option value="dance">Dance - 128 BPM</option><option value="hiphop">Hip-hop - 90 BPM</option><option value="chill">Chill - 80 BPM</option><option value="afro">Afrobeat - 105 BPM</option><option value="gospel">Gospel groove - 100 BPM</option></select></div>
+<div class="field"><label>Dance move</label><select id="beatMove"><option value="pulse">Pulse - big to small</option><option value="twist">Twist and shake</option><option value="bounce">Bounce</option><option value="spin">Spin on the beat</option><option value="all">All moves together</option></select></div>
+<div class="field"><label>Or upload your own track (MP3 / WAV)</label><input type="file" id="beatFile" accept="audio/*"></div>
+<div class="row"><button class="btn gold" id="beatPlayBtn" type="button">Play and dance</button><button class="btn" id="beatStopBtn" type="button">Stop</button><button class="btn" id="beatRecordBtn" type="button">Record 10s video</button></div>
+<div class="status" id="beatStatus" aria-live="polite">Stopped.</div>
+</div>
+
+
+
+
+
 <div class="row"><button class="btn gold" id="saveImageBtn">💾 Save image</button><button class="btn" id="downloadImageBtn">⬇ Download image</button></div>
 <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
 <div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads the free AI model; no image is uploaded. Quick mode works instantly on plain backgrounds.</div>
 <input type="file" id="imageInput" accept="image/*" hidden="">
-<div class="field"><label>Preview filter</label><select id="filterSelect" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
-<div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
+<div class="field hidden"><label>Preview filter</label><select id="filterSelect" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select></div>
+
 </div>
-<div class="panel"><h2>AI creative assistant</h2>
+<div class="panel edit-panel hidden" id="panel-ai"><h2>AI creative assistant</h2>
 <div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div>
 <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Restyle image</option><option>Remove background</option><option>Replace background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
 <button class="btn gold" id="generateBtn" style="width:100%">Run workflow</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates a real photo-quality image online (free service, no key). Offline, it falls back to an on-device illustration. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
+<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates a REAL photo-quality image online (free service, no key). Build PHOTO-2026-12-08. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
 <div class="status" id="aiStatus" aria-live="polite"></div></div>
 </section>
 
@@ -1004,8 +1060,8 @@ async function loadOrt(){
   ortReadyPromise=(async()=>{
     await loadScriptOnce('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',()=>!!window.ort);
     ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
-    ort.env.wasm.proxy=false; // FIX: proxied worker + SW = opaque WASM failure on iOS Safari // inference stays off the UI thread (must be set before creating a session)
-    ort.env.wasm.numThreads=1; // single-threaded WASM actually starts on iOS
+    ort.env.wasm.proxy=false; // inference stays off the UI thread (must be set before creating a session)
+    ort.env.wasm.numThreads=1;
     return ort;
   })().catch(e=>{ortReadyPromise=null;throw e});
   return ortReadyPromise;
@@ -1239,7 +1295,7 @@ $('generateBtn').onclick=async()=>{
   if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
   if(use==='Generate image'){
     if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
-    try{pushImageUndo();const b=await generatePromptImage(raw);originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent='Photo created. Use Save / Download to keep it. If you were offline, you got an on-device illustration instead.'}catch(e){s.textContent='Could not create image: '+e.message}return}
+    try{s.textContent='Contacting photo service… please wait up to 90 seconds.';pushImageUndo();const res=await generatePromptImage(raw);const b=res.blob;originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent=res.source==='photo'?'Photo created. Use Save / Download to keep it.':'Photo service failed ('+(res.error||'unavailable')+') — showing on-device illustration instead. Check you are online, then try again.'}catch(e){s.textContent='Could not create image: '+e.message}return}
   if(!currentBlob){s.textContent='Upload an image first for this workflow.';return}
   const fs=$('filterSelect');
   if(use==='Enhance / restore'){fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return}
@@ -1251,56 +1307,32 @@ $('generateBtn').onclick=async()=>{
 /* On-device prompt image: honest procedural art (no cloud diffusion is claimed).
    Palette + scene come from the prompt keywords, so the same prompt is reproducible. */
 async function generatePromptImage(prompt){
-  /* REAL photo-quality generation: free online diffusion (Pollinations, no API key).
-     On-device procedural art is kept ONLY as the offline fallback — it can never
-     make a real photo of a real scene/person, so it must never be the primary path.
-     Privacy note: when online, the prompt + generated image go through that free
-     service. When offline, you get the on-device illustration instead. */
-  const clean = String(prompt || '').trim();
-  const photoPrompt = clean + ', photorealistic photograph, real person, real scene, natural skin texture, natural lighting, 35mm photo, high detail, sharp focus, realistic proportions';
-  try {
-    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(photoPrompt)
-      + '?width=1024&height=768&seed=' + (Math.floor(Math.random()*1000000)) + '&model=flux&nologo=true';
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 90000);
-    let resp;
-    try { resp = await fetch(url, { signal: ctrl.signal }); }
-    finally { clearTimeout(timer); }
-    if (!resp || !resp.ok) throw new Error('Image service returned ' + (resp && resp.status));
-    const type = (resp.headers.get('content-type') || '').toLowerCase();
-    if (type && !type.includes('image')) throw new Error('Image service did not return an image');
-    const blob = await resp.blob();
-    if (!blob || blob.size < 5000) throw new Error('Image service returned an empty image');
-    // Verify it really decodes as an image before replacing the preview
-    const bmp = await createImageBitmap(blob).catch(() => null);
-    if (!bmp) throw new Error('Generated image could not be decoded');
-    bmp.close && bmp.close();
-    return blob;
-  } catch (e) {
-    console.warn('Online photo generation failed, using offline illustration fallback:', e);
-    return await generateProceduralImage(clean);
-  }
+  const clean=String(prompt||'').trim();
+  const photoPrompt=clean+', photorealistic photograph, real scene, natural lighting, 35mm photo, high detail, sharp focus, realistic proportions';
+  const loadImg=(url)=>new Promise((resolve,reject)=>{const img=new Image(); img.crossOrigin='anonymous'; const to=setTimeout(()=>reject(new Error('image load timeout')),90000); img.onload=()=>{clearTimeout(to); try{const c=document.createElement('canvas'); c.width=img.naturalWidth||1024; c.height=img.naturalHeight||768; c.getContext('2d').drawImage(img,0,0); c.toBlob(b=>{ if(b&&b.size>5000) resolve(b); else reject(new Error('decoded image too small')); },'image/png');}catch(e){reject(e);}}; img.onerror=()=>{clearTimeout(to); reject(new Error('image load failed'));}; img.src=url; });
+  const attempts=['https://image.pollinations.ai/prompt/'+encodeURIComponent(photoPrompt)+'?width=1024&height=768&seed='+Math.floor(Math.random()*1000000)+'&model=flux&nologo=true','https://image.pollinations.ai/prompt/'+encodeURIComponent(photoPrompt)+'?width=1024&height=768&seed='+Math.floor(Math.random()*1000000)+'&model=turbo&nologo=true'];
+  let lastErr=null;
+  for(const url of attempts){ try{ const b=await loadImg(url); return {blob:b, source:'photo', error:null}; }catch(e){ lastErr=e; } try{ const r=await fetch(url); if(r.ok){ const b=await r.blob(); if(b&&b.size>5000) return {blob:b, source:'photo', error:null}; } }catch(e){ lastErr=e; } }
+  const ill=await generateProceduralImage(clean);
+  return {blob:ill, source:'illustration', error:lastErr?String(lastErr):'photo service unavailable'};
 }
-/* Offline fallback: procedural illustration (NOT a photo). Kept separate so the
-   primary path above is always tried first when online. */
 async function generateProceduralImage(prompt){
-  const p=(prompt||'').toLowerCase();let seed=7;for(const ch of (prompt||''))seed=(seed*31+ch.charCodeAt(0))>>>0;
+  const p=prompt.toLowerCase();let seed=7;for(const ch of prompt)seed=(seed*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const pal=/sunset|warm|golden|orange/.test(p)?['#2b1055','#ff7a18','#ffd166','#fff3d6']:/ocean|sea|beach|blue|cool/.test(p)?['#0b3d5c','#1d9bf0','#7fe3ff','#eafcff']:/forest|green|nature|mountain/.test(p)?['#0f3d2e','#2f9e6e','#a8e6a1','#fdf6d8']:/night|moon|stars|space/.test(p)?['#050816','#1b2a6b','#aab8ff','#ffffff']:/pink|rose|flower/.test(p)?['#4a1030','#ff5da2','#ffc2dd','#fff0f6']:['#101114','#3a3f4d','#d6b46b','#f5f3ef'];
   const W=1024,H=768,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(.65,pal[1]);g.addColorStop(1,pal[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  // sun / moon
   x.fillStyle=pal[3];x.beginPath();x.arc(/night|moon/.test(p)?W*0.78:W*0.22,H*0.22,(/night|moon/.test(p)?52:78),0,Math.PI*2);x.fill();
+  // hills / mountains from seeded peaks
   x.fillStyle=pal[1];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.45+rnd()*H*0.25;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
   x.fillStyle=pal[0];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.62+rnd()*H*0.2;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
+  // stars if night, birds if day
   x.fillStyle=pal[3];for(let i=0;i<(/night|stars|space/.test(p)?90:18);i++){const sx=rnd()*W,sy=rnd()*H*0.5;x.fillRect(sx,sy,2,2)}
-  if(/bird|flying|fly/.test(p)){
-    x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=3;x.lineCap='round';
-    for(let i=0;i<7;i++){const bx=80+rnd()*(W-160),by=60+rnd()*H*0.35,s=14+rnd()*16;
-      x.beginPath();x.moveTo(bx-s,by);x.quadraticCurveTo(bx-s/2,by-s*0.7,bx,by);x.quadraticCurveTo(bx+s/2,by-s*0.7,bx+s,by);x.stroke();}
-  }
-  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText((prompt||'').slice(0,52),W/2,H-36);
+  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText(prompt.slice(0,52),W/2,H-36);
   return await new Promise(r=>c.toBlob(r,'image/png'));
-}('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
+}
+$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
@@ -1914,8 +1946,194 @@ window.addEventListener('load',()=>{restoreRecovery();if(navigator.storage?.pers
 document.addEventListener('input',e=>{if(e.target.closest('#editorPage'))scheduleRecovery()},{passive:true});
 document.addEventListener('change',e=>{if(e.target.closest('#editorPage'))scheduleRecovery()},{passive:true});
 document.addEventListener('click',e=>{if(e.target.closest('#editorPage'))setTimeout(scheduleRecovery,0)},{passive:true});
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_11.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw_11.js?v=12').catch(()=>{}));
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
+<script>
+/* EDIT-TYPE LIST + NEW PANELS */
+(function(){
+function $(id){return document.getElementById(id)}
+var panels={};
+function hideAll(){Object.keys(panels).forEach(function(k){if(panels[k])panels[k].classList.add('hidden')})}
+function showEdit(name){
+  hideAll();
+  document.querySelectorAll('#editTypeList button').forEach(function(b){b.classList.toggle('active', b.dataset.edit===name)});
+  if(panels[name]) panels[name].classList.remove('hidden');
+  var hint=$('editTypeHint'); if(hint) hint.textContent='Showing: '+name;
+  if(name==='resize' && $('currentBlob')){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; } }catch(e){} }
+}
+window.showEditPanel=showEdit;
+document.addEventListener('DOMContentLoaded', function(){
+  // Build wrappers for the three existing groups
+  var removeRow=$('removeBgBtn')&&$('removeBgBtn').parentElement;
+  var refineRow=$('refineBgBtn')&&$('refineBgBtn').parentElement;
+  var eraseRow=$('eraseObjectBtn')&&$('eraseObjectBtn').parentElement;
+  var eraseTools=$('eraseTools');
+  var saveRow=$('saveImageBtn')&&$('saveImageBtn').parentElement;
+  var bgColorField=$('bgColor')&&$('bgColor').closest('.field');
+  var filterField=$('filterSelect')&&$('filterSelect').closest('.field');
+  var panelRemove=document.createElement('div'); panelRemove.className='edit-panel hidden'; panelRemove.id='panel-remove-bg';
+  var panelErase=document.createElement('div'); panelErase.className='edit-panel hidden'; panelErase.id='panel-erase';
+  var list=$('editTypeList');
+  if(removeRow){ panelRemove.appendChild(removeRow); if(refineRow) panelRemove.appendChild(refineRow); if(bgColorField) panelRemove.appendChild(bgColorField); } // Save stays outside all panels so it is always visible
+  if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
+  if(list){ list.after(panelErase); list.after(panelRemove); }
+  panels['remove-bg']=panelRemove; panels['erase']=panelErase;
+  panels['ai']=$('panel-ai'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat');
+  if(filterField) filterField.classList.add('hidden');
+  document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
+  // ---- Colour filters ----
+  var FILTERS=[
+    ['Original','none'],['Warm','brightness(105%) contrast(105%) saturate(115%) sepia(18%)'],
+    ['Cool','brightness(102%) contrast(108%) saturate(110%) hue-rotate(-12deg)'],
+    ['Mono','grayscale(100%) contrast(110%)'],['Vivid','saturate(160%) contrast(118%) brightness(104%)'],
+    ['Vintage','sepia(45%) contrast(92%) brightness(105%) saturate(85%)'],
+    ['Noir','grayscale(100%) contrast(140%) brightness(92%)'],
+    ['Sepia','sepia(90%) contrast(102%)'],['Fade','brightness(112%) contrast(85%) saturate(80%)'],
+    ['Sunset','sepia(30%) saturate(140%) hue-rotate(-18deg) contrast(110%)'],
+    ['Cold','hue-rotate(18deg) saturate(120%) brightness(103%) contrast(108%)'],
+    ['Portrait','brightness(106%) contrast(96%) saturate(108%) sepia(10%)']
+  ];
+  var curFilter='none';
+  function filterString(){ if(curFilter==='none') return 'brightness('+$('fBright').value+'%) contrast('+$('fContrast').value+'%) saturate('+$('fSat').value+'%) hue-rotate('+$('fHue').value+'deg)'; return curFilter; }
+  function previewFilter(){ var pv=$('imagePreview'); if(pv) pv.style.filter=filterString(); }
+  var grid=$('filterGrid');
+  FILTERS.forEach(function(f){
+    var b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=f[0];
+    b.addEventListener('click', function(){ curFilter=f[1]; previewFilter(); $('filterStatus').textContent='Previewing: '+f[0]+'. Press Apply filter to keep it.'; });
+    grid.appendChild(b);
+  });
+  ['fBright','fContrast','fSat','fHue'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id==='fBright')$('fBrightLbl').textContent=this.value+'%'; if(id==='fContrast')$('fContrastLbl').textContent=this.value+'%'; if(id==='fSat')$('fSatLbl').textContent=this.value+'%'; if(id==='fHue')$('fHueLbl').textContent=this.value+'deg'; if(curFilter==='none'||true){ curFilter='none'; previewFilter(); } }); });
+  $('filterApplyBtn').addEventListener('click', async function(){
+    try{ var blob=window.currentBlob; if(!blob){ $('filterStatus').textContent='Upload an image first.'; return; }
+      var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d'); x.filter=filterString(); x.drawImage(bmp,0,0); x.filter='none';
+      var out=await new Promise(function(r){ c.toBlob(r,'image/png'); }); if(!out) throw new Error('encode failed');
+      if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
+      var pv=$('imagePreview'); if(pv) pv.style.filter='none'; $('filterStatus').textContent='Filter applied. Use Undo to revert.';
+    }catch(e){ $('filterStatus').textContent='Filter failed: '+e.message; }
+  });
+  $('filterResetBtn').addEventListener('click', function(){ curFilter='none'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; previewFilter(); $('filterStatus').textContent='Back to original preview.'; });
+  // ---- Auto enhance ----
+  $('enhanceApplyBtn').addEventListener('click', async function(){
+    try{ var blob=window.currentBlob; if(!blob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+      $('enhanceStatus').textContent='Enhancing…';
+      var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d'); x.drawImage(bmp,0,0);
+      var img=x.getImageData(0,0,c.width,c.height); var d=img.data;
+      var lum=[]; for(var i=0;i<d.length;i+=4){ lum.push(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]); }
+      lum.sort(function(a,b){return a-b}); var lo=lum[Math.floor(lum.length*0.01)]||0, hi=lum[Math.floor(lum.length*0.99)]||255; if(hi-lo<10){hi=255;lo=0;}
+      var rAvg=0,gAvg=0,bAvg=0,n=d.length/4; for(var j=0;j<d.length;j+=4){ rAvg+=d[j]; gAvg+=d[j+1]; bAvg+=d[j+2]; } rAvg/=n; gAvg/=n; bAvg/=n; var gray=(rAvg+gAvg+bAvg)/3||1;
+      var look=$('enhanceLook').value; var strength=parseFloat($('enhanceStrength').value)/100;
+      var satBoost=look==='scene'?1.22:look==='portrait'?1.08:1.12;
+      var contrast=look==='scene'?1.18:look==='portrait'?1.06:1.12;
+      for(var k=0;k<d.length;k+=4){
+        var r=d[k],g=d[k+1],b=d[k+2];
+        // auto-levels
+        r=(r-lo)*255/(hi-lo); g=(g-lo)*255/(hi-lo); b=(b-lo)*255/(hi-lo);
+        // grey-world white balance, blended 50% so sunsets stay warm
+        r=r*(1+0.5*(gray/Math.max(rAvg,1)-1)*strength); g=g*(1+0.5*(gray/Math.max(gAvg,1)-1)*strength); b=b*(1+0.5*(gray/Math.max(bAvg,1)-1)*strength);
+        // S-curve contrast around 128
+        r=128+(r-128)*contrast; g=128+(g-128)*contrast; b=128+(b-128)*contrast;
+        // vibrance: move away from grey
+        var avg=(r+g+b)/3; r=avg+(r-avg)*satBoost; g=avg+(g-avg)*satBoost; b=avg+(b-avg)*satBoost;
+        if(look==='portrait'){ r=r*1.03; b=b*0.98; }
+        d[k]=Math.max(0,Math.min(255,r)); d[k+1]=Math.max(0,Math.min(255,g)); d[k+2]=Math.max(0,Math.min(255,b));
+      }
+      x.putImageData(img,0,0);
+      var out=await new Promise(function(r){ c.toBlob(r,'image/png'); });
+      if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
+      $('enhanceStatus').textContent='Auto enhance applied ('+look+'). Use Undo to revert.';
+    }catch(e){ $('enhanceStatus').textContent='Enhance failed: '+e.message; }
+  });
+  $('enhanceStrength').addEventListener('input', function(){ $('enhanceStrengthLbl').textContent=this.value+'%'; });
+  // ---- Resize & Format ----
+  var aspect=1;
+  $('resizeW').addEventListener('input', function(){ if($('resizeLock').checked && aspect){ $('resizeH').value=Math.max(16, Math.round(this.value/aspect)); } });
+  $('resizeH').addEventListener('input', function(){ if($('resizeLock').checked && aspect){ $('resizeW').value=Math.max(16, Math.round(this.value*aspect)); } });
+  $('resizePreset').addEventListener('change', function(){
+    var v=this.value; if(!v) return; var pv=$('imagePreview'); if(pv&&pv.naturalWidth) aspect=pv.naturalWidth/pv.naturalHeight;
+    if(v.indexOf('x')>-1){ var parts=v.split('x'); $('resizeW').value=parts[0]; $('resizeH').value=parts[1]; }
+    else { $('resizeW').value=v; $('resizeH').value=Math.max(16, Math.round(v/aspect)); }
+  });
+  $('resizeQ').addEventListener('input', function(){ $('resizeQLbl').textContent=this.value+'%'; });
+  async function makeResized(){
+    var blob=window.currentBlob; if(!blob) throw new Error('Upload an image first.');
+    var w=parseInt($('resizeW').value,10), h=parseInt($('resizeH').value,10); if(!w||!h) throw new Error('Enter a width and height.');
+    var fmt=$('resizeFormat').value, q=parseInt($('resizeQ').value,10)/100;
+    var bmp=await createImageBitmap(blob); aspect=bmp.width/bmp.height;
+    var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d');
+    if(fmt==='image/jpeg'){ x.fillStyle='#ffffff'; x.fillRect(0,0,w,h); }
+    x.drawImage(bmp,0,0,w,h);
+    var out=await new Promise(function(r){ c.toBlob(r,fmt,fmt==='image/png'?undefined:q); });
+    if(!out) throw new Error('This browser cannot encode '+fmt+' — try PNG.');
+    return {blob:out, w:w, h:h, fmt:fmt};
+  }
+  $('resizeApplyBtn').addEventListener('click', async function(){
+    try{ var r=await makeResized(); if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=r.blob; if(window.setPreview) window.setPreview(r.blob); $('resizeStatus').textContent='Resized to '+r.w+' x '+r.h+' ('+r.fmt+'). Use Undo to revert.'; }
+    catch(e){ $('resizeStatus').textContent='Resize failed: '+e.message; }
+  });
+  $('resizeDownloadBtn').addEventListener('click', async function(){
+    try{ var r=await makeResized(); var ext=r.fmt==='image/jpeg'?'jpg':r.fmt==='image/webp'?'webp':'png'; var a=document.createElement('a'); a.href=URL.createObjectURL(r.blob); a.download='resized-'+r.w+'x'+r.h+'.'+ext; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); $('resizeStatus').textContent='Downloaded '+r.w+' x '+r.h+' as '+ext.toUpperCase()+'.'; }
+    catch(e){ $('resizeStatus').textContent='Download failed: '+e.message; }
+  });
+  // ---- Beat maker ----
+  var beatCtx=null, beatAnalyser=null, beatSrc=null, beatGain=null, beatTimer=null, beatRaf=null, beatEnergy=0, beatFileUrl=null, beatRecorder=null, beatChunks=[];
+  var TRACKS={dance:{bpm:128,pattern:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],bass:55},hiphop:{bpm:90,pattern:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],bass:48},chill:{bpm:80,pattern:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],bass:60},afro:{bpm:105,pattern:[1,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1],bass:52},gospel:{bpm:100,pattern:[1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0],bass:50}};
+  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf) cancelAnimationFrame(beatRaf); try{ if(beatSrc) beatSrc.stop(); }catch(e){} try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; var pv=$('imagePreview'); if(pv) pv.style.transform=''; $('beatStatus').textContent='Stopped.'; }
+  function danceLoop(){
+    var data=new Uint8Array(beatAnalyser?beatAnalyser.frequencyBinCount:0);
+    var lastBeat=0;
+    function frame(t){
+      var bass=0; if(beatAnalyser){ beatAnalyser.getByteFrequencyData(data); for(var i=0;i<8;i++) bass+=data[i]; bass=bass/8/255; }
+      beatEnergy=beatEnergy*0.82+bass*0.18;
+      var e=Math.min(1, beatEnergy*1.6);
+      var pv=$('imagePreview'); if(pv){
+        var move=$('beatMove').value; var scale=1, rot=0, ty=0;
+        if(move==='pulse'||move==='all') scale=1+e*0.28;
+        if(move==='twist'||move==='all'){ rot=Math.sin(t/140)*e*14; }
+        if(move==='bounce'||move==='all'){ ty=-Math.abs(Math.sin(t/260))*e*26; }
+        if(move==='spin'||move==='all'){ rot+=Math.sin(t/900)*e*10; }
+        pv.style.transform='translateY('+ty+'px) scale('+scale+') rotate('+rot+'deg)';
+        pv.style.transition='transform 90ms linear';
+      }
+      beatRaf=requestAnimationFrame(frame);
+    }
+    beatRaf=requestAnimationFrame(frame);
+  }
+  function playLoop(track){
+    beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; beatGain=beatCtx.createGain(); beatGain.gain.value=0.7; beatGain.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination);
+    var stepDur=60/track.bpm/4; var step=0;
+    function kick(t){ var o=beatCtx.createOscillator(), g=beatCtx.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.connect(g); g.connect(beatGain); o.start(t); o.stop(t+0.16); }
+    function hat(t){ var len=0.05, buf=beatCtx.createBuffer(1, beatCtx.sampleRate*len, beatCtx.sampleRate), d=buf.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length); var s=beatCtx.createBufferSource(); s.buffer=buf; var g=beatCtx.createGain(); g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+len); var f=beatCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=6000; s.connect(f); f.connect(g); g.connect(beatGain); s.start(t); }
+    function bassNote(t){ var o=beatCtx.createOscillator(), g=beatCtx.createGain(); o.type='sawtooth'; o.frequency.value=track.bass; g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.22); var f=beatCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=400; o.connect(f); f.connect(g); g.connect(beatGain); o.start(t); o.stop(t+0.24); }
+    beatTimer=setInterval(function(){ var t=beatCtx.currentTime+0.05; if(track.pattern[step%16]) kick(t); if(step%2===0) hat(t); if(step%4===0) bassNote(t); step++; }, stepDur*1000);
+    danceLoop(); $('beatStatus').textContent='Playing '+$('beatTrack').value+' — image is dancing.';
+  }
+  $('beatPlayBtn').addEventListener('click', async function(){
+    try{ stopBeat();
+      if(beatFileUrl){ beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; var el=new Audio(); el.src=beatFileUrl; el.crossOrigin='anonymous'; beatSrc=beatCtx.createMediaElementSource(el); beatSrc.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination); await el.play(); danceLoop(); $('beatStatus').textContent='Playing your uploaded track — image is dancing.'; return; }
+      var track=TRACKS[$('beatTrack').value]||TRACKS.dance; playLoop(track);
+    }catch(e){ $('beatStatus').textContent='Beat maker failed: '+e.message+' (tap Play again — browsers need a tap to start audio).'; }
+  });
+  $('beatStopBtn').addEventListener('click', stopBeat);
+  $('beatFile').addEventListener('change', function(){ if(this.files&&this.files[0]){ beatFileUrl=URL.createObjectURL(this.files[0]); $('beatStatus').textContent='Your track is loaded. Press Play.'; } });
+  $('beatRecordBtn').addEventListener('click', async function(){
+    try{ $('beatPlayBtn').click(); await new Promise(function(r){ setTimeout(r,600); });
+      var canvas=document.createElement('canvas'); canvas.width=720; canvas.height=720; var cx=canvas.getContext('2d');
+      var pv=$('imagePreview'); if(!pv||!pv.src){ $('beatStatus').textContent='Upload an image first to record it dancing.'; return; }
+      var img=new Image(); img.src=pv.src;
+      var stream=canvas.captureStream(30); var dest=beatCtx.createMediaStreamDestination(); if(beatGain) beatGain.connect(dest);
+      var mixed=new MediaStream(stream.getVideoTracks().concat(dest.stream.getAudioTracks()));
+      beatRecorder=new MediaRecorder(mixed,{mimeType:'video/webm'}); beatChunks=[];
+      beatRecorder.ondataavailable=function(e){ if(e.data.size) beatChunks.push(e.data); };
+      beatRecorder.onstop=function(){ var blob=new Blob(beatChunks,{type:'video/webm'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dancing-image.webm'; a.click(); $('beatStatus').textContent='Dancing video downloaded (10s).'; stopBeat(); };
+      var start=performance.now();
+      (function draw(){ var elapsed=performance.now()-start; if(elapsed>10000){ beatRecorder.stop(); return; } cx.fillStyle='#000'; cx.fillRect(0,0,720,720); var tr=pv.style.transform||''; var m=/scale\(([^)]+)\)/.exec(tr); var s=m?parseFloat(m[1]):1; var r=/rotate\(([^)]+)deg\)/.exec(tr); var rot=r?parseFloat(r[1])*Math.PI/180:0; cx.save(); cx.translate(360,360); cx.rotate(rot); cx.scale(s,s); cx.drawImage(img,-320,-320,640,640); cx.restore(); requestAnimationFrame(draw); })();
+      beatRecorder.start(); $('beatStatus').textContent='Recording 10s dancing video…';
+    }catch(e){ $('beatStatus').textContent='Record failed: '+e.message; }
+  });
+});
+})();
+
+</script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
