@@ -211,6 +211,24 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 #imageCanvas.image-canvas-fullscreen:not(.no-image) .image-rotate-toggle{display:grid!important;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 66px);z-index:2147483001;width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:12px;background:#202127;border:1px solid #ffffff66;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #imageCanvas .image-rotate-toggle svg{width:22px;height:22px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #imageCanvas.image-canvas-fullscreen.fs-rotated img#imagePreview{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;width:var(--rot-w)!important;height:var(--rot-h)!important;flex:none}
+.model-panel{border:1px solid var(--line);background:#101116;border-radius:12px;padding:10px 12px;margin:10px 0}
+.model-panel .model-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.model-panel .badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid #ffffff30;white-space:nowrap}
+.model-panel[data-state=downloading] .badge,.model-panel[data-state=starting] .badge{color:var(--gold);border-color:#d6b46b88}
+.model-panel[data-state=ready] .badge{color:#7ddc9a;border-color:#7ddc9a77}
+.model-panel[data-state=error] .badge{color:#ff8a7a;border-color:#ff8a7a77}
+.model-panel[data-state=error] #modelDetail{color:#ffb3a8}
+.mbar{height:10px;border-radius:99px;background:#2a2b33;overflow:hidden;margin:8px 0;position:relative}
+.mbar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f1d78c,#d3aa55);transition:width .15s linear}
+.mbar.indet>i{width:35%;position:absolute;top:0;left:0;animation:mslide 1.1s ease-in-out infinite}
+@keyframes mslide{0%{left:-35%}100%{left:100%}}
+.model-panel .row{margin-top:8px}
+.erase-busy{position:absolute;left:10px;right:10px;bottom:10px;z-index:11;pointer-events:none}
+.erase-busy-card{background:#0d0e12f0;border:1px solid #ffffff33;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #000a}
+#eraseBusyTitle{font-weight:700;font-size:14px}
+.erase-busy.err .erase-busy-card{border-color:#ff8a7a99}.erase-busy.err #eraseBusyTitle{color:#ff9d8f}.erase-busy.err .mbar>i{background:#ff8a7a}
+#eraseBusyDetail{margin-top:2px;color:var(--muted);font-size:12px;line-height:1.35}
+#imageCanvas.image-canvas-fullscreen .erase-busy{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:2147483001}
 .image-fs-spacer{display:block;flex:0 0 auto;visibility:hidden;pointer-events:none}
 html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
 .editor-page #stageBox{
@@ -262,13 +280,14 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="workspace">
 <div class="panel"><h2>Image workspace</h2>
-<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas></div>
+<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
 <div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
 <div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div>
 <div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
 <div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div>
 <div id="eraseTools" class="erase-tools hidden">
   <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="lama-hq">Best quality — LaMa AI (about 208 MB, downloaded once)</option><option value="lama-light">Lighter — LaMa AI for phones (about 62 MB)</option><option value="telea">Quick fill — small objects (no AI)</option></select></div>
+  <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use quick fill instead</button></div></div>
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
   <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
@@ -880,12 +899,41 @@ const LAMA_MODELS={
   'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa (light)'}
 };
 const lamaSessions={};
-(function pickDefaultEraseMethod(){
-  const sel=$('eraseAlgorithm');if(!sel)return;
-  const phone=/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent||'')||(navigator.deviceMemory&&navigator.deviceMemory<=4);
-  sel.value=phone?'lama-light':'lama-hq';
-})();
-function eraseStatus(t){$('eraseStatus').textContent=t}
+function isPhoneLike(){const ua=navigator.userAgent||'';return /iPhone|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)}
+$('eraseAlgorithm').value=isPhoneLike()?'lama-light':'lama-hq';
+let eraseProcessing=false;
+const modelUI={key:$('eraseAlgorithm').value,state:'none'};
+const lamaReady={};let lamaAbort=null;
+function setBar(el,pct){el.classList.toggle('indet',pct==null);const i=el.firstElementChild;if(pct==null){i.style.width='';el.removeAttribute('aria-valuenow')}else{i.style.width=Math.max(0,Math.min(100,pct))+'%';el.setAttribute('aria-valuenow',String(Math.round(pct)))}}
+let busyErrTimer=0;
+function flashBusyError(title,msg){clearTimeout(busyErrTimer);setBusy(true,title,msg,100);$('eraseBusy').classList.add('err');busyErrTimer=setTimeout(()=>{if(!eraseProcessing)$('eraseBusy').classList.add('hidden');$('eraseBusy').classList.remove('err')},12000)}
+function setBusy(on,title,detail,pct){
+  const b=$('eraseBusy');if(on&&!(title&&/problem|could not/i.test(title))){clearTimeout(busyErrTimer);b.classList.remove('err')}b.classList.toggle('hidden',!on);if(!on)return;
+  if(title!=null)$('eraseBusyTitle').textContent=title;
+  if(detail!=null)$('eraseBusyDetail').textContent=detail;
+  setBar($('eraseBusyBar'),pct==null?null:pct);
+}
+function eraseStatus(t){$('eraseStatus').textContent=t;if(eraseProcessing&&!$('eraseBusy').classList.contains('hidden'))$('eraseBusyDetail').textContent=t}
+function setModelPanel(state,o){
+  o=o||{};modelUI.state=state;const key=modelUI.key,m=LAMA_MODELS[key],panel=$('eraseModelPanel');
+  if(!m){panel.classList.add('hidden');return}
+  panel.classList.remove('hidden');panel.dataset.state=state;
+  $('modelName').textContent=m.name+' · about '+m.mb+' MB';
+  $('modelBadge').textContent={none:'Not downloaded',saved:'Saved on device',downloading:'Downloading…',starting:'Starting…',ready:'Ready ✓',error:'Problem'}[state]||state;
+  const bar=$('modelBar');
+  if(state==='downloading'||state==='starting'){bar.classList.remove('hidden');setBar(bar,o.pct==null?null:o.pct)}
+  else if(state==='ready'){bar.classList.remove('hidden');setBar(bar,100)}
+  else bar.classList.add('hidden');
+  $('modelDetail').textContent=o.text||'';
+  $('modelActionBtn').classList.toggle('hidden',!(state==='none'||state==='saved'||state==='error'));
+  $('modelActionBtn').textContent=state==='error'?'Try again':(state==='saved'?'Load model':'Download model');
+  $('modelCancelBtn').classList.toggle('hidden',state!=='downloading');
+  $('modelFallbackBtn').classList.toggle('hidden',state!=='error');
+  if(state==='downloading'||state==='starting')setBusy(true,state==='downloading'?'Downloading AI model':'Starting AI engine',o.text,o.pct==null?null:o.pct);
+  else if(state==='error')flashBusyError('AI model problem',o.text||'The model could not be loaded.');
+  else if(eraseProcessing)setBusy(true,'Removing object',o.text||'Working…',null);
+  else setBusy(false);
+}
 
 /* ---------- small pixel helpers (no canvas filters, so they behave the same in every browser) ---------- */
 function dilateMask(m,w,h,r){ // square dilation, O(n)
@@ -941,34 +989,66 @@ async function loadOrt(){
   })().catch(e=>{ortReadyPromise=null;throw e});
   return ortReadyPromise;
 }
-async function fetchModelBytes(model){
+async function isModelCached(key){
+  try{if(!self.caches)return false;const c=await caches.open('vision-ai-models-v1');return !!(await c.match(LAMA_MODELS[key].url))}catch(_){return false}
+}
+async function fetchModelBytes(model,key){
   let cache=null;try{if(self.caches)cache=await caches.open('vision-ai-models-v1')}catch(_){}
-  if(cache){try{const hit=await cache.match(model.url);if(hit)return new Uint8Array(await hit.arrayBuffer())}catch(_){}}
-  const resp=await fetch(model.url);
-  if(!resp.ok)throw new Error('AI model download failed (HTTP '+resp.status+').');
-  const total=Number(resp.headers.get('content-length'))||model.mb*1048576;
-  const mbOf=n=>(n/1048576).toFixed(0);
-  let bytes;
+  const valid=b=>b&&b.length>1000000&&b[0]!==0x3c; // a web page ("<") or tiny file is not a model
+  if(cache){try{const hit=await cache.match(model.url);if(hit){const b=new Uint8Array(await hit.arrayBuffer());if(valid(b))return b;await cache.delete(model.url)}}catch(_){}}
+  lamaAbort=new AbortController();
+  let resp;
+  try{resp=await fetch(model.url,{signal:lamaAbort.signal})}
+  catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Could not reach the model server (huggingface.co). Check your internet connection and try again.')}
+  if(!resp.ok)throw new Error('The model download was refused by the server (HTTP '+resp.status+').');
+  const total=Number(resp.headers.get('content-length'))||model.mb*1048576,mbOf=n=>(n/1048576).toFixed(n<10485760?1:0);
+  let bytes,last=0,t0=Date.now();
+  const report=got=>{const now=Date.now();if(now-last<120&&got<total)return;last=now;const pct=Math.min(99,got/total*100),speed=got/1048576/Math.max(.5,(now-t0)/1000);
+    if(modelUI.key===key)setModelPanel('downloading',{pct,text:mbOf(got)+' of '+mbOf(total)+' MB · '+Math.round(pct)+'% · '+speed.toFixed(1)+' MB/s. This happens once, then it is saved on this device.'})};
   if(resp.body&&resp.body.getReader){
     const reader=resp.body.getReader(),parts=[];let got=0;
-    for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;eraseStatus('Downloading '+model.name+' AI model… '+mbOf(got)+' / '+mbOf(total)+' MB (one time only, then saved on this device)')}
+    for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;report(got)}
     bytes=new Uint8Array(got);let o=0;for(const p of parts){bytes.set(p,o);o+=p.length}
-  }else bytes=new Uint8Array(await resp.arrayBuffer());
+  }else{if(modelUI.key===key)setModelPanel('downloading',{pct:null,text:'Downloading… (this browser cannot show detailed progress)'});bytes=new Uint8Array(await resp.arrayBuffer())}
+  lamaAbort=null;
+  if(!valid(bytes))throw new Error('The file that was downloaded is not a valid AI model (size '+bytes.length+' bytes). The model address may have changed.');
   if(cache){try{await cache.put(model.url,new Response(bytes,{headers:{'content-type':'application/octet-stream'}}))}catch(_){}}
   return bytes;
 }
 async function loadLamaSession(key){
   if(key==='lama')key='lama-hq';
   if(lamaSessions[key])return lamaSessions[key];
+  const mine=modelUI.key;
   lamaSessions[key]=(async()=>{
     const ortLib=await loadOrt(),model=LAMA_MODELS[key]||LAMA_MODELS['lama-hq'];
-    eraseStatus('Loading '+model.name+' AI model…');
-    const bytes=await fetchModelBytes(model);
-    eraseStatus('Starting the AI engine…');
-    return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
-  })().catch(e=>{delete lamaSessions[key];throw e});
+    if(modelUI.key===key)setModelPanel('downloading',{pct:null,text:'Checking for a saved copy…'});
+    const bytes=await fetchModelBytes(model,key);
+    if(modelUI.key===key)setModelPanel('starting',{pct:null,text:'Starting the AI engine. The first start can take up to a minute…'});
+    await yieldToUI();
+    try{return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'})}
+    catch(e){throw new Error('The AI engine could not start ('+((e&&e.message)||e)+'). The device may be out of memory; try the Lighter model.')}
+  })().then(sess=>{lamaReady[key]=true;if(modelUI.key===key)setModelPanel('ready',{text:'Saved on this device. It works offline from now on.'});return sess})
+    .catch(e=>{delete lamaSessions[key];lamaAbort=null;
+      if(e&&e.name==='AbortError'){if(modelUI.key===key)setModelPanel('none',{text:'Download cancelled.'})}
+      else{if(modelUI.key===key)setModelPanel('error',{text:(e&&e.message)||String(e)})}
+      throw e});
   return lamaSessions[key];
 }
+async function refreshModelPanel(autoStart){
+  const key=$('eraseAlgorithm').value;modelUI.key=LAMA_MODELS[key]?key:null;
+  if(!modelUI.key){$('eraseModelPanel').classList.add('hidden');if(!eraseProcessing)setBusy(false);return}
+  if(lamaReady[key]){setModelPanel('ready',{text:'Saved on this device. It works offline from now on.'});return}
+  if(lamaSessions[key])return; // already downloading / starting; panel keeps updating
+  if(autoStart){loadLamaSession(key).catch(()=>{});return}
+  const cached=await isModelCached(key);
+  const phoneWarn=key==='lama-hq'&&isPhoneLike()?' This is the large model; on phones the Lighter model is safer.':'';
+  setModelPanel(cached?'saved':'none',{text:cached?'Saved on this device. It loads when you press Remove selection (or tap Load model).':'Not downloaded yet. It downloads once (about '+LAMA_MODELS[key].mb+' MB), then works offline.'+phoneWarn});
+}
+$('eraseAlgorithm').addEventListener('change',()=>refreshModelPanel(true));
+$('eraseObjectBtn').addEventListener('click',()=>{refreshModelPanel(false)});
+$('modelActionBtn').onclick=()=>{refreshModelPanel(true)};
+$('modelCancelBtn').onclick=()=>{try{lamaAbort&&lamaAbort.abort()}catch(_){}};
+$('modelFallbackBtn').onclick=()=>{$('eraseAlgorithm').value='telea';refreshModelPanel(false);eraseStatus('Quick fill selected. It works without an AI download and is best for small objects.')};
 async function runLama512(session,rgba,hole){
   const plane=512*512,names=session.inputNames,chw=new Float32Array(3*plane),mk32=new Float32Array(plane);
   for(let p=0;p<plane;p++){const i=p*4,m=hole[p];mk32[p]=m;if(!m){chw[p]=rgba[i]/255;chw[plane+p]=rgba[i+1]/255;chw[2*plane+p]=rgba[i+2]/255}}
@@ -1101,7 +1181,22 @@ async function selectedObjectInpaint(){
   eraseStatus('Blending the result…');
   return await compositeEraseJob(job,filled);
 }
-$('eraseApplyBtn').onclick=async()=>{if($('eraseApplyBtn').disabled)return;$('eraseApplyBtn').disabled=true;$('eraseStatus').textContent='Processing in the background. Other app controls should remain responsive…';try{const mode=$('eraseAlgorithm').value;const result=await selectedObjectInpaint();if(!result)throw new Error('Could not create the result');pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');$('eraseStatus').textContent=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';imageHistoryButtons()}catch(e){$('eraseStatus').textContent='Could not remove selection: '+e.message;$('eraseApplyBtn').disabled=false}};
+$('eraseApplyBtn').onclick=async()=>{
+  if($('eraseApplyBtn').disabled)return;
+  $('eraseApplyBtn').disabled=true;eraseProcessing=true;
+  const mode=$('eraseAlgorithm').value;
+  setBusy(true,'Removing object',LAMA_MODELS[mode]&&!lamaReady[mode]?'Getting the AI model ready…':'Preparing…',null);
+  try{
+    const result=await selectedObjectInpaint();
+    if(!result)throw new Error('Could not create the result');
+    pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');
+    eraseStatus(mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.');
+    imageHistoryButtons();
+  }catch(e){
+    if(!(e&&e.name==='AbortError')){eraseStatus('Could not remove selection: '+((e&&e.message)||e));eraseProcessing=false;flashBusyError('Could not remove object',(e&&e.message)||String(e))}
+    $('eraseApplyBtn').disabled=false;
+  }finally{eraseProcessing=false;setBusy(false)}
+};
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d'),ad=ac.createImageData(w,h);for(let p=0;p<w*h;p++){const a=im.data[p*4+3];ad.data[p*4]=ad.data[p*4+1]=ad.data[p*4+2]=255;ad.data[p*4+3]=a}ac.putImageData(ad,0,0);const blurred=document.createElement('canvas');blurred.width=w;blurred.height=h;const bc=blurred.getContext('2d');bc.filter='blur('+radius+'px)';bc.drawImage(alpha,0,0);const ba=bc.getImageData(0,0,w,h).data;for(let p=0;p<w*h;p++)im.data[p*4+3]=ba[p*4+3];ctx.putImageData(im,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=b;setPreview(b);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
 $('generateBtn').onclick=async()=>{
