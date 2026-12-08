@@ -1,4 +1,25 @@
-<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>
+<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>* { -webkit-text-size-adjust: 132% !important; }</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -280,7 +301,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="workspace">
 <div class="panel"><h2>Image workspace</h2>
-<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false">⛶</button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
+<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
 <div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
 <div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div>
 <div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div>
@@ -305,7 +326,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div>
 <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Restyle image</option><option>Remove background</option><option>Replace background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
 <button class="btn gold" id="generateBtn" style="width:100%">Run workflow</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="notice">Free-only mode. Background removal is on-device AI. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
+<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates on-device procedural art from your description. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
 <div class="status" id="aiStatus" aria-live="polite"></div></div>
 </section>
 
@@ -1065,7 +1086,7 @@ async function runLama512(session,rgba,hole){
   let max=0;for(let i=0;i<out.length;i+=61)if(out[i]>max)max=out[i];
   const k=max<=2?255:1; // the usual ONNX export already outputs 0-255; some exports output 0-1
   const px=new Uint8ClampedArray(plane*4);
-  for(let p=0;p<plane;p++){const i=p*4;px[i]=out[p]*k;px[i+1]=out[plane+p]*k;px[i+2]=out[2*plane+p]*k;px[i+3]=255}
+  for(let p=0;p<plane;p++){const i=p*4;px[i]=Math.max(0,Math.min(255,out[p]*k));px[i+1]=Math.max(0,Math.min(255,out[plane+p]*k));px[i+2]=Math.max(0,Math.min(255,out[2*plane+p]*k));px[i+3]=255}
   return px;
 }
 async function fillWithLama(job,key){
@@ -1074,8 +1095,11 @@ async function fillWithLama(job,key){
   const {win,maskWin,full}=job,f=512/Math.max(win.w,win.h),dw=Math.max(1,Math.round(win.w*f)),dh=Math.max(1,Math.round(win.h*f)),ox=Math.floor((512-dw)/2),oy=Math.floor((512-dh)/2);
   const c=mk(512,512),cx=c.getContext('2d',{willReadFrequently:true});
   cx.fillStyle='#808080';cx.fillRect(0,0,512,512);cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,ox,oy,dw,dh);
-  if(ox>0){cx.drawImage(c,ox,oy,1,dh,0,oy,ox,dh);cx.drawImage(c,ox+dw-1,oy,1,dh,ox+dw,oy,512-ox-dw,dh)}
-  if(oy>0){cx.drawImage(c,ox,oy,dw,1,ox,0,dw,oy);cx.drawImage(c,ox,oy+dh-1,dw,1,ox,oy+dh,dw,512-oy-dh)}
+  // FIX: never draw a canvas onto itself (spec-undefined / smeared edges in Safari).
+  // Snapshot the placed tile first, then replicate its edge pixels into the padding.
+  const tileSnap=mk(512,512);tileSnap.getContext('2d').drawImage(c,0,0);
+  if(ox>0){cx.drawImage(tileSnap,ox,oy,1,dh,0,oy,ox,dh);cx.drawImage(tileSnap,ox+dw-1,oy,1,dh,ox+dw,oy,512-ox-dw,dh)}
+  if(oy>0){cx.drawImage(tileSnap,ox,oy,dw,1,ox,0,dw,oy);cx.drawImage(tileSnap,ox,oy+dh-1,dw,1,ox,oy+dh,dw,512-oy-dh)}
   const rgba=cx.getImageData(0,0,512,512).data;
   const mc=mk(512,512),mx=mc.getContext('2d',{willReadFrequently:true});mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,win.w,win.h,ox,oy,dw,dh);
   const md=mx.getImageData(0,0,512,512).data;let hole=new Uint8Array(512*512);for(let p=0;p<hole.length;p++)hole[p]=md[p*4+3]>8?1:0;
@@ -1174,6 +1198,7 @@ async function compositeEraseJob(job,filled){
   return await new Promise((resolve,reject)=>full.toBlob(bl=>bl?resolve(bl):reject(new Error('Could not encode the result.')),'image/png'));
 }
 async function selectedObjectInpaint(){
+  if(!eraseHasSelection)throw new Error('Nothing is selected. Paint over the object first.');
   const mode=$('eraseAlgorithm').value;
   eraseStatus('Preparing the selection at full resolution…');
   const job=await prepareEraseJob();
@@ -1200,18 +1225,46 @@ $('eraseApplyBtn').onclick=async()=>{
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d'),ad=ac.createImageData(w,h);for(let p=0;p<w*h;p++){const a=im.data[p*4+3];ad.data[p*4]=ad.data[p*4+1]=ad.data[p*4+2]=255;ad.data[p*4+3]=a}ac.putImageData(ad,0,0);const blurred=document.createElement('canvas');blurred.width=w;blurred.height=h;const bc=blurred.getContext('2d');bc.filter='blur('+radius+'px)';bc.drawImage(alpha,0,0);const ba=bc.getImageData(0,0,w,h).data;for(let p=0;p<w*h;p++)im.data[p*4+3]=ba[p*4+3];ctx.putImageData(im,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=b;setPreview(b);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
 $('generateBtn').onclick=async()=>{
-  const w=$('workflow').value,s=$('aiStatus');
-  if(w==='Remove background'){runBgRemoval(false);return}
-  if(w==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
+  const w=$('workflow').value,s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
+  // Prompt intent wins over the dropdown: "remove the dog" etc. should just work.
+  const intent=/remove|erase|delete/.test(p)&&/object|person|dog|cat|car|thing|bird|sign|pole/.test(p)?'Remove an object'
+    :/background|bg\b/.test(p)?'Remove background'
+    :/restyle|recolor|warm|cool|black and white|mono/.test(p)?'Restyle image'
+    :/enhance|restore|sharpen|brighter/.test(p)?'Enhance / restore'
+    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w;
+  const use=intent;
+  if(use==='Remove background'){runBgRemoval(false);return}
+  if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
+  if(use==='Generate image'){
+    if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
+    try{pushImageUndo();const b=await generatePromptImage(raw);originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent='Image created on-device from your description. Use Save / Download to keep it.'}catch(e){s.textContent='Could not create image: '+e.message}return}
   if(!currentBlob){s.textContent='Upload an image first for this workflow.';return}
   const fs=$('filterSelect');
-  if(w==='Enhance / restore'){fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return}
-  if(w==='Restyle image'){const st=['warm','cool','mono'];const n=st[Math.floor(Math.random()*st.length)];fs.value=n;fs.dispatchEvent(new Event('change'));s.textContent='Restyle applied: '+n+' (free canvas filter).';return}
-  if(w==='Expand image'){try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}return}
-  if(w==='Replace background'){if(!processedBlob){s.textContent='First run Remove background, then pick a Background colour and Save image.';return}s.textContent='Replace background: pick a Background colour above, then Save / Download.';return}
-  s.textContent=w+' is not available in free on-device mode — use Enhance / Restyle / Expand / Remove background.';
+  if(use==='Enhance / restore'){fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return}
+  if(use==='Restyle image'){const n=/mono|black and white|grayscale/.test(p)?'mono':/cool|blue|cold/.test(p)?'cool':/warm|golden|sunset|orange/.test(p)?'warm':raw?'warm':'warm';fs.value=n;fs.dispatchEvent(new Event('change'));s.textContent='Restyle applied: '+n+' (from your description, free canvas filter).';return}
+  if(use==='Expand image'){try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}return}
+  if(use==='Replace background'){if(!processedBlob){s.textContent='First run Remove background, then pick a Background colour and Save image.';return}s.textContent='Replace background: pick a Background colour above, then Save / Download.';return}
+  s.textContent=use+' is not available in free on-device mode — use Enhance / Restyle / Expand / Remove background.';
 };
-$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish.'};
+/* On-device prompt image: honest procedural art (no cloud diffusion is claimed).
+   Palette + scene come from the prompt keywords, so the same prompt is reproducible. */
+async function generatePromptImage(prompt){
+  const p=prompt.toLowerCase();let seed=7;for(const ch of prompt)seed=(seed*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const pal=/sunset|warm|golden|orange/.test(p)?['#2b1055','#ff7a18','#ffd166','#fff3d6']:/ocean|sea|beach|blue|cool/.test(p)?['#0b3d5c','#1d9bf0','#7fe3ff','#eafcff']:/forest|green|nature|mountain/.test(p)?['#0f3d2e','#2f9e6e','#a8e6a1','#fdf6d8']:/night|moon|stars|space/.test(p)?['#050816','#1b2a6b','#aab8ff','#ffffff']:/pink|rose|flower/.test(p)?['#4a1030','#ff5da2','#ffc2dd','#fff0f6']:['#101114','#3a3f4d','#d6b46b','#f5f3ef'];
+  const W=1024,H=768,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(.65,pal[1]);g.addColorStop(1,pal[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  // sun / moon
+  x.fillStyle=pal[3];x.beginPath();x.arc(/night|moon/.test(p)?W*0.78:W*0.22,H*0.22,(/night|moon/.test(p)?52:78),0,Math.PI*2);x.fill();
+  // hills / mountains from seeded peaks
+  x.fillStyle=pal[1];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.45+rnd()*H*0.25;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
+  x.fillStyle=pal[0];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.62+rnd()*H*0.2;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
+  // stars if night, birds if day
+  x.fillStyle=pal[3];for(let i=0;i<(/night|stars|space/.test(p)?90:18);i++){const sx=rnd()*W,sy=rnd()*H*0.5;x.fillRect(sx,sy,2,2)}
+  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText(prompt.slice(0,52),W/2,H-36);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
@@ -1829,4 +1882,4 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
 
-</body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
