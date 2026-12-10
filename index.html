@@ -107,6 +107,7 @@ main{width:100%;max-width:1200px;margin:auto;padding:24px 16px 80px;overflow:vis
 .erase-tools{border:1px solid var(--line);background:#14151a;border-radius:13px;padding:10px;margin-top:10px}
 .erase-tools .row{margin-top:0}.image-history .btn{min-width:0}
 #imageSection .btn{font-size:13px;padding:8px 10px;min-height:38px}
+#imageSection .btn,#imageSection .edit-panel,#imageSection input,#imageSection select{scroll-margin-top:min(44vh,480px)}
 #imageSection .field{margin:10px 0}
 .image-file-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
 .image-file-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:9px 6px}
@@ -936,7 +937,7 @@ async function imageToBlob(){
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 $('downloadImageBtn').onclick=async()=>{if(!currentBlob){alert('Upload an image first.');return}const b=await imageToBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vision-ai-studio-image.png';a.click()};
-$('saveImageBtn').onclick=async()=>{if(!currentBlob){alert('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);$('aiStatus').textContent='Image saved to Projects (on this device).'}catch(e){alert('Could not save image: '+e.message)}};
+$('saveImageBtn').onclick=async()=>{if(!currentBlob){alert('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);bgStatus.textContent='Image saved to Projects (on this device).';$('aiStatus').textContent='Image saved to Projects (on this device).'}catch(e){alert('Could not save image: '+e.message)}};
 
 /* Free, on-device object selection and lightweight inpainting. No paid API or image upload. */
 const eraseOverlay=$('eraseOverlay');let eraseMaskCtx=null,eraseSourceCanvas=null,eraseMode='brush',eraseActive=false,erasePointer=null,eraseHasSelection=false;
@@ -1291,25 +1292,27 @@ $('eraseApplyBtn').onclick=async()=>{
     const result=await selectedObjectInpaint();
     if(!result)throw new Error('Could not create the result');
     pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');
-    eraseStatus(mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.');
+    const doneMsg=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';eraseStatus(doneMsg);bgStatus.textContent=doneMsg;
     imageHistoryButtons();
   }catch(e){
     if(!(e&&e.name==='AbortError')){eraseStatus('Could not remove selection: '+((e&&e.message)||e));eraseProcessing=false;flashBusyError('Could not remove object',(e&&e.message)||String(e))}
     $('eraseApplyBtn').disabled=false;
   }finally{eraseProcessing=false;setBusy(false)}
 };
-$('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),alpha=document.createElement('canvas');alpha.width=w;alpha.height=h;const ac=alpha.getContext('2d'),ad=ac.createImageData(w,h);for(let p=0;p<w*h;p++){const a=im.data[p*4+3];ad.data[p*4]=ad.data[p*4+1]=ad.data[p*4+2]=255;ad.data[p*4+3]=a}ac.putImageData(ad,0,0);const blurred=document.createElement('canvas');blurred.width=w;blurred.height=h;const bc=blurred.getContext('2d');bc.filter='blur('+radius+'px)';bc.drawImage(alpha,0,0);const ba=bc.getImageData(0,0,w,h).data;for(let p=0;p<w*h;p++)im.data[p*4+3]=ba[p*4+3];ctx.putImageData(im,0,0);const b=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=b;setPreview(b);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
+$('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
 $('generateBtn').onclick=async()=>{
   const w=$('workflow').value,s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
   // Prompt intent wins over the dropdown: "remove the dog" etc. should just work.
-  const intent=/remove|erase|delete/.test(p)?'Remove an object'
+  const isTemplate=/^create a high-quality image of /.test(p);
+  const intent=w!=='Generate image'?w
+    :(/remove|erase|delete/.test(p)?'Remove an object'
     :/background|bg\b/.test(p)?'Remove background'
-    :/^(show|create|draw|generate|paint)\b/.test(p)?'Generate image'
+    :(isTemplate||/^(show|create|draw|generate|paint)\b/.test(p))?'Generate image'
     :/^make\b.*\b(image|picture|photo|scene|birds|painting)\b/.test(p)?'Generate image'
     :/restyle|recolor|warm|cool|black and white|mono/.test(p)?'Restyle image'
     :/enhance|restore|sharpen|brighter/.test(p)?'Enhance / restore'
-    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w;
+    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w);
   const use=intent;
   if(use==='Remove background'){runBgRemoval(false);return}
   if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
@@ -1975,14 +1978,14 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 (function(){
 function $(id){return document.getElementById(id)}
 function getBlob(){ try{ if(window.currentBlob) return window.currentBlob; }catch(e){} try{ if(typeof currentBlob!=='undefined'&&currentBlob) return currentBlob; }catch(e){} return null; } // FIX: top-level 'let currentBlob' is NOT window.currentBlob — the old code always saw 'no image'
-var panels={};
+var panels={}, resizeAspect=1;
 function hideAll(){Object.keys(panels).forEach(function(k){if(panels[k])panels[k].classList.add('hidden')})}
 function showEdit(name){
   hideAll();
   document.querySelectorAll('#editTypeList button').forEach(function(b){b.classList.toggle('active', b.dataset.edit===name)});
   if(panels[name]) panels[name].classList.remove('hidden');
   var hint=$('editTypeHint'); if(hint) hint.textContent='Showing: '+name;
-  if(name==='resize' && $('currentBlob')){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; } }catch(e){} }
+  if(name==='resize' && getBlob()){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; resizeAspect=img.naturalWidth/img.naturalHeight; } }catch(e){} }
 }
 window.showEditPanel=showEdit;
 document.addEventListener('DOMContentLoaded', function(){
@@ -2017,105 +2020,255 @@ document.addEventListener('DOMContentLoaded', function(){
     ['Cold','hue-rotate(18deg) saturate(120%) brightness(103%) contrast(108%)'],
     ['Portrait','brightness(106%) contrast(96%) saturate(108%) sepia(10%)']
   ];
-  var curFilter='none';
-  function filterString(){ if(curFilter==='none') return 'brightness('+$('fBright').value+'%) contrast('+$('fContrast').value+'%) saturate('+$('fSat').value+'%) hue-rotate('+$('fHue').value+'deg)'; return curFilter; }
+  var curFilter='none', curFilterName='Original';
+  function sliderFilterString(){
+    var b=$('fBright').value, c=$('fContrast').value, s=$('fSat').value, h=$('fHue').value;
+    var parts=[];
+    if(b!=='100') parts.push('brightness('+b+'%)');
+    if(c!=='100') parts.push('contrast('+c+'%)');
+    if(s!=='100') parts.push('saturate('+s+'%)');
+    if(h!=='0') parts.push('hue-rotate('+h+'deg)');
+    return parts.join(' ');
+  }
+  function filterString(){
+    var sl=sliderFilterString();
+    if(curFilter==='none') return sl||'none';
+    return sl ? (curFilter+' '+sl) : curFilter;
+  }
   function previewFilter(){ var pv=$('imagePreview'); if(pv) pv.style.filter=filterString(); }
+  function applyCssFilterPixels(imgData, fStr){
+    if(!fStr||fStr==='none') return;
+    var d=imgData.data, tokens=fStr.match(/[a-z-]+\([^)]+\)/g)||[];
+    for(var ti=0;ti<tokens.length;ti++){
+      var m=/([a-z-]+)\(([-0-9.]+)(%|deg)?\)/.exec(tokens[ti]); if(!m) continue;
+      var fn=m[1], val=parseFloat(m[2]); if(m[3]==='%') val/=100;
+      if(fn==='brightness'){ for(var i=0;i<d.length;i+=4){ d[i]=Math.min(255,d[i]*val); d[i+1]=Math.min(255,d[i+1]*val); d[i+2]=Math.min(255,d[i+2]*val); } }
+      else if(fn==='contrast'){ for(var i=0;i<d.length;i+=4){ d[i]=Math.max(0,Math.min(255,128+(d[i]-128)*val)); d[i+1]=Math.max(0,Math.min(255,128+(d[i+1]-128)*val)); d[i+2]=Math.max(0,Math.min(255,128+(d[i+2]-128)*val)); } }
+      else if(fn==='grayscale'){ var g=Math.max(0,Math.min(1,val)); for(var i=0;i<d.length;i+=4){ var l=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; d[i]=d[i]*(1-g)+l*g; d[i+1]=d[i+1]*(1-g)+l*g; d[i+2]=d[i+2]*(1-g)+l*g; } }
+      else if(fn==='sepia'){ var sp=Math.max(0,Math.min(1,val)); for(var i=0;i<d.length;i+=4){ var r=d[i],g0=d[i+1],b=d[i+2]; var sr=Math.min(255,0.393*r+0.769*g0+0.189*b), sg=Math.min(255,0.349*r+0.686*g0+0.168*b), sb=Math.min(255,0.272*r+0.534*g0+0.131*b); d[i]=r*(1-sp)+sr*sp; d[i+1]=g0*(1-sp)+sg*sp; d[i+2]=b*(1-sp)+sb*sp; } }
+      else if(fn==='saturate'){ for(var i=0;i<d.length;i+=4){ var l=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; d[i]=Math.max(0,Math.min(255,l+(d[i]-l)*val)); d[i+1]=Math.max(0,Math.min(255,l+(d[i+1]-l)*val)); d[i+2]=Math.max(0,Math.min(255,l+(d[i+2]-l)*val)); } }
+      else if(fn==='hue-rotate'){ var a=val*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a); var m00=0.213+0.787*ca-0.213*sa, m01=0.715-0.715*ca-0.715*sa, m02=0.072-0.072*ca+0.928*sa, m10=0.213-0.213*ca+0.143*sa, m11=0.715+0.285*ca+0.140*sa, m12=0.072-0.072*ca-0.283*sa, m20=0.213-0.213*ca-0.787*sa, m21=0.715-0.715*ca+0.715*sa, m22=0.072+0.928*ca+0.072*sa; for(var i=0;i<d.length;i+=4){ var r=d[i],g0=d[i+1],b=d[i+2]; d[i]=Math.max(0,Math.min(255,r*m00+g0*m01+b*m02)); d[i+1]=Math.max(0,Math.min(255,r*m10+g0*m11+b*m12)); d[i+2]=Math.max(0,Math.min(255,r*m20+g0*m21+b*m22)); } }
+    }
+  }
   var grid=$('filterGrid');
-  if(grid) grid.innerHTML=''; // idempotent: never append the same 12 filters twice
+  if(grid) grid.innerHTML='';
   FILTERS.forEach(function(f){
     var b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=f[0];
-    b.addEventListener('click', function(){ curFilter=f[1]; previewFilter(); $('filterStatus').textContent='Previewing: '+f[0]+'. Press Apply filter to keep it.'; });
+    b.addEventListener('click', function(){ curFilter=f[1]; curFilterName=f[0]; previewFilter(); $('filterStatus').textContent='Previewing: '+f[0]+'. Adjust sliders or press Apply filter to keep it.'; });
     grid.appendChild(b);
   });
-  ['fBright','fContrast','fSat','fHue'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id==='fBright')$('fBrightLbl').textContent=this.value+'%'; if(id==='fContrast')$('fContrastLbl').textContent=this.value+'%'; if(id==='fSat')$('fSatLbl').textContent=this.value+'%'; if(id==='fHue')$('fHueLbl').textContent=this.value+'deg'; if(curFilter==='none'||true){ curFilter='none'; previewFilter(); } }); });
+  ['fBright','fContrast','fSat','fHue'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id==='fBright')$('fBrightLbl').textContent=this.value+'%'; if(id==='fContrast')$('fContrastLbl').textContent=this.value+'%'; if(id==='fSat')$('fSatLbl').textContent=this.value+'%'; if(id==='fHue')$('fHueLbl').textContent=this.value+'deg'; previewFilter(); }); });
   $('filterApplyBtn').addEventListener('click', async function(){
     try{ var blob=getBlob(); if(!blob){ $('filterStatus').textContent='Upload an image first.'; return; }
-      var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d'); x.filter=filterString(); x.drawImage(bmp,0,0); x.filter='none';
+      var fStr=filterString();
+      var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d',{willReadFrequently:true});
+      var hasCtxFilter=('filter' in x);
+      if(hasCtxFilter){ x.filter=fStr; x.drawImage(bmp,0,0); x.filter='none'; }
+      else { x.drawImage(bmp,0,0); var im=x.getImageData(0,0,c.width,c.height); applyCssFilterPixels(im, fStr); x.putImageData(im,0,0); }
+      bmp.close&&bmp.close();
       var out=await new Promise(function(r){ c.toBlob(r,'image/png'); }); if(!out) throw new Error('encode failed');
       if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
+      curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg';
       var pv=$('imagePreview'); if(pv) pv.style.filter='none'; $('filterStatus').textContent='Filter applied. Use Undo to revert.';
     }catch(e){ $('filterStatus').textContent='Filter failed: '+e.message; }
   });
-  $('filterResetBtn').addEventListener('click', function(){ curFilter='none'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; previewFilter(); $('filterStatus').textContent='Back to original preview.'; });
-  // ---- Auto enhance (iPhone-style: exposure + brilliance + highlights/shadows + vibrance + warmth + clarity) ----
+  $('filterResetBtn').addEventListener('click', function(){ curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg'; previewFilter(); $('filterStatus').textContent='Back to original preview.'; });
+  // ---- Auto enhance (iPhone-class Smart HDR / Photonic Engine: O(N) histogram, local tone mapping, luminance-preserving curves, smart AWB, skin-safe vibrance, noise-gated clarity) ----
   $('enhanceApplyBtn').addEventListener('click', async function(){
-    try{ var blob=getBlob(); if(!blob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+    try{
+      var blob=getBlob(); if(!blob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
       $('enhanceStatus').textContent='Enhancing…';
-      var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d'); x.drawImage(bmp,0,0);
-      var img=x.getImageData(0,0,c.width,c.height); var d=img.data; var n=d.length/4;
-      // --- measure ---
-      var lum=[]; for(var i=0;i<d.length;i+=4){ lum.push(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]); }
-      lum.sort(function(a,b){return a-b;});
-      var lo=lum[Math.floor(lum.length*0.005)]||0, hi=lum[Math.floor(lum.length*0.995)]||255; if(hi-lo<10){hi=255;lo=0;}
-      var mean=0; for(var m=0;m<lum.length;m++) mean+=lum[m]; mean/=Math.max(1,lum.length);
-      var rAvg=0,gAvg=0,bAvg=0; for(var j=0;j<d.length;j+=4){ rAvg+=d[j]; gAvg+=d[j+1]; bAvg+=d[j+2]; } rAvg/=n; gAvg/=n; bAvg/=n; var gray=(rAvg+gAvg+bAvg)/3||1;
-      var look=$('enhanceLook').value; var strength=parseFloat($('enhanceStrength').value)/100;
-      var isPortrait = look==='portrait';
-      // iPhone-style targets: exposure lifts mean toward ~118, brilliance adds mid-tone punch
-      var exposure=(118-mean)/255*0.55*strength; // in 0..1 units
-      var brilliance = (isPortrait?0.10:0.18)*strength;
-      var highlightKnee = 200, shadowLift = (isPortrait?18:26)*strength;
-      for(var k=0;k<d.length;k+=4){
-        var r=d[k],g=d[k+1],b=d[k+2];
-        // 1. black/white point (auto levels)
-        r=(r-lo)*255/(hi-lo); g=(g-lo)*255/(hi-lo); b=(b-lo)*255/(hi-lo);
-        // 2. exposure + brilliance (mid-tones get most of the lift)
-        var l0=(0.2126*r+0.7152*g+0.0722*b)/255;
-        var mid=Math.sin(Math.PI*Math.max(0,Math.min(1,l0))); // 0 at black/white, 1 at mid
-        var lift=exposure+brilliance*mid;
-        r+=lift*255; g+=lift*255; b+=lift*255;
-        // 3. highlights: soft-knee compression above 200 (recovers blown sky, like iPhone Highlights -30)
-        var hiC = isPortrait?0.45:0.55;
-        r = r>highlightKnee ? highlightKnee+(r-highlightKnee)*(1-hiC*strength) : r;
-        g = g>highlightKnee ? highlightKnee+(g-highlightKnee)*(1-hiC*strength) : g;
-        b = b>highlightKnee ? highlightKnee+(b-highlightKnee)*(1-hiC*strength) : b;
-        // 4. shadows: lift the dark end (like iPhone Shadows +30) without washing out blacks
-        var sh = shadowLift*(1-Math.max(0,Math.min(1,l0)));
-        r+=sh; g+=sh; b+=sh;
-        // 5. S-curve contrast (gentle, portrait = gentler so skin stays smooth)
-        var contrast = isPortrait?1.07:1.14;
-        r=128+(r-128)*contrast; g=128+(g-128)*contrast; b=128+(b-128)*contrast;
-        // 6. grey-world white balance, blended so sunsets stay warm
-        r=r*(1+0.45*(gray/Math.max(rAvg,1)-1)*strength); g=g*(1+0.45*(gray/Math.max(gAvg,1)-1)*strength); b=b*(1+0.45*(gray/Math.max(bAvg,1)-1)*strength);
-        // 7. vibrance: boost muted colours most, protect skin tones (iPhone Vibrance, not raw Saturation)
-        var avg=(r+g+b)/3; var mx=Math.max(r,g,b), mn=Math.min(r,g,b);
-        var sat = mx>0 ? (mx-mn)/mx : 0;
-        var skin = (r>95 && r>g && g>b && (r-b)<80) ? 0.35 : 1; // skin gets 35% of the boost
-        var vib = (1+(1-sat)*0.38*strength*skin)*(look==='scene'?1.06:1.0);
-        r=avg+(r-avg)*vib; g=avg+(g-avg)*vib; b=avg+(b-avg)*vib;
-        // 8. warmth: portrait gets a touch of warm skin glow, scene stays neutral
-        if(isPortrait){ r=r*1.025*strength + r*(1-strength); b=b*0.985*strength + b*(1-strength); }
-        d[k]=Math.max(0,Math.min(255,r)); d[k+1]=Math.max(0,Math.min(255,g)); d[k+2]=Math.max(0,Math.min(255,b));
+      await new Promise(function(r){ setTimeout(r, 15); });
+      var bmp=await createImageBitmap(blob);
+      var W=bmp.width, H=bmp.height;
+      var c=document.createElement('canvas'); c.width=W; c.height=H;
+      var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0);
+      bmp.close&&bmp.close();
+      var img=x.getImageData(0,0,W,H), d=img.data, N=W*H;
+      var look=$('enhanceLook').value, strength=parseFloat($('enhanceStrength').value)/100;
+      var isPortrait=(look==='portrait'), isScene=(look==='scene');
+
+      // 1. O(N) 256-bin luminance histogram + bright-neutral AWB stats (alpha-aware)
+      var hist=new Int32Array(256), visCount=0, lumSum=0;
+      var wbR=0, wbG=0, wbB=0, wbW=0;
+      for(var i=0;i<d.length;i+=4){
+        if(d[i+3]<16) continue;
+        var r0=d[i], g0=d[i+1], b0=d[i+2];
+        var y=0.2126*r0+0.7152*g0+0.0722*b0;
+        hist[Math.min(255,y|0)]++; visCount++; lumSum+=y;
+        // Neutral-weighted white balance: favor mid-to-bright low-saturation pixels
+        var mx0=Math.max(r0,g0,b0), mn0=Math.min(r0,g0,b0);
+        if(y>35 && y<245){
+          var sat0=mx0>0?(mx0-mn0)/mx0:0;
+          var w0=(1-sat0*0.85)*(y/255);
+          wbR+=r0*w0; wbG+=g0*w0; wbB+=b0*w0; wbW+=w0;
+        }
       }
+      if(!visCount){ $('enhanceStatus').textContent='Image has no visible pixels.'; return; }
+      var mean=lumSum/visCount;
+      var loTarget=visCount*0.003, hiTarget=visCount*0.997, acc=0, lo=0, hi=255, foundLo=false;
+      for(var b=0;b<256;b++){
+        acc+=hist[b];
+        if(!foundLo && acc>=loTarget){ lo=b; foundLo=true; }
+        if(acc>=hiTarget){ hi=b; break; }
+      }
+      lo=Math.min(lo, 48); // anchor true blacks without clipping dark scenes
+      if(hi-lo<16){ lo=0; hi=255; }
+      var invSpan=255/(hi-lo);
+
+      // Gentle clamped Auto White Balance
+      var gainR=1, gainG=1, gainB=1;
+      if(wbW>0){
+        var ar=wbR/wbW, ag=wbG/wbW, ab=wbB/wbW, gAvg=(ar+ag+ab)/3;
+        var awbAmt=(isPortrait?0.28:0.35)*strength;
+        gainR=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ar,1)-1)));
+        gainG=Math.max(0.92,Math.min(1.08, 1+awbAmt*(gAvg/Math.max(ag,1)-1)));
+        gainB=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ab,1)-1)));
+      }
+
+      // 2. Local luminance map on a downsampled proxy grid (for Smart HDR shadow/highlight recovery)
+      var pw=Math.max(16, Math.min(160, Math.round(W*0.12))), ph=Math.max(16, Math.min(160, Math.round(H*0.12)));
+      var localA=new Float32Array(pw*ph), localB=new Float32Array(pw*ph);
+      for(var py=0;py<ph;py++){
+        var sy=Math.min(H-1, Math.floor((py+0.5)*H/ph));
+        for(var px=0;px<pw;px++){
+          var sx=Math.min(W-1, Math.floor((px+0.5)*W/pw)), idx=(sy*W+sx)*4;
+          localA[py*pw+px]=(0.2126*d[idx]+0.7152*d[idx+1]+0.0722*d[idx+2])/255;
+        }
+      }
+      var br=Math.max(2, Math.round(Math.max(pw,ph)*0.04));
+      for(var pass=0;pass<2;pass++){
+        for(var py=0;py<ph;py++){
+          var row=py*pw;
+          for(var px=0;px<pw;px++){
+            var s=0, cnt=0;
+            for(var dx=-br;dx<=br;dx++){ var xx=Math.min(pw-1,Math.max(0,px+dx)); s+=localA[row+xx]; cnt++; }
+            localB[row+px]=s/cnt;
+          }
+        }
+        for(var px=0;px<pw;px++){
+          for(var py=0;py<ph;py++){
+            var s=0, cnt=0;
+            for(var dy=-br;dy<=br;dy++){ var yy=Math.min(ph-1,Math.max(0,py+dy)); s+=localB[yy*pw+px]; cnt++; }
+            localA[py*pw+px]=s/cnt;
+          }
+        }
+      }
+
+      // 3. Luminance-preserving Smart HDR tone mapping + Filmic S-curve + Skin-safe Vibrance
+      var targetMean = isPortrait ? 124 : (isScene ? 120 : 122);
+      var expDelta = Math.max(-0.12, Math.min(0.18, (targetMean - mean)/255 * 0.55)) * strength;
+      var brilliance = (isPortrait ? 0.08 : (isScene ? 0.14 : 0.11)) * strength;
+      var sCurveAmt = (isPortrait ? 0.14 : (isScene ? 0.24 : 0.19)) * strength;
+      var shAmt = (isPortrait ? 0.22 : 0.28) * strength;
+      var hiAmt = (isPortrait ? 0.20 : 0.28) * strength;
+      var vibAmt = (isPortrait ? 0.26 : (isScene ? 0.42 : 0.34)) * strength;
+
+      var sxScale=(pw-1)/Math.max(1,W-1), syScale=(ph-1)/Math.max(1,H-1);
+      for(var py=0;py<H;py++){
+        var fy=py*syScale, y0=fy|0, y1=Math.min(ph-1,y0+1), ty=fy-y0;
+        var r0Off=y0*pw, r1Off=y1*pw;
+        for(var px=0;px<W;px++){
+          var k=(py*W+px)*4;
+          if(d[k+3]<8) continue;
+          var r=(d[k]-lo)*invSpan, g=(d[k+1]-lo)*invSpan, b=(d[k+2]-lo)*invSpan;
+          r=Math.max(0,Math.min(255, r*gainR));
+          g=Math.max(0,Math.min(255, g*gainG));
+          b=Math.max(0,Math.min(255, b*gainB));
+
+          var lOld=(0.2126*r+0.7152*g+0.0722*b)/255;
+          if(lOld>0.002){
+            var fx=px*sxScale, x0=fx|0, x1=Math.min(pw-1,x0+1), tx=fx-x0;
+            var locL=(localA[r0Off+x0]*(1-tx)+localA[r0Off+x1]*tx)*(1-ty)+(localA[r1Off+x0]*(1-tx)+localA[r1Off+x1]*tx)*ty;
+            var l=lOld;
+            // Adaptive exposure + midtone brilliance
+            l += expDelta * Math.sin(Math.PI*Math.min(1,l)) + brilliance * Math.sin(Math.PI*Math.min(1,l));
+            // Local Smart HDR shadow lift (stronger in locally dark regions, preserves deep black toe)
+            if(locL<0.45 && l>0.02){
+              var shWeight=(1-locL/0.45)*Math.sin(Math.PI*Math.min(1,l/0.7));
+              l += shAmt * shWeight * 0.28;
+            }
+            // Local Smart HDR highlight compression (recovers bright sky/cloud detail)
+            if(l>0.68){
+              var hiWeight=((l-0.68)/0.32)*(0.5+0.5*Math.max(0,locL-0.5)*2);
+              l -= hiAmt * hiWeight * 0.16;
+            }
+            l=Math.max(0,Math.min(1,l));
+            // Filmic S-curve contrast (smooth toe & shoulder, no harsh clipping)
+            var sCurve=l*l*(3-2*l);
+            l=l*(1-sCurveAmt)+sCurve*sCurveAmt;
+            var ratio=l/lOld;
+            r*=ratio; g*=ratio; b*=ratio;
+          }
+
+          // YCbCr skin-locus detection for natural skin protection
+          var cb = 128 - 0.168736*r - 0.331264*g + 0.5*b;
+          var cr = 128 + 0.5*r - 0.418688*g - 0.081312*b;
+          var isSkin = (cb>=77 && cb<=127 && cr>=133 && cr<=173);
+          var skinProtect = isSkin ? (isPortrait?0.22:0.32) : 1.0;
+
+          // Vibrance (boosts muted colours, avoids oversaturating vivid colours & skin)
+          var avg=(r+g+b)/3, mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+          var sat=mx>0?(mx-mn)/mx:0;
+          var vib = 1 + (1-sat)*vibAmt*skinProtect;
+          r=avg+(r-avg)*vib; g=avg+(g-avg)*vib; b=avg+(b-avg)*vib;
+
+          // Portrait warm skin glow
+          if(isPortrait && isSkin){ r*=1+0.02*strength; b*=1-0.015*strength; }
+
+          d[k]=Math.max(0,Math.min(255,r));
+          d[k+1]=Math.max(0,Math.min(255,g));
+          d[k+2]=Math.max(0,Math.min(255,b));
+        }
+      }
+
+      // 4. Pure-JS noise-gated edge clarity / unsharp mask (works identically in Safari & Chrome)
+      var sharpAmt=(isPortrait?0.28:(isScene?0.46:0.36))*strength;
+      if(sharpAmt>0.01 && W>4 && H>4){
+        var lumArr=new Float32Array(N), tmpLum=new Float32Array(N), blurLum=new Float32Array(N);
+        for(var p=0;p<N;p++){ var j=p*4; lumArr[p]=0.2126*d[j]+0.7152*d[j+1]+0.0722*d[j+2]; }
+        // Fast 3-tap [1,2,1]/4 separable blur
+        for(var y=0;y<H;y++){
+          var o=y*W; tmpLum[o]=lumArr[o]; tmpLum[o+W-1]=lumArr[o+W-1];
+          for(var px=1;px<W-1;px++) tmpLum[o+px]=(lumArr[o+px-1]+2*lumArr[o+px]+lumArr[o+px+1])*0.25;
+        }
+        for(var px=0;px<W;px++){
+          blurLum[px]=tmpLum[px]; blurLum[(H-1)*W+px]=tmpLum[(H-1)*W+px];
+          for(var y=1;y<H-1;y++){ var idx=y*W+px; blurLum[idx]=(tmpLum[idx-W]+2*tmpLum[idx]+tmpLum[idx+W])*0.25; }
+        }
+        var noiseFloor=isPortrait?4.5:2.5;
+        for(var p=0;p<N;p++){
+          var j=p*4; if(d[j+3]<16) continue;
+          var diff=lumArr[p]-blurLum[p], ad=Math.abs(diff);
+          if(ad<=noiseFloor) continue;
+          var delta=(diff>0?ad-noiseFloor:-(ad-noiseFloor))*sharpAmt;
+          d[j]=Math.max(0,Math.min(255,d[j]+delta));
+          d[j+1]=Math.max(0,Math.min(255,d[j+1]+delta));
+          d[j+2]=Math.max(0,Math.min(255,d[j+2]+delta));
+        }
+      }
+
       x.putImageData(img,0,0);
-      // 9. clarity / sharpening: unsharp mask (blurred copy subtracted) — iPhone Sharpness
-      try{
-        var bc=document.createElement('canvas'); bc.width=c.width; bc.height=c.height; var bx=bc.getContext('2d'); bx.filter='blur(1.5px)'; bx.drawImage(c,0,0);
-        var blurData=bx.getImageData(0,0,c.width,c.height).data; var sharp=img.data; var amt=(isPortrait?0.25:0.38)*strength;
-        for(var p=0;p<sharp.length;p+=4){ for(var ch=0;ch<3;ch++){ var v=sharp[p+ch]+(sharp[p+ch]-blurData[p+ch])*amt; sharp[p+ch]=Math.max(0,Math.min(255,v)); } }
-        x.putImageData(img,0,0);
-      }catch(e){}
       var out=await new Promise(function(r){ c.toBlob(r,'image/png'); });
       if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
-      $('enhanceStatus').textContent='Auto enhance applied ('+look+') — exposure, highlights, shadows, vibrance & clarity. Use Undo to revert.';
+      $('enhanceStatus').textContent='Auto enhance applied ('+look+') — Smart HDR tone mapping, AWB, skin-safe vibrance & clarity. Use Undo to revert.';
     }catch(e){ $('enhanceStatus').textContent='Enhance failed: '+e.message; }
   });
   $('enhanceStrength').addEventListener('input', function(){ $('enhanceStrengthLbl').textContent=this.value+'%'; });
   // ---- Resize & Format ----
-  var aspect=1;
-  $('resizeW').addEventListener('input', function(){ if($('resizeLock').checked && aspect){ $('resizeH').value=Math.max(16, Math.round(this.value/aspect)); } });
-  $('resizeH').addEventListener('input', function(){ if($('resizeLock').checked && aspect){ $('resizeW').value=Math.max(16, Math.round(this.value*aspect)); } });
+  $('resizeW').addEventListener('input', function(){ if($('resizeLock').checked && resizeAspect){ $('resizeH').value=Math.max(16, Math.round(this.value/resizeAspect)); } });
+  $('resizeH').addEventListener('input', function(){ if($('resizeLock').checked && resizeAspect){ $('resizeW').value=Math.max(16, Math.round(this.value*resizeAspect)); } });
   $('resizePreset').addEventListener('change', function(){
-    var v=this.value; if(!v) return; var pv=$('imagePreview'); if(pv&&pv.naturalWidth) aspect=pv.naturalWidth/pv.naturalHeight;
+    var v=this.value; if(!v) return; var pv=$('imagePreview'); if(pv&&pv.naturalWidth) resizeAspect=pv.naturalWidth/pv.naturalHeight;
     if(v.indexOf('x')>-1){ var parts=v.split('x'); $('resizeW').value=parts[0]; $('resizeH').value=parts[1]; }
-    else { $('resizeW').value=v; $('resizeH').value=Math.max(16, Math.round(v/aspect)); }
+    else { $('resizeW').value=v; $('resizeH').value=Math.max(16, Math.round(v/resizeAspect)); }
   });
   $('resizeQ').addEventListener('input', function(){ $('resizeQLbl').textContent=this.value+'%'; });
   async function makeResized(){
     var blob=getBlob(); if(!blob) throw new Error('Upload an image first.');
     var w=parseInt($('resizeW').value,10), h=parseInt($('resizeH').value,10); if(!w||!h) throw new Error('Enter a width and height.');
     var fmt=$('resizeFormat').value, q=parseInt($('resizeQ').value,10)/100;
-    var bmp=await createImageBitmap(blob); aspect=bmp.width/bmp.height;
+    var bmp=await createImageBitmap(blob); resizeAspect=bmp.width/bmp.height;
     var c=document.createElement('canvas'); c.width=w; c.height=h; var x=c.getContext('2d');
     if(fmt==='image/jpeg'){ x.fillStyle='#ffffff'; x.fillRect(0,0,w,h); }
     x.drawImage(bmp,0,0,w,h);
@@ -2132,10 +2285,11 @@ document.addEventListener('DOMContentLoaded', function(){
     catch(e){ $('resizeStatus').textContent='Download failed: '+e.message; }
   });
   // ---- Beat maker ----
-  var beatCtx=null, beatAnalyser=null, beatSrc=null, beatGain=null, beatTimer=null, beatRaf=null, beatEnergy=0, beatFileUrl=null, beatRecorder=null, beatChunks=[];
-  var beatBlinkOffUntil=0, beatLastBlinkAt=0, beatBPM=100; // current track tempo — Blink syncs to this, not to analyser energy
+  var beatCtx=null, beatAnalyser=null, beatSrc=null, beatGain=null, beatAudioEl=null, beatTimer=null, beatRaf=null, beatEnergy=0, beatFileUrl=null, beatRecorder=null, beatChunks=[];
+  var beatBlinkOffUntil=0, beatLastBlinkAt=0, beatBPM=100;
   var TRACKS={dance:{bpm:128,pattern:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],bass:55},hiphop:{bpm:90,pattern:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],bass:48},chill:{bpm:80,pattern:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],bass:60},afro:{bpm:105,pattern:[1,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1],bass:52},gospel:{bpm:100,pattern:[1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0],bass:50}};
-  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf) cancelAnimationFrame(beatRaf); try{ if(beatSrc) beatSrc.stop(); }catch(e){} try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; var pv=$('imagePreview'); if(pv){ pv.style.transform=''; pv.style.opacity='1'; } $('beatStatus').textContent='Stopped.'; }
+  function closeBeatCtx(){ if(beatCtx){ try{ beatCtx.close(); }catch(e){} beatCtx=null; beatAnalyser=null; beatGain=null; } }
+  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf){ cancelAnimationFrame(beatRaf); beatRaf=null; } if(beatAudioEl){ try{ beatAudioEl.pause(); beatAudioEl.currentTime=0; }catch(e){} beatAudioEl=null; } try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; closeBeatCtx(); var pv=$('imagePreview'); if(pv){ pv.style.transform=''; pv.style.opacity='1'; } $('beatStatus').textContent='Stopped.'; }
   function danceLoop(){
     var data=new Uint8Array(beatAnalyser?beatAnalyser.frequencyBinCount:0);
     var lastBeat=0;
@@ -2174,25 +2328,30 @@ document.addEventListener('DOMContentLoaded', function(){
   }
   $('beatPlayBtn').addEventListener('click', async function(){
     try{ stopBeat();
-      if(beatFileUrl){ beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; var el=new Audio(); el.src=beatFileUrl; el.crossOrigin='anonymous'; beatSrc=beatCtx.createMediaElementSource(el); beatSrc.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination); await el.play(); danceLoop(); $('beatStatus').textContent='Playing your uploaded track — image is dancing.'; return; }
+      if(beatFileUrl){ beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; beatGain=beatCtx.createGain(); beatGain.gain.value=1; var el=new Audio(); el.src=beatFileUrl; el.crossOrigin='anonymous'; beatAudioEl=el; beatSrc=beatCtx.createMediaElementSource(el); beatSrc.connect(beatGain); beatGain.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination); await el.play(); danceLoop(); $('beatStatus').textContent='Playing your uploaded track — image is dancing.'; return; }
       var track=TRACKS[$('beatTrack').value]||TRACKS.dance; playLoop(track);
     }catch(e){ $('beatStatus').textContent='Beat maker failed: '+e.message+' (tap Play again — browsers need a tap to start audio).'; }
   });
   $('beatStopBtn').addEventListener('click', stopBeat);
   $('beatFile').addEventListener('change', function(){
-    beatBPM=100; if(this.files&&this.files[0]){ beatFileUrl=URL.createObjectURL(this.files[0]); $('beatStatus').textContent='Your track is loaded. Press Play.'; } });
+    beatBPM=100; if(this.files&&this.files[0]){ if(beatFileUrl) URL.revokeObjectURL(beatFileUrl); beatFileUrl=URL.createObjectURL(this.files[0]); $('beatStatus').textContent='Your track is loaded. Press Play.'; } });
   $('beatRecordBtn').addEventListener('click', async function(){
-    try{ $('beatPlayBtn').click(); await new Promise(function(r){ setTimeout(r,600); });
+    try{
+      var pv=$('imagePreview'); if(!pv||!pv.src||pv.classList.contains('hidden')){ $('beatStatus').textContent='Upload an image first to record it dancing.'; return; }
+      $('beatPlayBtn').click(); await new Promise(function(r){ setTimeout(r,500); });
+      var img=new Image(); img.src=pv.src; await (img.decode?img.decode():new Promise(function(res,rej){ img.onload=res; img.onerror=rej; }));
       var canvas=document.createElement('canvas'); canvas.width=720; canvas.height=720; var cx=canvas.getContext('2d');
-      var pv=$('imagePreview'); if(!pv||!pv.src){ $('beatStatus').textContent='Upload an image first to record it dancing.'; return; }
-      var img=new Image(); img.src=pv.src;
-      var stream=canvas.captureStream(30); var dest=beatCtx.createMediaStreamDestination(); if(beatGain) beatGain.connect(dest);
-      var mixed=new MediaStream(stream.getVideoTracks().concat(dest.stream.getAudioTracks()));
-      beatRecorder=new MediaRecorder(mixed,{mimeType:'video/webm'}); beatChunks=[];
+      var aspect=img.naturalWidth/Math.max(1,img.naturalHeight), dw=aspect>=1?640:640*aspect, dh=aspect>=1?640/aspect:640;
+      var stream=canvas.captureStream(30);
+      var tracks=stream.getVideoTracks();
+      if(beatCtx&&beatGain){ var dest=beatCtx.createMediaStreamDestination(); beatGain.connect(dest); tracks=tracks.concat(dest.stream.getAudioTracks()); }
+      var mixed=new MediaStream(tracks);
+      var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(function(m){ return window.MediaRecorder&&MediaRecorder.isTypeSupported(m); });
+      beatRecorder=mime?new MediaRecorder(mixed,{mimeType:mime}):new MediaRecorder(mixed); beatChunks=[];
       beatRecorder.ondataavailable=function(e){ if(e.data.size) beatChunks.push(e.data); };
-      beatRecorder.onstop=function(){ var blob=new Blob(beatChunks,{type:'video/webm'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dancing-image.webm'; a.click(); $('beatStatus').textContent='Dancing video downloaded (10s).'; stopBeat(); };
+      beatRecorder.onstop=function(){ var type=(beatRecorder.mimeType||mime||'video/webm').split(';')[0]; var ext=type.includes('mp4')?'mp4':'webm'; var blob=new Blob(beatChunks,{type:type}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dancing-image.'+ext; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); $('beatStatus').textContent='Dancing video downloaded (10s).'; stopBeat(); };
       var start=performance.now();
-      (function draw(){ var elapsed=performance.now()-start; if(elapsed>10000){ beatRecorder.stop(); return; } cx.fillStyle='#000'; cx.fillRect(0,0,720,720); var tr=pv.style.transform||''; var m=/scale\(([^)]+)\)/.exec(tr); var s=m?parseFloat(m[1]):1; var r=/rotate\(([^)]+)deg\)/.exec(tr); var rot=r?parseFloat(r[1])*Math.PI/180:0; cx.save(); cx.translate(360,360); cx.rotate(rot); cx.scale(s,s); cx.drawImage(img,-320,-320,640,640); cx.restore(); requestAnimationFrame(draw); })();
+      (function draw(){ var elapsed=performance.now()-start; if(elapsed>10000){ if(beatRecorder&&beatRecorder.state!=='inactive') beatRecorder.stop(); return; } cx.fillStyle='#000'; cx.fillRect(0,0,720,720); var tr=pv.style.transform||''; var tyM=/translateY\(([-0-9.]+)px\)/.exec(tr); var ty=tyM?parseFloat(tyM[1]):0; var m=/scale\(([-0-9.]+)\)/.exec(tr); var s=m?parseFloat(m[1]):1; var r=/rotate\(([-0-9.]+)deg\)/.exec(tr); var rot=r?parseFloat(r[1])*Math.PI/180:0; var op=pv.style.opacity!==''?parseFloat(pv.style.opacity):1; cx.save(); cx.globalAlpha=isNaN(op)?1:op; cx.translate(360,360+ty); cx.rotate(rot); cx.scale(s,s); cx.drawImage(img,-dw/2,-dh/2,dw,dh); cx.restore(); requestAnimationFrame(draw); })();
       beatRecorder.start(); $('beatStatus').textContent='Recording 10s dancing video…';
     }catch(e){ $('beatStatus').textContent='Record failed: '+e.message; }
   });
