@@ -307,6 +307,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 }
 
 </style>
+<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
@@ -400,10 +401,16 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 
 </div>
 <div class="panel edit-panel hidden" id="panel-ai"><h2>AI creative assistant</h2>
-<div class="field"><label>Describe what you want to create</label><textarea id="prompt" placeholder="Describe your image, edit, style or scene…"></textarea></div>
-<div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Restyle image</option><option>Remove background</option><option>Replace background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
-<button class="btn gold" id="generateBtn" style="width:100%">Run workflow</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="notice">Free-only mode. Background removal is on-device AI. Generate creates a REAL photo-quality image online (free service, no key). Build PHOTO-2026-12-08. Restyle / Enhance / Expand run as free on-device canvas workflows — no paid cloud diffusion.</div>
+<div class="field"><label>Describe what you want to create or how to place your subject</label><textarea id="prompt" placeholder="e.g. A sunset over Table Mountain in golden hour light — or with Replace background ticked: Place this couple riding on a classic red motorbike along a coastal road, realistic scale and lighting"></textarea></div>
+<label class="chk" for="aiReplaceBg"><input type="checkbox" id="aiReplaceBg"> Replace background on current image (AI scene placement &amp; scaling)</label>
+<div class="g2">
+  <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Replace background</option><option>Restyle image</option><option>Remove background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
+  <div class="field"><label>AI model (free)</label><select id="aiModel"><option value="auto">Auto (Best Free AI)</option><option value="google/gemini-3-pro-image">Nano Banana Pro (Gemini 3 Pro)</option><option value="openai/gpt-image-2.6-flare">GPT Image 2.6</option><option value="black-forest-labs/flux-2-pro">FLUX.2 Pro</option><option value="x-ai/grok-imagine-image-2.0">Grok Imagine 2.0</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
+</div>
+<div class="field"><label>Output aspect ratio</label><select id="aiAspect"><option value="auto">Auto (match image or 4:3)</option><option value="1:1">Square (1:1)</option><option value="4:3">Photo Landscape (4:3)</option><option value="3:4">Photo Portrait (3:4)</option><option value="16:9">Widescreen (16:9)</option><option value="9:16">Vertical / Story (9:16)</option></select></div>
+<button class="btn gold" id="generateBtn" style="width:100%">Run AI creative assistant</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
+<div class="progress hidden" id="aiProgress"><i id="aiProgressBar"></i></div>
+<div class="notice">Powered by Puter.js Free AI (Nano Banana Pro, GPT Image 2.6, FLUX.2 Pro, Grok Imagine 2.0) — no API key needed. Tick <b>Replace background</b> to place your existing subject naturally into any new scene (e.g. on a motorbike or horse) with realistic scaling, perspective, lighting, and shadows.</div>
 <div class="status" id="aiStatus" aria-live="polite"></div></div>
 </section>
 
@@ -1301,61 +1308,289 @@ $('eraseApplyBtn').onclick=async()=>{
 };
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
+/* ---------- AI Creative Assistant (Puter.js Free AI — Text-to-Image & Scene/Background Replacement) ---------- */
+function syncReplaceBgCheckbox(){
+  const wf=$('workflow'),chk=$('aiReplaceBg');
+  if(!wf||!chk)return;
+  chk.checked=(wf.value==='Replace background');
+}
+$('aiReplaceBg')?.addEventListener('change',e=>{
+  const wf=$('workflow');
+  if(wf)wf.value=e.target.checked?'Replace background':'Generate image';
+});
+$('workflow')?.addEventListener('change',syncReplaceBgCheckbox);
+syncReplaceBgCheckbox();
+
+function setAiBusy(on,pct,msg){
+  const prog=$('aiProgress'),bar=$('aiProgressBar'),btn=$('generateBtn'),st=$('aiStatus');
+  if(btn)btn.disabled=!!on;
+  if(prog){
+    prog.classList.toggle('hidden',!on);
+    prog.classList.toggle('indet',on&&pct==null);
+  }
+  if(bar&&pct!=null)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
+  if(msg!=null&&st)st.textContent=msg;
+}
+
+async function ensurePuterLoaded(){
+  if(window.puter?.ai?.txt2img)return window.puter;
+  await loadScriptOnce('https://js.puter.com/v2/',()=>!!(window.puter&&window.puter.ai&&window.puter.ai.txt2img));
+  if(!window.puter?.ai?.txt2img)throw new Error('Puter AI SDK could not be loaded. Check your internet connection.');
+  return window.puter;
+}
+
+async function imgElementToBlob(imgEl){
+  if(!imgEl||!imgEl.src)throw new Error('AI returned an empty image.');
+  if(imgEl.src.startsWith('data:')){
+    const r=await fetch(imgEl.src);
+    return await r.blob();
+  }
+  // Try direct fetch first (works when CORS allows, preserves full resolution)
+  try{
+    const r=await fetch(imgEl.src,{mode:'cors'});
+    if(r.ok){
+      const b=await r.blob();
+      if(b&&b.size>1024)return b;
+    }
+  }catch(_){}
+  // Fallback: draw the returned HTMLImageElement onto a canvas
+  return await new Promise((resolve,reject)=>{
+    const finish=()=>{
+      try{
+        const c=document.createElement('canvas');
+        c.width=imgEl.naturalWidth||imgEl.width||1024;
+        c.height=imgEl.naturalHeight||imgEl.height||768;
+        c.getContext('2d').drawImage(imgEl,0,0,c.width,c.height);
+        c.toBlob(b=>b?resolve(b):reject(new Error('Could not encode generated image.')),'image/png');
+      }catch(err){reject(err)}
+    };
+    if(imgEl.complete&&imgEl.naturalWidth>0)finish();
+    else{
+      imgEl.onload=finish;
+      imgEl.onerror=()=>reject(new Error('Generated image failed to load.'));
+    }
+  });
+}
+
+async function prepareInputImageBlob(blob,maxSide=1600){
+  const bmp=await createImageBitmap(blob);
+  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(bmp,0,0,w,h);
+  bmp.close?.();
+  return {blob:await new Promise(r=>c.toBlob(r,'image/png')),w,h};
+}
+
+async function getDesiredAspect(inputBlob){
+  const chosen=$('aiAspect')?.value||'auto';
+  if(chosen!=='auto')return chosen;
+  if(!inputBlob)return '4:3';
+  try{
+    const bmp=await createImageBitmap(inputBlob);
+    const ar=bmp.width/Math.max(1,bmp.height);
+    bmp.close?.();
+    const candidates=[['1:1',1],['4:3',4/3],['3:4',3/4],['16:9',16/9],['9:16',9/16]];
+    candidates.sort((a,b)=>Math.abs(a[1]-ar)-Math.abs(b[1]-ar));
+    return candidates[0][0];
+  }catch(_){return '4:3'}
+}
+
+function getModelCandidates(taskKind){
+  const sel=$('aiModel')?.value||'auto';
+  if(sel!=='auto')return [sel];
+  // Auto mode picks the strongest free models for each task
+  if(taskKind==='edit'){
+    return ['google/gemini-3-pro-image','openai/gpt-image-2.6-flare','black-forest-labs/flux-2-pro'];
+  }
+  return ['openai/gpt-image-2.6-flare','google/gemini-3-pro-image','black-forest-labs/flux-2-pro'];
+}
+
+async function runPuterTxt2Img(promptText,opts={}){
+  const puter=await ensurePuterLoaded();
+  const models=opts.models||getModelCandidates(opts.input_image?'edit':'gen');
+  let lastErr=null;
+  for(const model of models){
+    try{
+      setAiBusy(true,null,'Generating with '+model.split('/').pop()+'…');
+      const req={model};
+      if(opts.aspect_ratio)req.aspect_ratio=opts.aspect_ratio;
+      if(opts.input_image){
+        req.input_image=opts.input_image;
+        req.input_image_mime_type='image/png';
+      }
+      if(model.includes('gpt-image'))req.quality='high';
+      if(model.includes('gemini-3-pro-image'))req.quality='2K';
+      const imgEl=await withTimeout(puter.ai.txt2img(promptText,req),120000,'AI generation timed out');
+      const blob=await imgElementToBlob(imgEl);
+      if(blob&&blob.size>2000)return {blob,model,source:'ai'};
+    }catch(e){
+      lastErr=e;
+      const msg=(e&&e.message)||String(e);
+      if(/moderation|prompt_required/i.test(msg))throw new Error(msg);
+    }
+  }
+  throw lastErr||new Error('All AI models failed.');
+}
+
+async function generatePromptImage(prompt){
+  const clean=String(prompt||'').trim();
+  const hasStyle=/\b(anime|cartoon|watercolor|oil painting|sketch|illustration|3d|render|pixel art|cyberpunk|comic|logo|vector|minimalist)\b/i.test(clean);
+  const fullPrompt=hasStyle?clean:(clean+', high quality, detailed, natural lighting, sharp focus, balanced composition');
+  const aspect_ratio=await getDesiredAspect(null);
+  try{
+    return await runPuterTxt2Img(fullPrompt,{aspect_ratio});
+  }catch(e){
+    const ill=await generateProceduralImage(clean);
+    return {blob:ill,source:'illustration',error:(e&&e.message)||String(e)};
+  }
+}
+
+async function replaceBackgroundWithAI(userPrompt,sourceBlob){
+  const clean=String(userPrompt||'').trim();
+  if(!clean)throw new Error('Describe the new background or scene first (e.g. "couple riding on a red motorbike along a coastal road").');
+  const prep=await prepareInputImageBlob(sourceBlob,1600);
+  const aspect_ratio=await getDesiredAspect(sourceBlob);
+  const editPrompt=
+    'Keep the exact people/subjects from the input image with their faces, expressions, hair, clothing, and identity faithfully preserved. '+
+    'Completely replace the original background and naturally place and integrate the subjects into this scene: '+clean+'. '+
+    'Ensure realistic human-to-object scaling, natural posture and contact (if seated on a vehicle, motorbike, horse, or furniture, position them naturally on it), '+
+    'matching perspective, accurate lighting, color harmony, and realistic cast shadows.';
+  try{
+    return await runPuterTxt2Img(editPrompt,{input_image:prep.blob,aspect_ratio});
+  }catch(aiEditErr){
+    // Secondary fallback: if we have a transparent cutout (or can extract one on-device), generate the background and composite with realistic scaling
+    let cutout=processedBlob;
+    if(!cutout){
+      try{
+        setAiBusy(true,null,'Extracting subject on-device before placing into AI scene…');
+        const engine=await loadBgEngine();
+        const small=await shrinkImage(sourceBlob,1280);
+        const out=await withTimeout(engine(small.blob,{model:'isnet_quint8',device:'cpu',output:{format:'image/png',quality:0.9}}),120000,'Cutout timed out');
+        cutout=out&&out.blob?out.blob:out;
+      }catch(_){cutout=null}
+    }
+    if(cutout instanceof Blob){
+      setAiBusy(true,null,'Generating new background scene…');
+      const bgRes=await runPuterTxt2Img('Photorealistic background scene: '+clean+', natural lighting, wide perspective, empty space in foreground for subject',{aspect_ratio});
+      const fgBmp=await createImageBitmap(cutout),bgBmp=await createImageBitmap(bgRes.blob);
+      const c=document.createElement('canvas');c.width=bgBmp.width;c.height=bgBmp.height;
+      const ctx=c.getContext('2d');ctx.drawImage(bgBmp,0,0);
+      const targetH=c.height*0.62,scale=targetH/Math.max(1,fgBmp.height),dw=fgBmp.width*scale,dh=fgBmp.height*scale;
+      const dx=(c.width-dw)/2,dy=c.height-dh-c.height*0.04;
+      ctx.save();ctx.shadowColor='rgba(0,0,0,0.45)';ctx.shadowBlur=28;ctx.shadowOffsetY=12;
+      ctx.drawImage(fgBmp,dx,dy,dw,dh);ctx.restore();
+      fgBmp.close?.();bgBmp.close?.();
+      const compBlob=await new Promise(r=>c.toBlob(r,'image/png'));
+      return {blob:compBlob,model:bgRes.model+' + cutout composite',source:'ai'};
+    }
+    throw aiEditErr;
+  }
+}
+
 $('generateBtn').onclick=async()=>{
-  const w=$('workflow').value,s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
-  // Prompt intent wins over the dropdown: "remove the dog" etc. should just work.
+  const s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
+  const replaceTicked=!!$('aiReplaceBg')?.checked;
+  const w=replaceTicked?'Replace background':$('workflow').value;
   const isTemplate=/^create a high-quality image of /.test(p);
-  const intent=w!=='Generate image'?w
+  const intent=replaceTicked?'Replace background'
+    :(w!=='Generate image'?w
     :(/remove|erase|delete/.test(p)?'Remove an object'
     :/background|bg\b/.test(p)?'Remove background'
     :(isTemplate||/^(show|create|draw|generate|paint)\b/.test(p))?'Generate image'
     :/^make\b.*\b(image|picture|photo|scene|birds|painting)\b/.test(p)?'Generate image'
     :/restyle|recolor|warm|cool|black and white|mono/.test(p)?'Restyle image'
     :/enhance|restore|sharpen|brighter/.test(p)?'Enhance / restore'
-    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w);
+    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w));
   const use=intent;
+
   if(use==='Remove background'){runBgRemoval(false);return}
   if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
+
   if(use==='Generate image'){
     if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
-    try{s.textContent='Contacting photo service… please wait up to 90 seconds.';pushImageUndo();const res=await generatePromptImage(raw);const b=res.blob;originalFile=originalFile||new File([b],'generated.png',{type:'image/png'});processedBlob=null;setPreview(b);s.textContent=res.source==='photo'?'Photo created. Use Save / Download to keep it.':'Photo service failed ('+(res.error||'unavailable')+') — showing on-device illustration instead. Check you are online, then try again.'}catch(e){s.textContent='Could not create image: '+e.message}return}
-  if(!currentBlob){s.textContent='Upload an image first for this workflow.';return}
-  const fs=$('filterSelect');
-  if(use==='Enhance / restore'){fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return}
-  if(use==='Restyle image'){const n=/mono|black and white|grayscale/.test(p)?'mono':/cool|blue|cold/.test(p)?'cool':/warm|golden|sunset|orange/.test(p)?'warm':raw?'warm':'warm';fs.value=n;fs.dispatchEvent(new Event('change'));s.textContent='Restyle applied: '+n+' (from your description, free canvas filter).';return}
-  if(use==='Expand image'){try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}return}
-  if(use==='Replace background'){if(!processedBlob){s.textContent='First run Remove background, then pick a Background colour and Save image.';return}s.textContent='Replace background: pick a Background colour above, then Save / Download.';return}
-  s.textContent=use+' is not available in free on-device mode — use Enhance / Restyle / Expand / Remove background.';
+    setAiBusy(true,null,'Starting AI image generation…');
+    try{
+      const res=await generatePromptImage(raw);
+      pushImageUndo();
+      originalFile=originalFile||new File([res.blob],'generated.png',{type:'image/png'});
+      processedBlob=null;
+      setPreview(res.blob);
+      imageHistoryButtons();
+      s.textContent=res.source==='ai'
+        ?'High-quality AI image created ('+(res.model||'AI')+'). Use Save / Download to keep it.'
+        :'Online AI unavailable ('+(res.error||'sign in or check connection')+') — showing on-device fallback illustration.';
+    }catch(e){s.textContent='Could not create image: '+((e&&e.message)||e)}
+    finally{setAiBusy(false)}
+    return;
+  }
+
+  if(!currentBlob){s.textContent='Upload or generate an image first for this workflow.';return}
+
+  if(use==='Replace background'){
+    if(!raw){
+      if(processedBlob&&$('bgColor').value){s.textContent='Background colour already applied. Type a scene description to generate an AI background & placement.';return}
+      s.textContent='Type the new background or scene (e.g. "couple riding on a red motorbike along a coastal road, realistic scaling").';return;
+    }
+    setAiBusy(true,null,'Replacing background & positioning subject with AI…');
+    try{
+      const res=await replaceBackgroundWithAI(raw,currentBlob);
+      pushImageUndo();
+      processedBlob=null;
+      $('bgColor').value='';$('bgColor').dataset.prev='';
+      $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
+      setPreview(res.blob);
+      imageHistoryButtons();
+      s.textContent='Background replaced & scene composed ('+(res.model||'AI')+'). Use Undo to revert or Save / Download to keep it.';
+    }catch(e){s.textContent='Background replacement failed: '+((e&&e.message)||e)}
+    finally{setAiBusy(false)}
+    return;
+  }
+
+  if(use==='Restyle image'){
+    if(raw){
+      setAiBusy(true,null,'Restyling image with AI…');
+      try{
+        const prep=await prepareInputImageBlob(currentBlob,1600);
+        const aspect_ratio=await getDesiredAspect(currentBlob);
+        const res=await runPuterTxt2Img('Restyle this image while keeping the composition and subjects intact: '+raw,{input_image:prep.blob,aspect_ratio});
+        pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+        s.textContent='Restyled with AI ('+res.model+'). Use Undo to revert.';
+        setAiBusy(false);return;
+      }catch(_){setAiBusy(false)}
+    }
+    const fs=$('filterSelect');
+    const n=/mono|black and white|grayscale/.test(p)?'mono':/cool|blue|cold/.test(p)?'cool':'warm';
+    fs.value=n;fs.dispatchEvent(new Event('change'));s.textContent='Restyle applied: '+n+' (on-device canvas filter).';return;
+  }
+
+  if(use==='Enhance / restore'){
+    setAiBusy(true,null,'Enhancing image with AI…');
+    try{
+      const prep=await prepareInputImageBlob(currentBlob,1600);
+      const aspect_ratio=await getDesiredAspect(currentBlob);
+      const res=await runPuterTxt2Img('Enhance and restore this photo: sharpen details, natural balanced exposure, rich dynamic range, realistic colors, remove noise, preserve exact subjects and composition.'+(raw?' '+raw:''),{input_image:prep.blob,aspect_ratio});
+      pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+      s.textContent='Enhanced with AI ('+res.model+'). Use Undo to revert.';
+      setAiBusy(false);return;
+    }catch(_){setAiBusy(false)}
+    const fs=$('filterSelect');fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return;
+  }
+
+  if(use==='Expand image'){
+    setAiBusy(true,null,'Expanding scene with AI…');
+    try{
+      const prep=await prepareInputImageBlob(currentBlob,1400);
+      const res=await runPuterTxt2Img('Outpaint and seamlessly expand the surrounding scene around this image with natural continuation of background, lighting, and perspective.'+(raw?' '+raw:''),{input_image:prep.blob,aspect_ratio:await getDesiredAspect(currentBlob)});
+      pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+      s.textContent='Scene expanded with AI ('+res.model+').';
+      setAiBusy(false);return;
+    }catch(_){setAiBusy(false)}
+    try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}
+    return;
+  }
 };
-/* On-device prompt image: honest procedural art (no cloud diffusion is claimed).
-   Palette + scene come from the prompt keywords, so the same prompt is reproducible. */
-async function generatePromptImage(prompt){
-  const clean=String(prompt||'').trim();
-  const photoPrompt=clean+', photorealistic photograph, real scene, natural lighting, 35mm photo, high detail, sharp focus, realistic proportions';
-  const loadImg=(url)=>new Promise((resolve,reject)=>{const img=new Image(); img.crossOrigin='anonymous'; const to=setTimeout(()=>reject(new Error('image load timeout')),90000); img.onload=()=>{clearTimeout(to); try{const c=document.createElement('canvas'); c.width=img.naturalWidth||1024; c.height=img.naturalHeight||768; c.getContext('2d').drawImage(img,0,0); c.toBlob(b=>{ if(b&&b.size>5000) resolve(b); else reject(new Error('decoded image too small')); },'image/png');}catch(e){reject(e);}}; img.onerror=()=>{clearTimeout(to); reject(new Error('image load failed'));}; img.src=url; });
-  const attempts=['https://image.pollinations.ai/prompt/'+encodeURIComponent(photoPrompt)+'?width=1024&height=768&seed='+Math.floor(Math.random()*1000000)+'&model=flux&nologo=true','https://image.pollinations.ai/prompt/'+encodeURIComponent(photoPrompt)+'?width=1024&height=768&seed='+Math.floor(Math.random()*1000000)+'&model=turbo&nologo=true'];
-  let lastErr=null;
-  for(const url of attempts){ try{ const b=await loadImg(url); return {blob:b, source:'photo', error:null}; }catch(e){ lastErr=e; } try{ const r=await fetch(url); if(r.ok){ const b=await r.blob(); if(b&&b.size>5000) return {blob:b, source:'photo', error:null}; } }catch(e){ lastErr=e; } }
-  const ill=await generateProceduralImage(clean);
-  return {blob:ill, source:'illustration', error:lastErr?String(lastErr):'photo service unavailable'};
-}
-async function generateProceduralImage(prompt){
-  const p=prompt.toLowerCase();let seed=7;for(const ch of prompt)seed=(seed*31+ch.charCodeAt(0))>>>0;
-  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-  const pal=/sunset|warm|golden|orange/.test(p)?['#2b1055','#ff7a18','#ffd166','#fff3d6']:/ocean|sea|beach|blue|cool/.test(p)?['#0b3d5c','#1d9bf0','#7fe3ff','#eafcff']:/forest|green|nature|mountain/.test(p)?['#0f3d2e','#2f9e6e','#a8e6a1','#fdf6d8']:/night|moon|stars|space/.test(p)?['#050816','#1b2a6b','#aab8ff','#ffffff']:/pink|rose|flower/.test(p)?['#4a1030','#ff5da2','#ffc2dd','#fff0f6']:['#101114','#3a3f4d','#d6b46b','#f5f3ef'];
-  const W=1024,H=768,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(.65,pal[1]);g.addColorStop(1,pal[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
-  // sun / moon
-  x.fillStyle=pal[3];x.beginPath();x.arc(/night|moon/.test(p)?W*0.78:W*0.22,H*0.22,(/night|moon/.test(p)?52:78),0,Math.PI*2);x.fill();
-  // hills / mountains from seeded peaks
-  x.fillStyle=pal[1];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.45+rnd()*H*0.25;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
-  x.fillStyle=pal[0];x.beginPath();x.moveTo(0,H);for(let i=0;i<=8;i++){const px=i*W/8,py=H*0.62+rnd()*H*0.2;x.lineTo(px,py)}x.lineTo(W,H);x.closePath();x.fill();
-  // stars if night, birds if day
-  x.fillStyle=pal[3];for(let i=0;i<(/night|stars|space/.test(p)?90:18);i++){const sx=rnd()*W,sy=rnd()*H*0.5;x.fillRect(sx,sy,2,2)}
-  x.fillStyle='rgba(0,0,0,.55)';x.font='600 34px system-ui';x.textAlign='center';x.fillText(prompt.slice(0,52),W/2,H-36);
-  return await new Promise(r=>c.toBlob(r,'image/png'));
-}
-$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, professional finish. Workflow: '+$('workflow').value+'.'};
+$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if($('aiReplaceBg')?.checked){if(v.startsWith('Place the subject'))return;p.value='Place the subject naturally into '+v+' with accurate human-to-object scaling, natural posture, realistic perspective, matching lighting, and soft ground shadows.';return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality, photorealistic image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, sharp focus.'};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
