@@ -1,323 +1,266 @@
-<html lang="en"><style>* { -webkit-text-size-adjust: 132% !important; }</style><head><style>* { -webkit-text-size-adjust: 132% !important; }
-.edit-types{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.edit-types button{width:100%;text-align:left}
-.edit-types button.active{background:#d6b46b;color:#111}
-.edit-panel{border:1px solid #d6b46b33;border-radius:10px;padding:10px;margin:8px 0}
-.field:has(#filterSelect){display:none !important}
-.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.filter-grid button{padding:10px 4px}
-
-/* ===== AURORA TEAL 3D COLOUR-WAVE THEME (all tabs) ===== */
-:root{ --wave1:#0E7C7B; --wave2:#22D3EE; --wave3:#7C3AED; --waveText:#ffffff; }
-@keyframes waveShift{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-.tab, .stab, #editTypeList button, .btn.gold{
-  background:linear-gradient(120deg, var(--wave1) 0%, var(--wave2) 38%, var(--wave3) 72%, var(--wave1) 100%) !important;
-  background-size:220% 220% !important;
-  animation:waveShift 7s ease-in-out infinite !important;
-  color:var(--waveText) !important;
-  border:1px solid rgba(255,255,255,.28) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.35), 0 6px 14px rgba(14,124,123,.38) !important;
-  text-shadow:0 1px 2px rgba(0,0,0,.35) !important;
-  transform:translateZ(0);
-}
-.tab.active, .stab.active, #editTypeList button.active, .btn.gold:active{
-  animation-duration:3.5s !important;
-  border-color:rgba(255,255,255,.65) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -4px 8px rgba(0,0,0,.4), 0 0 0 2px rgba(34,211,238,.45), 0 10px 22px rgba(124,58,237,.45) !important;
-  transform:translateY(-1px) translateZ(0);
-}
-</style><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style>
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101114">
-<meta name="description" content="Vision AI Studio — a creative image and video workspace.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0D0F14">
+<meta name="description" content="Vision AI Studio — professional image and video creative workspace.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23151821'/%3E%3Cpath d='M18 7l3.2 7.8L29 18l-7.8 3.2L18 29l-3.2-7.8L7 18l7.8-3.2z' fill='%23E5A93C'/%3E%3C/svg%3E">
 <title>Vision AI Studio</title>
 <style>
-:root{--bg:#101114;--panel:#191a1f;--panel2:#22232a;--line:#34353d;--gold:#d6b46b;--muted:#a5a5ae;--text:#f5f3ef;--radius:18px;--red:#e5604d}
-*{box-sizing:border-box;}
+:root{
+  --bg:#0D0F14;
+  --panel:#151821;
+  --panel2:#1C202C;
+  --panel3:#242938;
+  --line:#2C3244;
+  --accent:#3B82F6;
+  --accent-soft:rgba(59,130,246,.15);
+  --gold:#E5A93C;
+  --gold-ink:#16120A;
+  --muted:#9CA3AF;
+  --text:#F3F4F6;
+  --radius:16px;
+  --red:#EF4444;
+}
+*{box-sizing:border-box}
 html{width:100%;max-width:100%;overflow-x:visible;overscroll-behavior-x:none;touch-action:pan-y}
-body{margin:0;width:100%;max-width:100vw;overflow-x:visible;overscroll-behavior-x:none;background:radial-gradient(ellipse at 75% -10%,#40351e44,transparent 40%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:#101114ef;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.2px}.brand img{width:38px;height:38px}.brand span em{color:var(--gold);font-style:normal}
-.actions{display:flex;gap:8px}
-.btn,.tab,select,.stab{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:12px;font:inherit;cursor:pointer}
-.btn.gold{background:var(--gold);color:#17130b;border-color:var(--gold);font-weight:700}
-.btn.danger{border-color:#6b3028;color:#ff9d8f}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+body{
+  margin:0;width:100%;max-width:100vw;overflow-x:visible;overscroll-behavior-x:none;
+  background:radial-gradient(ellipse at 80% -10%,rgba(59,130,246,.10),transparent 45%),radial-gradient(ellipse at 15% 0%,rgba(229,169,60,.06),transparent 35%),var(--bg);
+  color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;line-height:1.45;-webkit-font-smoothing:antialiased;
+}
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(13,15,20,.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:12px max(18px,env(safe-area-inset-left));
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1E2433,#131620);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.brand span em{color:var(--gold);font-style:normal}
+.actions{display:flex;gap:8px;align-items:center}
+
+.btn,.tab,select,.stab{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  padding:9px 13px;border-radius:10px;font:inherit;font-size:13px;font-weight:500;
+  cursor:pointer;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s;
+}
+.btn:hover,.tab:hover,.stab:hover{background:var(--panel3);border-color:#3B435B}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.btn.gold:hover{background:#EEB64E;border-color:#EEB64E}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btn.danger{border-color:rgba(239,68,68,.4);color:#FCA5A5;background:rgba(239,68,68,.08)}
+.btn.danger:hover{background:rgba(239,68,68,.16)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
 .btn:active,.tab:active{transform:scale(.98)}
-.btn.sm{padding:7px 10px;font-size:13px;border-radius:10px}
-main{width:100%;max-width:1200px;margin:auto;padding:24px 16px 80px;overflow:visible}
-.welcome h1{font-size:clamp(24px,4vw,36px);margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}
-.tabs{display:flex;gap:6px;margin:18px 0;overflow:auto}.tab{white-space:nowrap;font-size:13px;padding:8px 10px;min-height:36px}
-.tab.active,.stab.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #d6b46b22}
-.workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px}
-.panel{background:linear-gradient(145deg,#1a1b20,#15161a);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 12px 40px #0002;min-width:0}
-.panel h2{font-size:17px;margin:0 0 15px}
-.canvas{min-height:330px;border:1px dashed #4b4b52;border-radius:16px;background:#121318;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-.canvas img{max-width:100%;max-height:68vh;object-fit:contain;display:block}
-#eraseOverlay{position:absolute;display:none;z-index:3;touch-action:none;pointer-events:none;cursor:crosshair}
-#eraseOverlay.active{display:block;pointer-events:auto}
-.erase-tools{border:1px solid var(--line);background:#14151a;border-radius:13px;padding:10px;margin-top:10px}
-.erase-tools .row{margin-top:0}.image-history .btn{min-width:0}
-#imageSection .btn{font-size:13px;padding:8px 10px;min-height:38px}
-#imageSection .btn,#imageSection .edit-panel,#imageSection input,#imageSection select{scroll-margin-top:min(44vh,480px)}
-#imageSection .field{margin:10px 0}
-.image-file-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
-.image-file-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:9px 6px}
-@media(max-width:380px){.image-file-actions{gap:5px}.image-file-actions .btn{font-size:11px;padding:8px 4px}}
-#imageSection .canvas{position:sticky;top:calc(66px + env(safe-area-inset-top));z-index:4;min-height:220px;height:min(38vh,430px);background:#121318;box-shadow:0 8px 24px #0007}
-#imageSection .canvas img{max-width:100%;max-height:100%;width:auto;height:auto;transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}#imageSection .canvas{touch-action:none;overscroll-behavior:contain}#imageSection .canvas img{cursor:grab}#imageSection .canvas.zoomed img{cursor:grab}
-#imageSection .canvas .placeholder{max-width:100%;max-height:100%}
-#imageSection .panel{overflow:visible}
-@media(max-width:760px){#imageSection .canvas{top:calc(58px + env(safe-area-inset-top));height:min(34vh,360px);min-height:210px}#imageSection .btn{font-size:12px;padding:7px 8px}#imageSection .row{gap:6px}#imageSection .canvas img{max-height:100%}}
-.placeholder{text-align:center;padding:35px;color:var(--muted)}.placeholder .glyph{font-size:42px;color:var(--gold);margin-bottom:8px}
-.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.row>*{flex:1}.row.auto>*{flex:0 0 auto}
-.field{margin:14px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
-.field textarea,.field input[type=text],.field input[type=number]{width:100%;background:#121318;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
-.field textarea{min-height:90px;resize:vertical}.field select{width:100%}.field input[type=range]{width:100%;accent-color:var(--gold)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .field{margin:8px 0}
-.small{font-size:12px;color:var(--muted);line-height:1.55}
-.notice{border:1px solid #5b4b2e;background:#2a2419;color:#e9d5a4;padding:12px;border-radius:12px;font-size:13px;margin-top:12px}
-.progress{height:8px;background:#30313a;border-radius:99px;overflow:hidden;margin-top:9px}
-.progress>i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+main{width:100%;max-width:1280px;margin:auto;padding:20px 18px 80px;overflow:visible}
+
+/* ---- Top Studio Mode Tabs ---- */
+.studio-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.tabs{
+  display:inline-flex;gap:4px;padding:4px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;
+}
+.tab{
+  white-space:nowrap;font-size:13px;font-weight:600;padding:8px 16px;min-height:36px;
+  border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);
+}
+.tab.active{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+  box-shadow:0 2px 10px rgba(59,130,246,.3);
+}
+
+/* ---- Panels & Inputs ---- */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:0 10px 32px rgba(0,0,0,.28);min-width:0;
+}
+.panel h2{font-size:16px;font-weight:650;margin:0 0 12px;letter-spacing:-.01em}
+.panel h3{font-size:14px;font-weight:650;margin:0 0 8px;color:var(--text)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}.row.auto>*{flex:0 0 auto}
+.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-bottom:6px}
+.field textarea,.field input[type=text],.field input[type=password],.field input[type=number],.field select{
+  width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;
+}
+.field textarea:focus,.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.field textarea{min-height:84px;resize:vertical}
+.field input[type=range]{width:100%;accent-color:var(--accent);font-variant-numeric:tabular-nums}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .field{margin:6px 0}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.notice{
+  border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.08);
+  color:#DBEAFE;padding:11px 12px;border-radius:10px;font-size:12.5px;margin-top:12px;line-height:1.5;
+}
+.progress{height:6px;background:var(--panel3);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 .progress.indet>i{width:35%!important;animation:ind 1.1s ease-in-out infinite}
 @keyframes ind{0%{margin-left:-35%}100%{margin-left:100%}}
 .status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
-.checker{background-color:#eee;background-image:linear-gradient(45deg,#bbb 25%,transparent 25%),linear-gradient(-45deg,#bbb 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#bbb 75%),linear-gradient(-45deg,transparent 75%,#bbb 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.checker{background-color:#e5e7eb;background-image:linear-gradient(45deg,#cbd5e1 25%,transparent 25%),linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#cbd5e1 75%),linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
 .hidden{display:none!important}
-footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
-.filter-warm{filter:sepia(.25) saturate(1.2)}.filter-cool{filter:hue-rotate(10deg) saturate(.8)}.filter-mono{filter:grayscale(1)}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;padding-bottom:16px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;color:var(--text);cursor:pointer}.chk input{accent-color:var(--accent);width:17px;height:17px}
+.hint{color:var(--muted);font-size:12px;line-height:1.5;margin:6px 0}
 
-/* ---- Video studio ---- */
-.vwrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.9fr);gap:18px;align-items:start}
-.stage{background:#000;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line);touch-action:none}
-#stage{display:block;width:100%;height:auto;background:#000}
+/* ---- Home Page (Clean Studio Launcher — NO Image/Video Preview) ---- */
+.home-page{max-width:960px;margin:0 auto;padding:12px 0 48px}
+.home-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:6px 0 22px}
+.home-top h1{font-size:clamp(26px,4vw,36px);margin:4px 0 6px;letter-spacing:-.025em}
+.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--accent);font-weight:700;text-transform:uppercase}
+.home-sub{color:var(--muted);margin:0;font-size:14px}
+.home-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:28px}
+.quick-card{
+  display:flex;align-items:center;gap:14px;text-align:left;min-width:0;padding:18px;
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(145deg,var(--panel2),var(--panel));color:var(--text);font:inherit;cursor:pointer;
+  transition:border-color .15s,transform .12s,box-shadow .15s;
+}
+.quick-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.quick-icon{
+  display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:12px;
+  background:var(--accent-soft);border:1px solid rgba(59,130,246,.35);color:#60A5FA;font-size:21px;font-weight:700;
+}
+.quick-card.image-card .quick-icon{background:rgba(229,169,60,.14);border-color:rgba(229,169,60,.35);color:var(--gold)}
+.quick-card b{display:block;font-size:15px;font-weight:650}
+.quick-card small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.quick-arrow{margin-left:auto;font-size:22px;color:var(--muted)}
+.home-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.home-section-head h2{font-size:16px;font-weight:650;margin:0}
+.text-btn{background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.home-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-project-card{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);cursor:pointer;transition:border-color .15s}
+.home-project-card:hover{border-color:var(--accent)}
+.home-project-thumb{height:112px;background:#0B0D12;display:grid;place-items:center;color:var(--gold);font-size:28px;overflow:hidden}
+.home-project-thumb img,.home-project-thumb video{width:100%;height:100%;object-fit:cover}
+.home-project-meta{padding:10px 12px}.home-project-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.home-project-meta small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.home-empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ---- Image Studio (Dedicated 2-Column Workspace) ---- */
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.95fr);gap:18px;align-items:start}
+.canvas{
+  min-height:320px;border:1px solid var(--line);border-radius:14px;background:#090B0F;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;
+}
+.canvas img{max-width:100%;max-height:68vh;object-fit:contain;display:block}
+.placeholder{text-align:center;padding:35px;color:var(--muted)}.placeholder .glyph{font-size:38px;color:var(--gold);margin-bottom:8px}
+#imageSection .canvas{
+  position:sticky;top:calc(68px + env(safe-area-inset-top));z-index:8;
+  height:min(48vh,480px);min-height:240px;background:#090B0F;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  touch-action:none;overscroll-behavior:contain;
+}
+#imageSection .canvas img{max-width:100%;max-height:100%;width:auto;height:auto;transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.image-file-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.image-history{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.image-history .btn{flex:1;min-width:0}
+
+/* Horizontal Pill Tool Tabs in Image Studio */
+.edit-types{
+  display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:6px;
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;
+}
+.edit-types button{
+  flex:1 1 auto;text-align:center;white-space:nowrap;padding:8px 10px;font-size:12.5px;font-weight:600;
+  border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;
+}
+.edit-types button:hover{color:var(--text);background:var(--panel2)}
+.edit-types button.active{
+  background:var(--accent);color:#fff;border-color:var(--accent);
+  box-shadow:0 2px 8px rgba(59,130,246,.3);
+}
+.edit-panel{border:0;padding:0;margin:0}
+.field:has(#filterSelect){display:none !important}
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.filter-grid button{padding:8px 4px;font-size:12px}
+.erase-tools{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;margin-top:10px}
+.erase-tools .row{margin-top:0}
+#eraseOverlay{position:absolute;display:none;z-index:3;touch-action:none;pointer-events:none;cursor:crosshair}
+#eraseOverlay.active{display:block;pointer-events:auto}
+
+/* ---- Video Studio (Dedicated NLE Screen) ---- */
+.vwrap{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.vwrap>.panel{width:100%}
+#stageBox{max-width:960px;width:100%;margin:0 auto;max-height:46vh;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden;position:relative;border:1px solid var(--line);touch-action:none}
+#stage{display:block;max-height:46vh;max-width:100%;width:100%;height:auto;object-fit:contain;background:#000}
 .stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);text-align:center;padding:20px;pointer-events:none}
-.stage .empty .glyph{font-size:40px;color:var(--gold)}
+.stage .empty .glyph{font-size:38px;color:var(--gold)}
 .transport{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-.transport .time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;margin-left:auto}
-.transport input[type=range]{width:clamp(70px,18vw,150px);accent-color:var(--gold)}.zoom-control{font-size:11px;color:var(--muted)}
-#tl{margin-top:12px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border:1px solid var(--line);border-radius:12px;background:#121318;position:relative;user-select:none;-webkit-user-select:none}
+.transport .time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;margin-left:auto}
+.transport input[type=range]{width:clamp(70px,18vw,150px);accent-color:var(--accent)}.zoom-control{font-size:11px;color:var(--muted)}
+#tl{margin-top:12px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border:1px solid var(--line);border-radius:12px;background:var(--bg);position:relative;user-select:none;-webkit-user-select:none}
 #tlInner{position:relative;min-height:170px;padding-top:24px;touch-action:pan-x pan-y}
 .ruler{position:absolute;left:0;right:0;top:0;height:24px;border-bottom:1px solid var(--line);cursor:col-resize}
-.tick{position:absolute;top:0;height:100%;border-left:1px solid #3a3b44;font-size:10px;color:var(--muted);padding-left:3px;line-height:24px;pointer-events:none}
-.trk{position:relative;height:46px;margin:6px 0;border-radius:8px;background:#17181d}
-.trk::before{content:attr(data-name);position:absolute;left:4px;top:1px;font-size:9px;letter-spacing:.6px;color:#5d5e69;text-transform:uppercase;pointer-events:none}
+.tick{position:absolute;top:0;height:100%;border-left:1px solid var(--line);font-size:10px;color:var(--muted);padding-left:3px;line-height:24px;pointer-events:none}
+.trk{position:relative;height:46px;margin:6px 0;border-radius:8px;background:var(--panel)}
+.trk::before{content:attr(data-name);position:absolute;left:6px;top:2px;font-size:9px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;pointer-events:none}
 .blk{position:absolute;top:3px;bottom:3px;border-radius:8px;border:2px solid transparent;overflow:hidden;font-size:11px;padding:4px 6px;cursor:pointer;white-space:nowrap;text-overflow:ellipsis;color:#fff}
-.blk.video{background:linear-gradient(135deg,#365a8f,#27406a)}
-.blk.image{background:linear-gradient(135deg,#7a5a2c,#5a4220)}
-.blk.text{background:linear-gradient(135deg,#6b3a7a,#4a2856)}
-.blk.music{background:linear-gradient(135deg,#2f7a5a,#20573f)}
-.blk.fxclip{background:linear-gradient(135deg,#7a4545,#532b2b)}
-.vtoolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.vtoolbar .btn{font-size:12px;padding:7px 9px}
-.blk.sel{border-color:var(--gold);box-shadow:0 0 12px #d6b46b55}
+.blk.video{background:linear-gradient(135deg,#2563EB,#1D4ED8)}
+.blk.image{background:linear-gradient(135deg,#B45309,#92400E)}
+.blk.text{background:linear-gradient(135deg,#7C3AED,#5B21B6)}
+.blk.music{background:linear-gradient(135deg,#059669,#047857)}
+.blk.fxclip{background:linear-gradient(135deg,#DC2626,#991B1B)}
+.vtoolbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.vtoolbar .btn{font-size:12px;padding:7px 10px}
+.blk.sel{border-color:var(--gold);box-shadow:0 0 12px rgba(229,169,60,.45)}
 .blk .fx{position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(135deg,#ffffff55 0 3px,transparent 3px 6px);pointer-events:none}
 .blk .fx.in{left:0}.blk .fx.out{right:0}
 .playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:5;pointer-events:auto;touch-action:none;cursor:ew-resize}.playhead::after{content:"";position:absolute;top:0;bottom:0;left:-14px;width:30px;background:transparent}.playhead:active{width:3px}
 .playhead::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:var(--red)}
-.stabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.stab{padding:8px 12px;font-size:14px;flex:1}
-.pane h3{font-size:14px;margin:16px 0 6px;color:var(--gold);font-weight:650}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;color:var(--text)}.chk input{accent-color:var(--gold);width:18px;height:18px}
-.hint{color:var(--muted);font-size:12.5px;line-height:1.5;margin:6px 0}
+.stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.stab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 4px;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--muted)}
+.stab span{font-size:17px;line-height:1.1}.stab small{font-size:11px;font-weight:600;color:inherit}
+.stab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 10px rgba(59,130,246,.3)}
+.pane h3{font-size:13.5px;margin:14px 0 6px;color:var(--gold);font-weight:650}
 #resultVideo{width:100%;border-radius:12px;margin-top:10px;background:#000}
 
-/* ---- VN-inspired two-page navigation and project hub ---- */
-html,body{width:100%;max-width:100%;overflow-x:visible;overscroll-behavior-x:none;touch-action:pan-y}
-body{position:relative}
-#editorPage,#homePage,main{min-width:0;max-width:100%;overflow:visible}
-#tl{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;}
-#tlInner{position:relative;touch-action:pan-x pan-y}
-
-.home-page{max-width:920px;margin:0 auto;padding:18px 0 92px}
-.editor-page{width:100%;max-width:1200px;margin:0 auto;overflow:visible}.editor-page .vwrap,.editor-page .panel{min-width:0;max-width:100%}
-.home-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 22px}
-.home-top h1{font-size:clamp(27px,5vw,38px);margin:4px 0 5px;letter-spacing:-.7px}
-.eyebrow{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:800}
-.home-sub{color:var(--muted);margin:0;font-size:14px}
-.create-project{white-space:nowrap;min-height:48px;border-radius:14px;padding-inline:18px}
-.home-search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:14px}
-.home-search span{font-size:24px;color:var(--muted)}
-.home-search input{width:100%;height:48px;background:transparent;border:0;outline:0;color:var(--text);font:inherit}
-.home-categories{display:flex;gap:8px;margin:0 0 18px}
-.home-cat{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 18px;border-radius:999px;font:inherit;font-size:13px}
-.home-cat.active{background:linear-gradient(135deg,#f0d48a,#d5ad59 55%,#a9792c);border-color:#e7c878;color:#201707;font-weight:750}
-.home-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:28px}
-.quick-card{display:flex;align-items:center;gap:13px;text-align:left;min-width:0;padding:16px;border:1px solid #4a402b;border-radius:16px;background:linear-gradient(135deg,#28251f,#191a1f);color:var(--text);font:inherit;cursor:pointer}
-.quick-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#f1d88f,#b98636);color:#211707;font-size:22px;font-weight:800}
-.quick-card b,.quick-card small{display:block}.quick-card b{font-size:14px}.quick-card small{font-size:12px;color:var(--muted);margin-top:4px}.quick-arrow{margin-left:auto;font-size:24px;color:var(--gold)}
-.home-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.home-section-head h2{font-size:18px;margin:0}.text-btn{background:none;border:0;color:var(--gold);font:inherit;font-size:13px;cursor:pointer}
-.home-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.home-project-card{min-width:0;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel);cursor:pointer}
-.home-project-thumb{height:112px;background:linear-gradient(135deg,#27272d,#121318);display:grid;place-items:center;color:var(--gold);font-size:30px;overflow:hidden}
-.home-project-thumb img,.home-project-thumb video{width:100%;height:100%;object-fit:cover}
-.home-project-meta{padding:11px}.home-project-meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.home-project-meta small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.home-empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:15px;padding:26px;text-align:center;color:var(--muted);font-size:13px}
-.home-bottom-nav{position:fixed;z-index:6;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#121318f2;border-top:1px solid var(--line);backdrop-filter:blur(18px)}
-.home-nav{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;background:none;border:0;color:var(--muted);font:inherit;font-size:10px;cursor:pointer}.home-nav span{font-size:21px;line-height:1.2}.home-nav.active{color:var(--gold)}
-.editor-page .welcome{display:none}.editor-page>.tabs{margin-top:0}
-.editor-page .vwrap{display:flex;flex-direction:column;gap:12px;align-items:stretch}
-.editor-page .vwrap>.panel{width:100%}
-.editor-page #stageBox{position:sticky;top:72px;z-index:4;max-height:46vh;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-.editor-page #stage{max-height:46vh;max-width:100%;width:100%;height:auto;object-fit:contain}
-.editor-page .transport{margin-top:10px}
-.editor-page #tl{margin-top:10px}
-.editor-page .vtoolbar{margin:10px 0 0}
-.editor-page .stabs{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 14px;padding:8px;background:#14151a;border:1px solid var(--line);border-radius:15px}
-.editor-page .stab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:7px 3px;border-radius:11px;background:transparent;border-color:transparent;flex:unset}
-.editor-page .stab span{font-size:20px;line-height:1.1}.editor-page .stab small{font-size:10px;color:inherit}.editor-page .stab.active{background:linear-gradient(135deg,#f1d78c,#d3aa55 58%,#9f712c);color:#211707;border-color:#e9ca7b;box-shadow:0 3px 12px #c69a4233}
-.editor-page .hint{display:none}.editor-page .vtoolbar .btn{min-width:42px}
-#homeBtn{display:none}
-@media(max-width:760px){main{padding-left:10px;padding-right:10px}.vwrap{grid-template-columns:minmax(0,1fr)}.home-page{padding-top:10px}.home-top{align-items:flex-start}.home-top h1{font-size:29px}.home-quick-grid{grid-template-columns:1fr}.home-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-project-thumb{height:100px}.editor-page #stageBox{top:62px;max-height:36vh}.editor-page #stage{max-height:36vh}.editor-page .stabs{bottom:0}.editor-page .vwrap>.panel{padding:12px}.editor-page .vtoolbar{overflow-x:auto;flex-wrap:nowrap}.editor-page .transport{gap:5px}.editor-page .transport input[type=range]{width:76px}}
-@media(min-width:761px){.home-bottom-nav{position:static;margin:28px auto 0;max-width:440px;border:1px solid var(--line);border-radius:18px}.editor-page #stageBox{max-width:920px;margin:0 auto}}
-
-@media(max-width:900px){.vwrap{grid-template-columns:1fr}}
-@media(max-width:760px){header{padding-top:calc(12px + env(safe-area-inset-top))}.workspace{grid-template-columns:1fr}.canvas{min-height:260px}.panel{padding:14px}main{padding-top:18px}.brand{font-size:14px}.actions .btn{padding:9px 10px}}
-
-/* Compact controls + pinned preview areas for mobile */
-@media(max-width:760px){.tab,.stab{font-size:12px;padding:7px 9px;min-height:34px}.tabs{gap:5px;margin:12px 0}.editor-page #stageBox{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:6;background:#000;box-shadow:0 8px 24px #0008}.editor-page .vtoolbar .btn,.editor-page .transport .btn{font-size:12px;padding:6px 8px;min-height:34px}.editor-page .stabs{padding:5px;gap:3px}.editor-page .stab{min-height:46px;padding:4px 2px}.editor-page .stab span{font-size:17px}.editor-page .stab small{font-size:9px}}
-
-/* ---- Persistent media preview: lightweight CSS-only viewport pin ----
-   Keep previews in the visible editing band while their workspace controls scroll.
-   The existing panel remains the sticky containing block; no scroll listeners or
-   repeated media redraws are needed. */
-#imageSection{align-items:start}
-#imageSection>.panel:first-child{align-self:stretch;min-width:0}
-#imageSection .canvas{
-  position:-webkit-sticky;
-  position:sticky;
-  top:calc(env(safe-area-inset-top, 0px) + 104px);
-  align-self:start;
-  z-index:8;
-  height:min(38vh,430px);
-  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
-  min-height:180px;
-}
-#imageSection .canvas img{max-height:100%}
-/* ===== Image workspace: full screen preview =====
-   Two modes, same look:
-   1) Native Fullscreen API where the browser allows it (Chrome, Edge, Opera, Firefox, desktop Safari, Android, iPad).
-   2) CSS fixed-overlay fallback for iPhone (Safari, Chrome and Opera on iOS are all WebKit and cannot fullscreen a <div>).
-   While active the workspace is moved to <body> (a spacer holds its place), so no sticky / overflow / transform /
-   stacking-context ancestor can clip, offset or cover it. Size comes from the visual viewport (see JS) so it always
-   fits the visible screen, including iOS Safari toolbars, notches and rotation. */
-#imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:12px;background:#202127eF;border:1px solid #ffffff35;color:#fff;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
-#imageCanvas .image-fullscreen-toggle svg{width:22px;height:22px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* ---- Fullscreen Image & Overlays ---- */
+#imageCanvas .image-fullscreen-toggle{position:absolute;top:10px;right:10px;z-index:12;flex:0 0 auto;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:10px;background:rgba(21,24,33,.88);border:1px solid var(--line);color:#fff;display:grid;place-items:center;cursor:pointer}
+#imageCanvas .image-fullscreen-toggle svg{width:20px;height:20px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #imageCanvas:fullscreen,#imageCanvas:-webkit-full-screen{width:100%;height:100%;max-width:none;max-height:none;border-radius:0}
-#imageCanvas.image-canvas-fullscreen{position:fixed!important;top:0!important;top:var(--image-fs-top,0px)!important;left:0!important;left:var(--image-fs-left,0px)!important;right:auto!important;bottom:auto!important;width:100vw!important;width:var(--image-fs-w,100vw)!important;height:100vh!important;height:100dvh!important;height:var(--image-fs-h,100dvh)!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;z-index:2147483000!important;overflow:hidden!important;display:flex!important;align-items:center;justify-content:center;touch-action:none!important;overscroll-behavior:none!important;background:#121318}
-#imageCanvas.image-canvas-fullscreen img#imagePreview{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;object-fit:fill!important;flex:0 0 auto;margin:auto!important;transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#imageCanvas.image-canvas-fullscreen{position:fixed!important;top:var(--image-fs-top,0px)!important;left:var(--image-fs-left,0px)!important;width:var(--image-fs-w,100vw)!important;height:var(--image-fs-h,100dvh)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;border:0!important;border-radius:0!important;z-index:2147483000!important;overflow:hidden!important;display:flex!important;align-items:center;justify-content:center;background:#090B0F}
+#imageCanvas.image-canvas-fullscreen img#imagePreview{display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;object-fit:fill!important}
 #imageCanvas.image-canvas-fullscreen img#imagePreview.hidden{display:none!important}
-#imageCanvas.image-canvas-fullscreen .placeholder{max-width:100%;max-height:100%}
-#imageCanvas.image-canvas-fullscreen #eraseOverlay{max-width:100%!important;max-height:100%!important}
-#imageCanvas.image-canvas-fullscreen .image-fullscreen-toggle{top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:calc(env(safe-area-inset-right,0px) + 12px)!important;z-index:2147483001;background:#202127;border-color:#ffffff66;box-shadow:0 4px 18px rgba(0,0,0,.55);visibility:visible;opacity:1;pointer-events:auto}
-html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
-#imageCanvas .image-rotate-toggle{display:none!important}
-#imageCanvas.image-canvas-fullscreen:not(.no-image) .image-rotate-toggle{display:grid!important;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 66px);z-index:2147483001;width:44px;height:44px;min-height:44px!important;padding:0!important;border-radius:12px;background:#202127;border:1px solid #ffffff66;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.55);place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
-#imageCanvas .image-rotate-toggle svg{width:22px;height:22px;display:block;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#imageCanvas.image-canvas-fullscreen.fs-rotated img#imagePreview{position:absolute!important;left:50%!important;top:50%!important;margin:0!important;width:var(--rot-w)!important;height:var(--rot-h)!important;flex:none}
-.model-panel{border:1px solid var(--line);background:#101116;border-radius:12px;padding:10px 12px;margin:10px 0}
-.model-panel .model-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600}
-.model-panel .badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid #ffffff30;white-space:nowrap}
-.model-panel[data-state=downloading] .badge,.model-panel[data-state=starting] .badge{color:var(--gold);border-color:#d6b46b88}
-.model-panel[data-state=ready] .badge{color:#7ddc9a;border-color:#7ddc9a77}
-.model-panel[data-state=error] .badge{color:#ff8a7a;border-color:#ff8a7a77}
-.model-panel[data-state=error] #modelDetail{color:#ffb3a8}
-.mbar{height:10px;border-radius:99px;background:#2a2b33;overflow:hidden;margin:8px 0;position:relative}
-.mbar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#f1d78c,#d3aa55);transition:width .15s linear}
-.mbar.indet>i{width:35%;position:absolute;top:0;left:0;animation:mslide 1.1s ease-in-out infinite}
-@keyframes mslide{0%{left:-35%}100%{left:100%}}
-.model-panel .row{margin-top:8px}
-.erase-busy{position:absolute;left:10px;right:10px;bottom:10px;z-index:11;pointer-events:none}
-.erase-busy-card{background:#0d0e12f0;border:1px solid #ffffff33;border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px #000a}
-#eraseBusyTitle{font-weight:700;font-size:14px}
-.erase-busy.err .erase-busy-card{border-color:#ff8a7a99}.erase-busy.err #eraseBusyTitle{color:#ff9d8f}.erase-busy.err .mbar>i{background:#ff8a7a}
-#eraseBusyDetail{margin-top:2px;color:var(--muted);font-size:12px;line-height:1.35}
-#imageCanvas.image-canvas-fullscreen .erase-busy{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:calc(env(safe-area-inset-left,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:2147483001}
-.image-fs-spacer{display:block;flex:0 0 auto;visibility:hidden;pointer-events:none}
-html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100%!important;min-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}body.image-canvas-fullscreen-open{position:fixed!important;top:var(--image-fullscreen-scroll-top,0px)!important;left:0!important;right:0!important;width:100%!important}
-.editor-page #stageBox{
-  position:-webkit-sticky;
-  position:sticky;
-  top:calc(env(safe-area-inset-top, 0px) + 104px);
-  z-index:8;
-  align-self:start;
-  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
-}
-.editor-page #stage{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px)}
-@media(max-width:760px){
-  #imageSection .canvas{
-    top:calc(env(safe-area-inset-top, 0px) + 104px);
-    height:min(34vh,360px);
-    height:min(34dvh,360px);
-    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
-    min-height:180px;
-  }
-  .editor-page #stageBox{
-    top:calc(env(safe-area-inset-top, 0px) + 104px);
-    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px);
-    aspect-ratio:16/9;
-  }
-  .editor-page #stage{max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 64px)}
-}
+.image-rotate-toggle{position:absolute;top:10px;left:10px;z-index:12;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:10px;background:rgba(21,24,33,.88);border:1px solid var(--line);color:#fff;display:grid;place-items:center;cursor:pointer}
+.image-rotate-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
+/* ---- Toast & Modal ---- */
+#studioToast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--panel2);color:var(--text);border:1px solid var(--accent);padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.5);max-width:90vw}
+.studio-modal-backdrop{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+.studio-modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.studio-modal p{margin:0 0 16px;font-size:14px;color:var(--text)}
+
+#homeBtn{display:none}
+@media(max-width:900px){
+  .workspace{grid-template-columns:1fr}
+  #imageSection .canvas{position:relative;top:auto;height:min(40vh,360px);min-height:210px}
+}
+@media(max-width:760px){
+  main{padding:14px 12px 72px}
+  .home-quick-grid{grid-template-columns:1fr}
+  .home-project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .edit-types button{font-size:11.5px;padding:7px 8px}
+  .vtoolbar{overflow-x:auto;flex-wrap:nowrap}
+}
 </style>
-<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
-<header><div class="brand"><img src="icon.svg" alt=""><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
+<header><div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="#E5A93C"/></svg></div><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
-  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Your projects</h1></div></div>
+  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Creative Workspace</h1><p class="home-sub">Choose a studio to start creating or resume a saved project.</p></div></div>
   <div class="home-quick-grid">
-    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video editor</b><small>Open video projects</small></span><span class="quick-arrow">›</span></button>
-    <button class="quick-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image studio</b><small>Open image projects</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b><small>AI scene placement, live Auto Enhance, cutout &amp; filters</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video Studio</b><small>Multi-track timeline, transitions, text, audio &amp; export</small></span><span class="quick-arrow">›</span></button>
   </div>
   <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
   <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">No saved video projects yet. Save a finished project to see it here.</div></div>
@@ -326,23 +269,73 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 </section>
 <div id="editorPage" class="editor-page hidden">
 <section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
-<div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div>
+<div class="studio-bar"><div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div></div>
 
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="workspace">
-<div class="panel"><h2>Image workspace</h2>
-<div class="canvas" id="imageCanvas"><button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button><button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button><div class="placeholder" id="imagePlaceholder"><div class="glyph">✧</div><strong>Bring an image into your studio</strong><p>Upload from your device to begin</p></div><img id="imagePreview" class="hidden" alt="Image preview"><canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas><div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div></div>
-<div class="image-file-actions" role="group" aria-label="Image file actions"><button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button><button class="btn" id="resetBtn" type="button" disabled="">↺ Reset preview</button><button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete image</button></div>
-<div class="row image-history"><button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button><button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button></div><select id="filterSelect" style="display:none" aria-hidden="true" tabindex="-1" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select>
-<div class="edit-types" id="editTypeList" role="tablist" aria-label="Types of editing">
-<button class="btn" data-edit="remove-bg" type="button">Remove background</button>
-<button class="btn" data-edit="erase" type="button">Erase object</button>
-<button class="btn" data-edit="ai" type="button">AI creative assistant</button>
-<button class="btn" data-edit="filters" type="button">Colour filters</button>
-<button class="btn" data-edit="enhance" type="button">Auto enhance</button>
-<button class="btn" data-edit="resize" type="button">Resize &amp; Format</button>
-<button class="btn" data-edit="beat" type="button">Beat maker</button>
-</div><div class="edit-panel hidden" id="panel-remove-bg"><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div><div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div><div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div></div><div class="edit-panel hidden" id="panel-erase"><div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div><div id="eraseTools" class="erase-tools hidden">
+<div class="panel">
+  <h2>Image preview</h2>
+  <div class="canvas" id="imageCanvas">
+    <button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+    <button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button>
+    <div class="placeholder" id="imagePlaceholder"><div class="glyph">✦</div><strong>Bring an image into your studio</strong><p>Upload a photo or generate one with AI</p></div>
+    <img id="imagePreview" class="hidden" alt="Image preview">
+    <canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas>
+    <div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div>
+  </div>
+  <div class="image-file-actions" role="group" aria-label="Image file actions">
+    <button class="btn gold" id="uploadBtn" type="button">＋ Upload image</button>
+    <button class="btn" id="resetBtn" type="button" disabled="">↺ Reset</button>
+    <button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete</button>
+  </div>
+  <div class="row image-history">
+    <button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button>
+    <button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button>
+    <button class="btn sm gold" id="saveImageBtn" type="button">💾 Save</button>
+    <button class="btn sm" id="downloadImageBtn" type="button">⬇ Download</button>
+  </div>
+  <select id="filterSelect" style="display:none" aria-hidden="true" tabindex="-1" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select>
+  <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
+  <div class="status" id="bgStatus" aria-live="polite">Upload an image or choose a tool tab on the right to begin.</div>
+  <input type="file" id="imageInput" accept="image/*" hidden="">
+</div>
+
+<div class="panel" id="imageInspector">
+  <div class="edit-types" id="editTypeList" role="tablist" aria-label="Image editing tools">
+    <button data-edit="ai" type="button" class="active">✦ AI Assistant</button>
+    <button data-edit="enhance" type="button">⚡ Auto Enhance</button>
+    <button data-edit="remove-bg" type="button">✂ Remove BG</button>
+    <button data-edit="erase" type="button">✎ Erase</button>
+    <button data-edit="filters" type="button">◐ Filters</button>
+    <button data-edit="resize" type="button">⤢ Resize</button>
+    <button data-edit="beat" type="button">♫ Beat Maker</button>
+  </div>
+  <div class="small hidden" id="editTypeHint">Showing: ai</div>
+  <div class="edit-panel" id="panel-ai"><h2>AI creative assistant</h2>
+<div class="field"><label>Hugging Face Token (free) — <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline">Get free token</a></label><div class="row" style="gap:6px"><input type="password" id="hfTokenInput" placeholder="Paste free hf_... token (Inference Providers)" autocomplete="off" style="flex:1"><button class="btn sm" id="hfTokenToggle" type="button">Show</button></div></div>
+<div class="field"><label>Describe what you want to create or how to place your subject</label><textarea id="prompt" placeholder="e.g. A sunset over Table Mountain in golden hour light — or with Replace background ticked: Place this couple sitting on a classic red motorbike along a coastal road, realistic scale and lighting"></textarea></div>
+<label class="chk" for="aiReplaceBg"><input type="checkbox" id="aiReplaceBg"> Replace background on current image (AI scene placement, pose &amp; scaling)</label>
+<div class="g2">
+  <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Replace background</option><option>Restyle image</option><option>Remove background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
+  <div class="field"><label>AI model (Hugging Face)</label><select id="aiModel"><option value="auto">Auto (Best HF Model for Task)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (Person Placement &amp; Editing)</option><option value="Qwen/Qwen-Image-Edit">Qwen Image Edit (Pose, Scene &amp; Identity)</option><option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (Text-to-Image)</option><option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (Fast Text-to-Image)</option><option value="Qwen/Qwen-Image">Qwen Image (Text-to-Image)</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
+</div>
+<div class="g2">
+  <div class="field"><label>Inference Provider</label><select id="aiProvider"><option value="auto">Auto (Recommended)</option><option value="fal-ai">fal-ai</option><option value="replicate">Replicate</option><option value="wavespeed">WaveSpeedAI</option><option value="hf-inference">HF Inference</option></select></div>
+  <div class="field"><label>Output aspect ratio</label><select id="aiAspect"><option value="auto">Auto (match image or 4:3)</option><option value="1:1">Square (1:1)</option><option value="4:3">Photo Landscape (4:3)</option><option value="3:4">Photo Portrait (3:4)</option><option value="16:9">Widescreen (16:9)</option><option value="9:16">Vertical / Story (9:16)</option></select></div>
+</div>
+<button class="btn gold" id="generateBtn" style="width:100%">Run AI creative assistant</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
+<div class="progress hidden" id="aiProgress"><i id="aiProgressBar"></i></div>
+<div class="notice">Powered by <b>Hugging Face Inference Providers</b> (<b>FLUX.1-Kontext-dev</b> &amp; <b>Qwen-Image-Edit</b> for placing/re-posing people to sit, stand, or lay on objects; <b>FLUX.1</b> &amp; <b>Qwen-Image</b> for text-to-image). Uses your free Hugging Face token with Inference Providers permission.</div>
+<div class="status" id="aiStatus" aria-live="polite"></div></div>
+  <div class="edit-panel hidden" id="panel-enhance">
+<h3>Auto enhance</h3><p class="small">Live on-device Smart HDR: histogram auto-levels, white balance, S-curve contrast, skin-safe vibrance &amp; edge clarity. Adjust sliders to preview live.</p>
+<div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
+<div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
+<div class="row"><button class="btn gold" id="enhanceApplyBtn" type="button">Auto enhance image</button><button class="btn" id="enhanceCompareBtn" type="button">Before / After</button><button class="btn" id="enhanceResetBtn" type="button">Reset</button></div>
+<div class="status" id="enhanceStatus" aria-live="polite"></div>
+</div>
+  <div class="edit-panel hidden" id="panel-remove-bg"><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div><div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div><div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div></div>
+  <div class="edit-panel hidden" id="panel-erase"><div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div><div id="eraseTools" class="erase-tools hidden">
   <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="lama-hq">Best quality — LaMa AI (about 208 MB, downloaded once)</option><option value="lama-light">Lighter — LaMa AI for phones (about 62 MB)</option><option value="telea">Quick fill — small objects (no AI)</option></select></div>
   <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use quick fill instead</button></div></div>
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
@@ -350,8 +343,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
   <div class="small" id="eraseStatus" aria-live="polite">Paint over the unwanted object, or tap a similarly coloured connected area. Processing stays on this device.</div>
 </div></div>
-<div class="small" id="editTypeHint">Choose a type of editing above. Only its settings will show.</div>
-<div class="edit-panel hidden" id="panel-filters">
+  <div class="edit-panel hidden" id="panel-filters">
 <h3>Colour filters</h3><p class="small">Tap a filter to preview it live on your image. Apply keeps it, Original cancels.</p>
 <div class="filter-grid" id="filterGrid"><button class="btn" type="button">Original</button><button class="btn" type="button">Warm</button><button class="btn" type="button">Cool</button><button class="btn" type="button">Mono</button><button class="btn" type="button">Vivid</button><button class="btn" type="button">Vintage</button><button class="btn" type="button">Noir</button><button class="btn" type="button">Sepia</button><button class="btn" type="button">Fade</button><button class="btn" type="button">Sunset</button><button class="btn" type="button">Cold</button><button class="btn" type="button">Portrait</button></div>
 <div class="field"><label>Brightness <span id="fBrightLbl">100%</span></label><input type="range" id="fBright" min="50" max="150" value="100"></div>
@@ -361,14 +353,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="row"><button class="btn gold" id="filterApplyBtn" type="button">Apply filter</button><button class="btn" id="filterResetBtn" type="button">Original</button></div>
 <div class="status" id="filterStatus" aria-live="polite"></div>
 </div>
-<div class="edit-panel hidden" id="panel-enhance">
-<h3>Auto enhance</h3><p class="small">On-device correction: histogram auto-levels, grey-world white balance, S-curve contrast, vibrance, gentle sharpen. Nothing is uploaded.</p>
-<div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
-<div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
-<div class="row"><button class="btn gold" id="enhanceApplyBtn" type="button">Auto enhance image</button></div>
-<div class="status" id="enhanceStatus" aria-live="polite"></div>
-</div>
-<div class="edit-panel hidden" id="panel-resize">
+  <div class="edit-panel hidden" id="panel-resize">
 <h3>Resize and Format</h3><p class="small">Same scale on both sides, so no stretching. PNG keeps transparency; JPEG/WebP use quality.</p>
 <div class="field"><label>Width (px)</label><input type="number" id="resizeW" min="16" max="8000" value="1024"></div>
 <div class="field"><label>Height (px)</label><input type="number" id="resizeH" min="16" max="8000" value="1024"></div>
@@ -379,7 +364,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="row"><button class="btn gold" id="resizeApplyBtn" type="button">Apply resize</button><button class="btn" id="resizeDownloadBtn" type="button">Download resized</button></div>
 <div class="status" id="resizeStatus" aria-live="polite"></div>
 </div>
-<div class="edit-panel hidden" id="panel-beat">
+  <div class="edit-panel hidden" id="panel-beat">
 <h3>Beat maker</h3><p class="small">Preloaded royalty-free loops are generated on-device by the music engine - no download, no copyrighted song. Pick a track, pick a dance, press Play. The image dances in the preview. Record saves a dancing video.</p>
 <div class="field"><label>Preloaded music</label><select id="beatTrack"><option value="dance">Dance - 128 BPM</option><option value="hiphop">Hip-hop - 90 BPM</option><option value="chill">Chill - 80 BPM</option><option value="afro">Afrobeat - 105 BPM</option><option value="gospel">Gospel groove - 100 BPM</option></select></div>
 <div class="field"><label><input type="checkbox" id="beatBlink"> Blink on/off with the rhythm — image blinks off and on with the beat</label></div>
@@ -388,30 +373,7 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 <div class="row"><button class="btn gold" id="beatPlayBtn" type="button">Play and dance</button><button class="btn" id="beatStopBtn" type="button">Stop</button><button class="btn" id="beatRecordBtn" type="button">Record 10s video</button></div>
 <div class="status" id="beatStatus" aria-live="polite">Stopped.</div>
 </div>
-
-
-
-
-
-<div class="row"><button class="btn gold" id="saveImageBtn">💾 Save image</button><button class="btn" id="downloadImageBtn">⬇ Download image</button></div>
-<div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
-<div class="status" id="bgStatus" aria-live="polite">Background removal runs on your device. First use downloads the free AI model; no image is uploaded. Quick mode works instantly on plain backgrounds.</div>
-<input type="file" id="imageInput" accept="image/*" hidden="">
-
-
 </div>
-<div class="panel edit-panel hidden" id="panel-ai"><h2>AI creative assistant</h2>
-<div class="field"><label>Describe what you want to create or how to place your subject</label><textarea id="prompt" placeholder="e.g. A sunset over Table Mountain in golden hour light — or with Replace background ticked: Place this couple riding on a classic red motorbike along a coastal road, realistic scale and lighting"></textarea></div>
-<label class="chk" for="aiReplaceBg"><input type="checkbox" id="aiReplaceBg"> Replace background on current image (AI scene placement &amp; scaling)</label>
-<div class="g2">
-  <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Replace background</option><option>Restyle image</option><option>Remove background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
-  <div class="field"><label>AI model (free)</label><select id="aiModel"><option value="auto">Auto (Best Free AI)</option><option value="google/gemini-3-pro-image">Nano Banana Pro (Gemini 3 Pro)</option><option value="openai/gpt-image-2.6-flare">GPT Image 2.6</option><option value="black-forest-labs/flux-2-pro">FLUX.2 Pro</option><option value="x-ai/grok-imagine-image-2.0">Grok Imagine 2.0</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
-</div>
-<div class="field"><label>Output aspect ratio</label><select id="aiAspect"><option value="auto">Auto (match image or 4:3)</option><option value="1:1">Square (1:1)</option><option value="4:3">Photo Landscape (4:3)</option><option value="3:4">Photo Portrait (3:4)</option><option value="16:9">Widescreen (16:9)</option><option value="9:16">Vertical / Story (9:16)</option></select></div>
-<button class="btn gold" id="generateBtn" style="width:100%">Run AI creative assistant</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="progress hidden" id="aiProgress"><i id="aiProgressBar"></i></div>
-<div class="notice">Powered by Puter.js Free AI (Nano Banana Pro, GPT Image 2.6, FLUX.2 Pro, Grok Imagine 2.0) — no API key needed. Tick <b>Replace background</b> to place your existing subject naturally into any new scene (e.g. on a motorbike or horse) with realistic scaling, perspective, lighting, and shadows.</div>
-<div class="status" id="aiStatus" aria-live="polite"></div></div>
 </section>
 
 <!-- ================= VIDEO ================= -->
@@ -529,6 +491,20 @@ html.image-viewport-fullscreen-open,body.image-canvas-fullscreen-open{height:100
 
 <script>
 'use strict';
+
+function studioToast(msg){
+  var el=document.getElementById('studioToast');
+  if(!el)return;
+  el.textContent=msg;el.classList.remove('hidden');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.add('hidden');},3200);
+}
+function studioConfirm(msg,onYes){
+  var m=document.getElementById('studioConfirmModal'),txt=document.getElementById('studioConfirmMsg');
+  if(!m||!txt){if(onYes)onYes();return;}
+  txt.textContent=msg;m.classList.remove('hidden');
+  document.getElementById('studioConfirmYes').onclick=function(){m.classList.add('hidden');if(onYes)onYes();};
+  document.getElementById('studioConfirmNo').onclick=function(){m.classList.add('hidden');};
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -572,7 +548,7 @@ async function renderHomeProjects(){
 }
 $('refreshProjectsBtn').onclick=renderProjects;
 renderHomeProjects();
-$('clearProjectsBtn').onclick=async()=>{if(confirm('Clear all projects?')){await clearProjects();renderProjects()}};
+$('clearProjectsBtn').onclick=async()=>{studioConfirm('Clear all projects?', async()=>{await clearProjects();renderProjects()})};
 $('backImage').onclick=()=>document.querySelector('[data-tab="image"]').click();
 
 /* =====================================================================
@@ -584,9 +560,17 @@ const bgBtn=$('removeBgBtn'),quickBtn=$('quickBgBtn'),bgStatus=$('bgStatus'),bgP
 
 function setPreview(blob){
   if(previewUrl)URL.revokeObjectURL(previewUrl);
-  currentBlob=blob;resetImageView();previewUrl=URL.createObjectURL(blob);
+  currentBlob=blob;window.currentBlob=blob;resetImageView();previewUrl=URL.createObjectURL(blob);
   preview.src=previewUrl;preview.classList.remove('hidden');ph.classList.add('hidden');
 }
+window.setPreview=setPreview;
+window.setProcessedBlob=function(blob){
+  processedBlob=blob;window.processedBlob=blob;
+  if(downloadPng)downloadPng.disabled=!blob;
+  if($('refineBgBtn'))$('refineBgBtn').disabled=!blob;
+  if($('edgeFeather'))$('edgeFeather').disabled=!blob;
+};
+window.getProcessedBlob=function(){return processedBlob};
 
 /* Lightweight image-canvas gestures: one-finger pan and two-finger pinch zoom.
    CSS transforms keep the source pixels untouched; the erase-selection tool owns gestures while active. */
@@ -943,8 +927,8 @@ async function imageToBlob(){
   ctx.drawImage(bmp,0,0);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
-$('downloadImageBtn').onclick=async()=>{if(!currentBlob){alert('Upload an image first.');return}const b=await imageToBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vision-ai-studio-image.png';a.click()};
-$('saveImageBtn').onclick=async()=>{if(!currentBlob){alert('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);bgStatus.textContent='Image saved to Projects (on this device).';$('aiStatus').textContent='Image saved to Projects (on this device).'}catch(e){alert('Could not save image: '+e.message)}};
+$('downloadImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an image first.');return}const b=await imageToBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vision-ai-studio-image.png';a.click()};
+$('saveImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);bgStatus.textContent='Image saved to Projects (on this device).';$('aiStatus').textContent='Image saved to Projects (on this device).'}catch(e){studioToast('Could not save image: '+e.message)}};
 
 /* Free, on-device object selection and lightweight inpainting. No paid API or image upload. */
 const eraseOverlay=$('eraseOverlay');let eraseMaskCtx=null,eraseSourceCanvas=null,eraseMode='brush',eraseActive=false,erasePointer=null,eraseHasSelection=false;
@@ -1308,7 +1292,7 @@ $('eraseApplyBtn').onclick=async()=>{
 };
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
-/* ---------- AI Creative Assistant (Puter.js Free AI — Text-to-Image & Scene/Background Replacement) ---------- */
+/* ---------- AI Creative Assistant (Hugging Face Inference Providers — Text-to-Image & Pose/Scene Placement) ---------- */
 function syncReplaceBgCheckbox(){
   const wf=$('workflow'),chk=$('aiReplaceBg');
   if(!wf||!chk)return;
@@ -1321,6 +1305,23 @@ $('aiReplaceBg')?.addEventListener('change',e=>{
 $('workflow')?.addEventListener('change',syncReplaceBgCheckbox);
 syncReplaceBgCheckbox();
 
+(function initHfTokenField(){
+  const inp=$('hfTokenInput'),tog=$('hfTokenToggle');
+  if(!inp)return;
+  try{
+    const saved=localStorage.getItem('vision_hf_token');
+    if(saved)inp.value=saved;
+  }catch(_){}
+  inp.addEventListener('input',()=>{
+    try{localStorage.setItem('vision_hf_token',inp.value.trim());}catch(_){}
+  });
+  tog?.addEventListener('click',()=>{
+    const isPw=inp.type==='password';
+    inp.type=isPw?'text':'password';
+    tog.textContent=isPw?'Hide':'Show';
+  });
+})();
+
 function setAiBusy(on,pct,msg){
   const prog=$('aiProgress'),bar=$('aiProgressBar'),btn=$('generateBtn'),st=$('aiStatus');
   if(btn)btn.disabled=!!on;
@@ -1332,47 +1333,40 @@ function setAiBusy(on,pct,msg){
   if(msg!=null&&st)st.textContent=msg;
 }
 
-async function ensurePuterLoaded(){
-  if(window.puter?.ai?.txt2img)return window.puter;
-  await loadScriptOnce('https://js.puter.com/v2/',()=>!!(window.puter&&window.puter.ai&&window.puter.ai.txt2img));
-  if(!window.puter?.ai?.txt2img)throw new Error('Puter AI SDK could not be loaded. Check your internet connection.');
-  return window.puter;
+let _hfInferenceMod=null;
+async function ensureHfInferenceClient(){
+  const tok=($('hfTokenInput')?.value||'').trim();
+  if(!tok){
+    $('hfTokenInput')?.focus();
+    throw new Error('Paste your free Hugging Face token (hf_...) above first. Create one at huggingface.co/settings/tokens with Inference Providers permission.');
+  }
+  if(!_hfInferenceMod){
+    const urls=['https://esm.sh/@huggingface/inference','https://cdn.jsdelivr.net/npm/@huggingface/inference/+esm'];
+    let lastErr=null;
+    for(const u of urls){
+      try{_hfInferenceMod=await import(u);if(_hfInferenceMod?.InferenceClient)break;}catch(e){lastErr=e;}
+    }
+    if(!_hfInferenceMod?.InferenceClient)throw new Error('Could not load @huggingface/inference SDK: '+((lastErr&&lastErr.message)||'network error'));
+  }
+  return new _hfInferenceMod.InferenceClient(tok);
 }
 
-async function imgElementToBlob(imgEl){
-  if(!imgEl||!imgEl.src)throw new Error('AI returned an empty image.');
-  if(imgEl.src.startsWith('data:')){
-    const r=await fetch(imgEl.src);
+async function hfResultToBlob(res){
+  if(res instanceof Blob)return res;
+  if(typeof res==='string'){
+    const r=await fetch(res);
+    if(!r.ok)throw new Error('Failed to fetch generated image ('+r.status+')');
     return await r.blob();
   }
-  // Try direct fetch first (works when CORS allows, preserves full resolution)
-  try{
-    const r=await fetch(imgEl.src,{mode:'cors'});
-    if(r.ok){
-      const b=await r.blob();
-      if(b&&b.size>1024)return b;
-    }
-  }catch(_){}
-  // Fallback: draw the returned HTMLImageElement onto a canvas
-  return await new Promise((resolve,reject)=>{
-    const finish=()=>{
-      try{
-        const c=document.createElement('canvas');
-        c.width=imgEl.naturalWidth||imgEl.width||1024;
-        c.height=imgEl.naturalHeight||imgEl.height||768;
-        c.getContext('2d').drawImage(imgEl,0,0,c.width,c.height);
-        c.toBlob(b=>b?resolve(b):reject(new Error('Could not encode generated image.')),'image/png');
-      }catch(err){reject(err)}
-    };
-    if(imgEl.complete&&imgEl.naturalWidth>0)finish();
-    else{
-      imgEl.onload=finish;
-      imgEl.onerror=()=>reject(new Error('Generated image failed to load.'));
-    }
-  });
+  if(res&&typeof res==='object'&&res.url){
+    const r=await fetch(res.url);
+    if(!r.ok)throw new Error('Failed to fetch generated image ('+r.status+')');
+    return await r.blob();
+  }
+  throw new Error('Hugging Face returned an unexpected image format.');
 }
 
-async function prepareInputImageBlob(blob,maxSide=1600){
+async function prepareInputImageBlob(blob,maxSide=1400){
   const bmp=await createImageBitmap(blob);
   const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
   const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
@@ -1396,41 +1390,89 @@ async function getDesiredAspect(inputBlob){
   }catch(_){return '4:3'}
 }
 
-function getModelCandidates(taskKind){
-  const sel=$('aiModel')?.value||'auto';
-  if(sel!=='auto')return [sel];
-  // Auto mode picks the strongest free models for each task
-  if(taskKind==='edit'){
-    return ['google/gemini-3-pro-image','openai/gpt-image-2.6-flare','black-forest-labs/flux-2-pro'];
+function aspectToDimensions(aspect){
+  switch(aspect){
+    case '1:1': return {width:1024,height:1024};
+    case '3:4': return {width:768,height:1024};
+    case '16:9': return {width:1280,height:720};
+    case '9:16': return {width:720,height:1280};
+    case '4:3':
+    default: return {width:1024,height:768};
   }
-  return ['openai/gpt-image-2.6-flare','google/gemini-3-pro-image','black-forest-labs/flux-2-pro'];
 }
 
-async function runPuterTxt2Img(promptText,opts={}){
-  const puter=await ensurePuterLoaded();
-  const models=opts.models||getModelCandidates(opts.input_image?'edit':'gen');
+function getHfModelCandidates(taskKind){
+  const sel=$('aiModel')?.value||'auto';
+  if(sel!=='auto')return [sel];
+  if(taskKind==='edit'){
+    return ['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit'];
+  }
+  return ['black-forest-labs/FLUX.1-schnell','black-forest-labs/FLUX.1-dev','Qwen/Qwen-Image','stabilityai/stable-diffusion-xl-base-1.0'];
+}
+
+async function runHfTextToImage(promptText,opts={}){
+  const client=await ensureHfInferenceClient();
+  const provider=$('aiProvider')?.value||'auto';
+  const models=opts.models||getHfModelCandidates('gen');
+  const dims=aspectToDimensions(opts.aspect_ratio||'4:3');
   let lastErr=null;
   for(const model of models){
     try{
-      setAiBusy(true,null,'Generating with '+model.split('/').pop()+'…');
-      const req={model};
-      if(opts.aspect_ratio)req.aspect_ratio=opts.aspect_ratio;
-      if(opts.input_image){
-        req.input_image=opts.input_image;
-        req.input_image_mime_type='image/png';
-      }
-      if(model.includes('gpt-image'))req.quality='high';
-      if(model.includes('gemini-3-pro-image'))req.quality='2K';
-      const imgEl=await withTimeout(puter.ai.txt2img(promptText,req),120000,'AI generation timed out');
-      const blob=await imgElementToBlob(imgEl);
+      setAiBusy(true,null,'Generating with '+model.split('/').pop()+' ('+provider+')…');
+      const raw=await withTimeout(client.textToImage({
+        model,
+        provider,
+        inputs:promptText,
+        parameters:{width:dims.width,height:dims.height}
+      }),120000,'AI generation timed out');
+      const blob=await hfResultToBlob(raw);
       if(blob&&blob.size>2000)return {blob,model,source:'ai'};
     }catch(e){
       lastErr=e;
       const msg=(e&&e.message)||String(e);
-      if(/moderation|prompt_required/i.test(msg))throw new Error(msg);
+      if(/unauthorized|401|token|permission/i.test(msg))throw new Error('Hugging Face auth error: '+msg);
     }
   }
-  throw lastErr||new Error('All AI models failed.');
+  throw lastErr||new Error('All Hugging Face text-to-image models failed.');
+}
+
+async function runHfImageToImage(promptText,inputBlob,opts={}){
+  const client=await ensureHfInferenceClient();
+  const provider=$('aiProvider')?.value||'auto';
+  const models=opts.models||getHfModelCandidates('edit');
+  let lastErr=null;
+  for(const model of models){
+    try{
+      setAiBusy(true,null,'Editing with '+model.split('/').pop()+' ('+provider+')…');
+      let raw;
+      try{
+        raw=await withTimeout(client.imageToImage({
+          model,
+          provider,
+          data:inputBlob,
+          parameters:{prompt:promptText}
+        }),120000,'AI image editing timed out');
+      }catch(schemaErr){
+        if(/inputs|required|validation/i.test(String(schemaErr?.message||schemaErr))){
+          raw=await withTimeout(client.imageToImage({
+            model,
+            provider,
+            inputs:inputBlob,
+            parameters:{prompt:promptText}
+          }),120000,'AI image editing timed out');
+        }else{
+          throw schemaErr;
+        }
+      }
+      const blob=await hfResultToBlob(raw);
+      if(blob&&blob.size>2000)return {blob,model,source:'ai'};
+    }catch(e){
+      lastErr=e;
+      const msg=(e&&e.message)||String(e);
+      if(/unauthorized|401|token|permission/i.test(msg))throw new Error('Hugging Face auth error: '+msg);
+    }
+  }
+  throw lastErr||new Error('All Hugging Face image-editing models failed.');
 }
 
 async function generatePromptImage(prompt){
@@ -1438,28 +1480,22 @@ async function generatePromptImage(prompt){
   const hasStyle=/\b(anime|cartoon|watercolor|oil painting|sketch|illustration|3d|render|pixel art|cyberpunk|comic|logo|vector|minimalist)\b/i.test(clean);
   const fullPrompt=hasStyle?clean:(clean+', high quality, detailed, natural lighting, sharp focus, balanced composition');
   const aspect_ratio=await getDesiredAspect(null);
-  try{
-    return await runPuterTxt2Img(fullPrompt,{aspect_ratio});
-  }catch(e){
-    const ill=await generateProceduralImage(clean);
-    return {blob:ill,source:'illustration',error:(e&&e.message)||String(e)};
-  }
+  return await runHfTextToImage(fullPrompt,{aspect_ratio});
 }
 
 async function replaceBackgroundWithAI(userPrompt,sourceBlob){
   const clean=String(userPrompt||'').trim();
-  if(!clean)throw new Error('Describe the new background or scene first (e.g. "couple riding on a red motorbike along a coastal road").');
-  const prep=await prepareInputImageBlob(sourceBlob,1600);
+  if(!clean)throw new Error('Describe the new background or how to pose/place the subject (e.g. "couple sitting on a red motorbike along a coastal road").');
+  const prep=await prepareInputImageBlob(sourceBlob,1400);
   const aspect_ratio=await getDesiredAspect(sourceBlob);
   const editPrompt=
     'Keep the exact people/subjects from the input image with their faces, expressions, hair, clothing, and identity faithfully preserved. '+
-    'Completely replace the original background and naturally place and integrate the subjects into this scene: '+clean+'. '+
-    'Ensure realistic human-to-object scaling, natural posture and contact (if seated on a vehicle, motorbike, horse, or furniture, position them naturally on it), '+
-    'matching perspective, accurate lighting, color harmony, and realistic cast shadows.';
+    'Completely replace the original background and naturally place and pose the subjects according to this instruction: '+clean+'. '+
+    'If the prompt asks the person to sit, stand, or lay on an object (like a motorbike, horse, chair, or beach), adapt their body posture, limb placement, and human-to-object scaling realistically, '+
+    'with matching perspective, natural lighting, and accurate cast shadows.';
   try{
-    return await runPuterTxt2Img(editPrompt,{input_image:prep.blob,aspect_ratio});
+    return await runHfImageToImage(editPrompt,prep.blob,{aspect_ratio});
   }catch(aiEditErr){
-    // Secondary fallback: if we have a transparent cutout (or can extract one on-device), generate the background and composite with realistic scaling
     let cutout=processedBlob;
     if(!cutout){
       try{
@@ -1472,7 +1508,7 @@ async function replaceBackgroundWithAI(userPrompt,sourceBlob){
     }
     if(cutout instanceof Blob){
       setAiBusy(true,null,'Generating new background scene…');
-      const bgRes=await runPuterTxt2Img('Photorealistic background scene: '+clean+', natural lighting, wide perspective, empty space in foreground for subject',{aspect_ratio});
+      const bgRes=await runHfTextToImage('Photorealistic background scene: '+clean+', natural lighting, wide perspective, empty space in foreground for subject',{aspect_ratio});
       const fgBmp=await createImageBitmap(cutout),bgBmp=await createImageBitmap(bgRes.blob);
       const c=document.createElement('canvas');c.width=bgBmp.width;c.height=bgBmp.height;
       const ctx=c.getContext('2d');ctx.drawImage(bgBmp,0,0);
@@ -1509,17 +1545,15 @@ $('generateBtn').onclick=async()=>{
 
   if(use==='Generate image'){
     if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
-    setAiBusy(true,null,'Starting AI image generation…');
+    setAiBusy(true,null,'Connecting to Hugging Face Inference Providers…');
     try{
       const res=await generatePromptImage(raw);
       pushImageUndo();
       originalFile=originalFile||new File([res.blob],'generated.png',{type:'image/png'});
-      processedBlob=null;
+      window.setProcessedBlob(null);
       setPreview(res.blob);
       imageHistoryButtons();
-      s.textContent=res.source==='ai'
-        ?'High-quality AI image created ('+(res.model||'AI')+'). Use Save / Download to keep it.'
-        :'Online AI unavailable ('+(res.error||'sign in or check connection')+') — showing on-device fallback illustration.';
+      s.textContent='AI image created ('+(res.model||'Hugging Face')+'). Use Save / Download to keep it.';
     }catch(e){s.textContent='Could not create image: '+((e&&e.message)||e)}
     finally{setAiBusy(false)}
     return;
@@ -1529,19 +1563,19 @@ $('generateBtn').onclick=async()=>{
 
   if(use==='Replace background'){
     if(!raw){
-      if(processedBlob&&$('bgColor').value){s.textContent='Background colour already applied. Type a scene description to generate an AI background & placement.';return}
-      s.textContent='Type the new background or scene (e.g. "couple riding on a red motorbike along a coastal road, realistic scaling").';return;
+      if(processedBlob&&$('bgColor').value){s.textContent='Background colour already applied. Type a scene or pose instruction to generate with AI.';return}
+      s.textContent='Type the new background or pose instruction (e.g. "couple sitting on a red motorbike along a coastal road").';return;
     }
-    setAiBusy(true,null,'Replacing background & positioning subject with AI…');
+    setAiBusy(true,null,'Replacing background & positioning subject via Hugging Face…');
     try{
       const res=await replaceBackgroundWithAI(raw,currentBlob);
       pushImageUndo();
-      processedBlob=null;
+      window.setProcessedBlob(res.blob);
       $('bgColor').value='';$('bgColor').dataset.prev='';
       $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
       setPreview(res.blob);
       imageHistoryButtons();
-      s.textContent='Background replaced & scene composed ('+(res.model||'AI')+'). Use Undo to revert or Save / Download to keep it.';
+      s.textContent='Background replaced & subject positioned ('+(res.model||'Hugging Face')+'). Use Undo to revert or Save / Download to keep it.';
     }catch(e){s.textContent='Background replacement failed: '+((e&&e.message)||e)}
     finally{setAiBusy(false)}
     return;
@@ -1549,15 +1583,14 @@ $('generateBtn').onclick=async()=>{
 
   if(use==='Restyle image'){
     if(raw){
-      setAiBusy(true,null,'Restyling image with AI…');
+      setAiBusy(true,null,'Restyling image via Hugging Face…');
       try{
-        const prep=await prepareInputImageBlob(currentBlob,1600);
-        const aspect_ratio=await getDesiredAspect(currentBlob);
-        const res=await runPuterTxt2Img('Restyle this image while keeping the composition and subjects intact: '+raw,{input_image:prep.blob,aspect_ratio});
-        pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+        const prep=await prepareInputImageBlob(currentBlob,1400);
+        const res=await runHfImageToImage('Restyle this image while keeping the composition and subjects intact: '+raw,prep.blob);
+        pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
         s.textContent='Restyled with AI ('+res.model+'). Use Undo to revert.';
         setAiBusy(false);return;
-      }catch(_){setAiBusy(false)}
+      }catch(e){setAiBusy(false);s.textContent='AI restyle failed ('+((e&&e.message)||e)+') — applying on-device filter.';}
     }
     const fs=$('filterSelect');
     const n=/mono|black and white|grayscale/.test(p)?'mono':/cool|blue|cold/.test(p)?'cool':'warm';
@@ -1565,12 +1598,11 @@ $('generateBtn').onclick=async()=>{
   }
 
   if(use==='Enhance / restore'){
-    setAiBusy(true,null,'Enhancing image with AI…');
+    setAiBusy(true,null,'Enhancing image via Hugging Face…');
     try{
-      const prep=await prepareInputImageBlob(currentBlob,1600);
-      const aspect_ratio=await getDesiredAspect(currentBlob);
-      const res=await runPuterTxt2Img('Enhance and restore this photo: sharpen details, natural balanced exposure, rich dynamic range, realistic colors, remove noise, preserve exact subjects and composition.'+(raw?' '+raw:''),{input_image:prep.blob,aspect_ratio});
-      pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+      const prep=await prepareInputImageBlob(currentBlob,1400);
+      const res=await runHfImageToImage('Enhance and restore this photo: sharpen details, natural balanced exposure, rich dynamic range, realistic colors, remove noise, preserve exact subjects and composition.'+(raw?' '+raw:''),prep.blob);
+      pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
       s.textContent='Enhanced with AI ('+res.model+'). Use Undo to revert.';
       setAiBusy(false);return;
     }catch(_){setAiBusy(false)}
@@ -1578,19 +1610,19 @@ $('generateBtn').onclick=async()=>{
   }
 
   if(use==='Expand image'){
-    setAiBusy(true,null,'Expanding scene with AI…');
+    setAiBusy(true,null,'Expanding scene via Hugging Face…');
     try{
-      const prep=await prepareInputImageBlob(currentBlob,1400);
-      const res=await runPuterTxt2Img('Outpaint and seamlessly expand the surrounding scene around this image with natural continuation of background, lighting, and perspective.'+(raw?' '+raw:''),{input_image:prep.blob,aspect_ratio:await getDesiredAspect(currentBlob)});
-      pushImageUndo();setPreview(res.blob);imageHistoryButtons();
+      const prep=await prepareInputImageBlob(currentBlob,1200);
+      const res=await runHfImageToImage('Outpaint and seamlessly expand the surrounding scene around this image with natural continuation of background, lighting, and perspective.'+(raw?' '+raw:''),prep.blob);
+      pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
       s.textContent='Scene expanded with AI ('+res.model+').';
       setAiBusy(false);return;
     }catch(_){setAiBusy(false)}
-    try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}
+    try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));window.setProcessedBlob(b);setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}
     return;
   }
 };
-$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){alert('Write a short description first.');return}if($('aiReplaceBg')?.checked){if(v.startsWith('Place the subject'))return;p.value='Place the subject naturally into '+v+' with accurate human-to-object scaling, natural posture, realistic perspective, matching lighting, and soft ground shadows.';return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality, photorealistic image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, sharp focus.'};
+$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){studioToast('Write a short description first.');return}if($('aiReplaceBg')?.checked){if(v.startsWith('Place the subject'))return;p.value='Place the subject naturally into '+v+' with accurate human-to-object scaling, natural posture (sitting, standing, or resting naturally), realistic perspective, matching lighting, and soft ground shadows.';return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality, photorealistic image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, sharp focus.'};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
@@ -2181,7 +2213,7 @@ $('exportSave').onclick=()=>doExport(true);
 window.addEventListener('resize',()=>{if(!$('videoSection').classList.contains('hidden'))renderTL()});
 
 /* ----- share / service worker ----- */
-$('shareBtn').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Vision AI Studio',text:'My creative workspace'})}catch(e){}}else alert('Use your browser menu to share this app.')};
+$('shareBtn').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Vision AI Studio',text:'My creative workspace'})}catch(e){}}else studioToast('Use your browser menu to share this app.')};
 /* ---- Crash/close recovery: lightweight project state + source blobs in IndexedDB ---- */
 let autosaveTimer=0,autosaveBusy=false,autosavePending=false,lastAutosaveAt=0;
 function serialClip(c){return {...c,url:null,el:null,node:null,gain:null,file:c.file||null};}
@@ -2215,12 +2247,34 @@ function $(id){return document.getElementById(id)}
 function getBlob(){ try{ if(window.currentBlob) return window.currentBlob; }catch(e){} try{ if(typeof currentBlob!=='undefined'&&currentBlob) return currentBlob; }catch(e){} return null; } // FIX: top-level 'let currentBlob' is NOT window.currentBlob — the old code always saw 'no image'
 var panels={}, resizeAspect=1;
 function hideAll(){Object.keys(panels).forEach(function(k){if(panels[k])panels[k].classList.add('hidden')})}
+var enhanceSession={baseBlob:null,liveUrl:null,origUrl:null,applied:false,comparing:false,timer:null,seq:0,active:false,liveHandler:null};
+function restoreEnhanceBase(){
+  if(enhanceSession.timer){clearTimeout(enhanceSession.timer);enhanceSession.timer=null;}
+  if(enhanceSession.liveUrl){URL.revokeObjectURL(enhanceSession.liveUrl);enhanceSession.liveUrl=null;}
+  if(enhanceSession.origUrl){URL.revokeObjectURL(enhanceSession.origUrl);enhanceSession.origUrl=null;}
+  if(enhanceSession.active&&!enhanceSession.applied&&enhanceSession.baseBlob&&window.setPreview){
+    window.setPreview(enhanceSession.baseBlob);
+  }
+  enhanceSession.active=false;
+  enhanceSession.comparing=false;
+}
 function showEdit(name){
+  if(enhanceSession.active&&name!=='enhance') restoreEnhanceBase();
   hideAll();
   document.querySelectorAll('#editTypeList button').forEach(function(b){b.classList.toggle('active', b.dataset.edit===name)});
   if(panels[name]) panels[name].classList.remove('hidden');
   var hint=$('editTypeHint'); if(hint) hint.textContent='Showing: '+name;
   if(name==='resize' && getBlob()){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; resizeAspect=img.naturalWidth/img.naturalHeight; } }catch(e){} }
+  if(name==='enhance'){
+    var b=getBlob();
+    enhanceSession.baseBlob=b;
+    enhanceSession.applied=false;
+    enhanceSession.comparing=false;
+    enhanceSession.active=true;
+    var cmp=$('enhanceCompareBtn'); if(cmp) cmp.textContent='Before / After';
+    if(b&&enhanceSession.liveHandler) enhanceSession.liveHandler(0);
+    else if($('enhanceStatus')) $('enhanceStatus').textContent='Upload or generate an image first to see live auto enhancement.';
+  }
 }
 window.showEditPanel=showEdit;
 document.addEventListener('DOMContentLoaded', function(){
@@ -2238,9 +2292,9 @@ document.addEventListener('DOMContentLoaded', function(){
   var list=$('editTypeList');
   if(removeRow){ panelRemove.appendChild(removeRow); if(refineRow) panelRemove.appendChild(refineRow); if(bgColorField) panelRemove.appendChild(bgColorField); } // Save stays outside all panels so it is always visible
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
-  if(list){ list.after(panelErase); list.after(panelRemove); }
+  // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['ai']=$('panel-ai'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat');
+  panels['ai']=$('panel-ai'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat'); showEdit('ai');
   if(filterField) filterField.classList.add('hidden');
   document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
   // ---- Colour filters ----
@@ -2302,194 +2356,250 @@ document.addEventListener('DOMContentLoaded', function(){
       else { x.drawImage(bmp,0,0); var im=x.getImageData(0,0,c.width,c.height); applyCssFilterPixels(im, fStr); x.putImageData(im,0,0); }
       bmp.close&&bmp.close();
       var out=await new Promise(function(r){ c.toBlob(r,'image/png'); }); if(!out) throw new Error('encode failed');
-      if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
+      if(window.pushImageUndo) window.pushImageUndo(); if(window.setProcessedBlob) window.setProcessedBlob(out); else window.processedBlob=out; if(window.setPreview) window.setPreview(out);
       curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg';
       var pv=$('imagePreview'); if(pv) pv.style.filter='none'; $('filterStatus').textContent='Filter applied. Use Undo to revert.';
     }catch(e){ $('filterStatus').textContent='Filter failed: '+e.message; }
   });
   $('filterResetBtn').addEventListener('click', function(){ curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg'; previewFilter(); $('filterStatus').textContent='Back to original preview.'; });
-  // ---- Auto enhance (iPhone-class Smart HDR / Photonic Engine: O(N) histogram, local tone mapping, luminance-preserving curves, smart AWB, skin-safe vibrance, noise-gated clarity) ----
+  // ---- Live Auto Enhance (Smart HDR: histogram auto-levels, AWB, local tone mapping, filmic S-curve, skin-safe vibrance, clarity) ----
+  async function runSmartHdrEnhance(sourceBlob, look, strength, maxSide){
+    var bmp=await createImageBitmap(sourceBlob);
+    var scale=maxSide>0?Math.min(1, maxSide/Math.max(bmp.width,bmp.height)):1;
+    var W=Math.max(1,Math.round(bmp.width*scale)), H=Math.max(1,Math.round(bmp.height*scale));
+    var c=document.createElement('canvas'); c.width=W; c.height=H;
+    var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0,W,H);
+    bmp.close&&bmp.close();
+    var img=x.getImageData(0,0,W,H), d=img.data, N=W*H;
+    var isPortrait=(look==='portrait'), isScene=(look==='scene');
+
+    var hist=new Int32Array(256), visCount=0, lumSum=0;
+    var wbR=0, wbG=0, wbB=0, wbW=0;
+    for(var i=0;i<d.length;i+=4){
+      if(d[i+3]<16) continue;
+      var r0=d[i], g0=d[i+1], b0=d[i+2];
+      var y=0.2126*r0+0.7152*g0+0.0722*b0;
+      hist[Math.min(255,y|0)]++; visCount++; lumSum+=y;
+      var mx0=Math.max(r0,g0,b0), mn0=Math.min(r0,g0,b0);
+      if(y>35 && y<245){
+        var sat0=mx0>0?(mx0-mn0)/mx0:0;
+        var w0=(1-sat0*0.85)*(y/255);
+        wbR+=r0*w0; wbG+=g0*w0; wbB+=b0*w0; wbW+=w0;
+      }
+    }
+    if(!visCount) throw new Error('Image has no visible pixels.');
+    var mean=lumSum/visCount;
+    var loTarget=visCount*0.003, hiTarget=visCount*0.997, acc=0, lo=0, hi=255, foundLo=false;
+    for(var b=0;b<256;b++){
+      acc+=hist[b];
+      if(!foundLo && acc>=loTarget){ lo=b; foundLo=true; }
+      if(acc>=hiTarget){ hi=b; break; }
+    }
+    lo=Math.min(lo, 48);
+    if(hi-lo<16){ lo=0; hi=255; }
+    var invSpan=255/(hi-lo);
+
+    var gainR=1, gainG=1, gainB=1;
+    if(wbW>0){
+      var ar=wbR/wbW, ag=wbG/wbW, ab=wbB/wbW, gAvg=(ar+ag+ab)/3;
+      var awbAmt=(isPortrait?0.28:0.35)*strength;
+      gainR=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ar,1)-1)));
+      gainG=Math.max(0.92,Math.min(1.08, 1+awbAmt*(gAvg/Math.max(ag,1)-1)));
+      gainB=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ab,1)-1)));
+    }
+
+    var pw=Math.max(16, Math.min(160, Math.round(W*0.12))), ph=Math.max(16, Math.min(160, Math.round(H*0.12)));
+    var localA=new Float32Array(pw*ph), localB=new Float32Array(pw*ph);
+    for(var py=0;py<ph;py++){
+      var sy=Math.min(H-1, Math.floor((py+0.5)*H/ph));
+      for(var px=0;px<pw;px++){
+        var sx=Math.min(W-1, Math.floor((px+0.5)*W/pw)), idx=(sy*W+sx)*4;
+        localA[py*pw+px]=(0.2126*d[idx]+0.7152*d[idx+1]+0.0722*d[idx+2])/255;
+      }
+    }
+    var br=Math.max(2, Math.round(Math.max(pw,ph)*0.04));
+    for(var pass=0;pass<2;pass++){
+      for(var py=0;py<ph;py++){
+        var row=py*pw;
+        for(var px=0;px<pw;px++){
+          var s=0, cnt=0;
+          for(var dx=-br;dx<=br;dx++){ var xx=Math.min(pw-1,Math.max(0,px+dx)); s+=localA[row+xx]; cnt++; }
+          localB[row+px]=s/cnt;
+        }
+      }
+      for(var px=0;px<pw;px++){
+        for(var py=0;py<ph;py++){
+          var s=0, cnt=0;
+          for(var dy=-br;dy<=br;dy++){ var yy=Math.min(ph-1,Math.max(0,py+dy)); s+=localB[yy*pw+px]; cnt++; }
+          localA[py*pw+px]=s/cnt;
+        }
+      }
+    }
+
+    var targetMean = isPortrait ? 124 : (isScene ? 120 : 122);
+    var expDelta = Math.max(-0.12, Math.min(0.18, (targetMean - mean)/255 * 0.55)) * strength;
+    var brilliance = (isPortrait ? 0.08 : (isScene ? 0.14 : 0.11)) * strength;
+    var sCurveAmt = (isPortrait ? 0.14 : (isScene ? 0.24 : 0.19)) * strength;
+    var shAmt = (isPortrait ? 0.22 : 0.28) * strength;
+    var hiAmt = (isPortrait ? 0.20 : 0.28) * strength;
+    var vibAmt = (isPortrait ? 0.26 : (isScene ? 0.42 : 0.34)) * strength;
+
+    var sxScale=(pw-1)/Math.max(1,W-1), syScale=(ph-1)/Math.max(1,H-1);
+    for(var py=0;py<H;py++){
+      var fy=py*syScale, y0=fy|0, y1=Math.min(ph-1,y0+1), ty=fy-y0;
+      var r0Off=y0*pw, r1Off=y1*pw;
+      for(var px=0;px<W;px++){
+        var k=(py*W+px)*4;
+        if(d[k+3]<8) continue;
+        var r=(d[k]-lo)*invSpan, g=(d[k+1]-lo)*invSpan, b=(d[k+2]-lo)*invSpan;
+        r=Math.max(0,Math.min(255, r*gainR));
+        g=Math.max(0,Math.min(255, g*gainG));
+        b=Math.max(0,Math.min(255, b*gainB));
+
+        var lOld=(0.2126*r+0.7152*g+0.0722*b)/255;
+        if(lOld>0.002){
+          var fx=px*sxScale, x0=fx|0, x1=Math.min(pw-1,x0+1), tx=fx-x0;
+          var locL=(localA[r0Off+x0]*(1-tx)+localA[r0Off+x1]*tx)*(1-ty)+(localA[r1Off+x0]*(1-tx)+localA[r1Off+x1]*tx)*ty;
+          var l=lOld;
+          l += expDelta * Math.sin(Math.PI*Math.min(1,l)) + brilliance * Math.sin(Math.PI*Math.min(1,l));
+          if(locL<0.45 && l>0.02){
+            var shWeight=(1-locL/0.45)*Math.sin(Math.PI*Math.min(1,l/0.7));
+            l += shAmt * shWeight * 0.28;
+          }
+          if(l>0.68){
+            var hiWeight=((l-0.68)/0.32)*(0.5+0.5*Math.max(0,locL-0.5)*2);
+            l -= hiAmt * hiWeight * 0.16;
+          }
+          l=Math.max(0,Math.min(1,l));
+          var sCurve=l*l*(3-2*l);
+          l=l*(1-sCurveAmt)+sCurve*sCurveAmt;
+          var ratio=Math.min(3.5, l/Math.max(0.015, lOld));
+          r*=ratio; g*=ratio; b*=ratio;
+        }
+
+        var cb = 128 - 0.168736*r - 0.331264*g + 0.5*b;
+        var cr = 128 + 0.5*r - 0.418688*g - 0.081312*b;
+        var isSkin = (cb>=77 && cb<=127 && cr>=133 && cr<=173);
+        var skinProtect = isSkin ? (isPortrait?0.22:0.32) : 1.0;
+
+        var avg=(r+g+b)/3, mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+        var sat=mx>0?(mx-mn)/mx:0;
+        var vib = 1 + (1-sat)*vibAmt*skinProtect;
+        r=avg+(r-avg)*vib; g=avg+(g-avg)*vib; b=avg+(b-avg)*vib;
+
+        if(isPortrait && isSkin){ r*=1+0.02*strength; b*=1-0.015*strength; }
+
+        d[k]=Math.max(0,Math.min(255,r));
+        d[k+1]=Math.max(0,Math.min(255,g));
+        d[k+2]=Math.max(0,Math.min(255,b));
+      }
+    }
+
+    var sharpAmt=(isPortrait?0.28:(isScene?0.46:0.36))*strength;
+    if(sharpAmt>0.01 && W>4 && H>4){
+      var lumArr=new Float32Array(N), tmpLum=new Float32Array(N), blurLum=new Float32Array(N);
+      for(var p=0;p<N;p++){ var j=p*4; lumArr[p]=0.2126*d[j]+0.7152*d[j+1]+0.0722*d[j+2]; }
+      for(var y=0;y<H;y++){
+        var o=y*W; tmpLum[o]=lumArr[o]; tmpLum[o+W-1]=lumArr[o+W-1];
+        for(var px=1;px<W-1;px++) tmpLum[o+px]=(lumArr[o+px-1]+2*lumArr[o+px]+lumArr[o+px+1])*0.25;
+      }
+      for(var px=0;px<W;px++){
+        blurLum[px]=tmpLum[px]; blurLum[(H-1)*W+px]=tmpLum[(H-1)*W+px];
+        for(var y=1;y<H-1;y++){ var idx=y*W+px; blurLum[idx]=(tmpLum[idx-W]+2*tmpLum[idx]+tmpLum[idx+W])*0.25; }
+      }
+      var noiseFloor=isPortrait?4.5:2.5;
+      for(var p=0;p<N;p++){
+        var j=p*4; if(d[j+3]<16) continue;
+        var diff=lumArr[p]-blurLum[p], ad=Math.abs(diff);
+        if(ad<=noiseFloor) continue;
+        var delta=(diff>0?ad-noiseFloor:-(ad-noiseFloor))*sharpAmt;
+        d[j]=Math.max(0,Math.min(255,d[j]+delta));
+        d[j+1]=Math.max(0,Math.min(255,d[j+1]+delta));
+        d[j+2]=Math.max(0,Math.min(255,d[j+2]+delta));
+      }
+    }
+
+    x.putImageData(img,0,0);
+    return await new Promise(function(r){ c.toBlob(r,'image/png'); });
+  }
+
+  function scheduleLiveEnhance(delayMs){
+    if(enhanceSession.timer){clearTimeout(enhanceSession.timer);enhanceSession.timer=null;}
+    var src=enhanceSession.baseBlob||getBlob();
+    if(!src){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+    if(!enhanceSession.baseBlob) enhanceSession.baseBlob=src;
+    enhanceSession.comparing=false;
+    var cmp=$('enhanceCompareBtn'); if(cmp) cmp.textContent='Before / After';
+    var mySeq=++enhanceSession.seq;
+    enhanceSession.timer=setTimeout(async function(){
+      try{
+        var look=$('enhanceLook').value, strength=parseFloat($('enhanceStrength').value)/100;
+        var out=await runSmartHdrEnhance(enhanceSession.baseBlob, look, strength, 800);
+        if(mySeq!==enhanceSession.seq || !enhanceSession.active) return;
+        if(enhanceSession.liveUrl) URL.revokeObjectURL(enhanceSession.liveUrl);
+        enhanceSession.liveUrl=URL.createObjectURL(out);
+        var pv=$('imagePreview');
+        if(pv){ pv.src=enhanceSession.liveUrl; pv.classList.remove('hidden'); }
+        var phEl=$('imagePlaceholder'); if(phEl) phEl.classList.add('hidden');
+        $('enhanceStatus').textContent='Live preview ('+look+' @ '+Math.round(strength*100)+'%) — click Auto enhance image to save.';
+      }catch(e){
+        if(mySeq===enhanceSession.seq) $('enhanceStatus').textContent='Live preview failed: '+e.message;
+      }
+    }, delayMs||0);
+  }
+  enhanceSession.liveHandler=scheduleLiveEnhance;
+
+  $('enhanceLook').addEventListener('change', function(){ enhanceSession.applied=false; scheduleLiveEnhance(0); });
+  $('enhanceStrength').addEventListener('input', function(){ $('enhanceStrengthLbl').textContent=this.value+'%'; enhanceSession.applied=false; scheduleLiveEnhance(40); });
+
+  $('enhanceCompareBtn').addEventListener('click', function(){
+    if(!enhanceSession.baseBlob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+    enhanceSession.comparing=!enhanceSession.comparing;
+    var pv=$('imagePreview');
+    if(enhanceSession.comparing){
+      if(enhanceSession.origUrl) URL.revokeObjectURL(enhanceSession.origUrl);
+      enhanceSession.origUrl=URL.createObjectURL(enhanceSession.baseBlob);
+      if(pv) pv.src=enhanceSession.origUrl;
+      this.textContent='Show Enhanced';
+      $('enhanceStatus').textContent='Showing original (Before). Click Show Enhanced to return to live preview.';
+    }else{
+      this.textContent='Before / After';
+      if(enhanceSession.liveUrl && pv){ pv.src=enhanceSession.liveUrl; $('enhanceStatus').textContent='Showing live enhancement (After).'; }
+      else scheduleLiveEnhance(0);
+    }
+  });
+
+  $('enhanceResetBtn').addEventListener('click', function(){
+    if(!enhanceSession.baseBlob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+    if(enhanceSession.timer){clearTimeout(enhanceSession.timer);enhanceSession.timer=null;}
+    enhanceSession.seq++;
+    enhanceSession.applied=false;
+    enhanceSession.comparing=false;
+    $('enhanceLook').value='auto';
+    $('enhanceStrength').value=100;
+    $('enhanceStrengthLbl').textContent='100%';
+    var cmp=$('enhanceCompareBtn'); if(cmp) cmp.textContent='Before / After';
+    if(window.setPreview) window.setPreview(enhanceSession.baseBlob);
+    $('enhanceStatus').textContent='Reset to original image.';
+  });
+
   $('enhanceApplyBtn').addEventListener('click', async function(){
     try{
-      var blob=getBlob(); if(!blob){ $('enhanceStatus').textContent='Upload an image first.'; return; }
-      $('enhanceStatus').textContent='Enhancing…';
+      var src=enhanceSession.baseBlob||getBlob(); if(!src){ $('enhanceStatus').textContent='Upload an image first.'; return; }
+      $('enhanceStatus').textContent='Applying full-resolution enhancement…';
       await new Promise(function(r){ setTimeout(r, 15); });
-      var bmp=await createImageBitmap(blob);
-      var W=bmp.width, H=bmp.height;
-      var c=document.createElement('canvas'); c.width=W; c.height=H;
-      var x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0);
-      bmp.close&&bmp.close();
-      var img=x.getImageData(0,0,W,H), d=img.data, N=W*H;
       var look=$('enhanceLook').value, strength=parseFloat($('enhanceStrength').value)/100;
-      var isPortrait=(look==='portrait'), isScene=(look==='scene');
-
-      // 1. O(N) 256-bin luminance histogram + bright-neutral AWB stats (alpha-aware)
-      var hist=new Int32Array(256), visCount=0, lumSum=0;
-      var wbR=0, wbG=0, wbB=0, wbW=0;
-      for(var i=0;i<d.length;i+=4){
-        if(d[i+3]<16) continue;
-        var r0=d[i], g0=d[i+1], b0=d[i+2];
-        var y=0.2126*r0+0.7152*g0+0.0722*b0;
-        hist[Math.min(255,y|0)]++; visCount++; lumSum+=y;
-        // Neutral-weighted white balance: favor mid-to-bright low-saturation pixels
-        var mx0=Math.max(r0,g0,b0), mn0=Math.min(r0,g0,b0);
-        if(y>35 && y<245){
-          var sat0=mx0>0?(mx0-mn0)/mx0:0;
-          var w0=(1-sat0*0.85)*(y/255);
-          wbR+=r0*w0; wbG+=g0*w0; wbB+=b0*w0; wbW+=w0;
-        }
-      }
-      if(!visCount){ $('enhanceStatus').textContent='Image has no visible pixels.'; return; }
-      var mean=lumSum/visCount;
-      var loTarget=visCount*0.003, hiTarget=visCount*0.997, acc=0, lo=0, hi=255, foundLo=false;
-      for(var b=0;b<256;b++){
-        acc+=hist[b];
-        if(!foundLo && acc>=loTarget){ lo=b; foundLo=true; }
-        if(acc>=hiTarget){ hi=b; break; }
-      }
-      lo=Math.min(lo, 48); // anchor true blacks without clipping dark scenes
-      if(hi-lo<16){ lo=0; hi=255; }
-      var invSpan=255/(hi-lo);
-
-      // Gentle clamped Auto White Balance
-      var gainR=1, gainG=1, gainB=1;
-      if(wbW>0){
-        var ar=wbR/wbW, ag=wbG/wbW, ab=wbB/wbW, gAvg=(ar+ag+ab)/3;
-        var awbAmt=(isPortrait?0.28:0.35)*strength;
-        gainR=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ar,1)-1)));
-        gainG=Math.max(0.92,Math.min(1.08, 1+awbAmt*(gAvg/Math.max(ag,1)-1)));
-        gainB=Math.max(0.88,Math.min(1.12, 1+awbAmt*(gAvg/Math.max(ab,1)-1)));
-      }
-
-      // 2. Local luminance map on a downsampled proxy grid (for Smart HDR shadow/highlight recovery)
-      var pw=Math.max(16, Math.min(160, Math.round(W*0.12))), ph=Math.max(16, Math.min(160, Math.round(H*0.12)));
-      var localA=new Float32Array(pw*ph), localB=new Float32Array(pw*ph);
-      for(var py=0;py<ph;py++){
-        var sy=Math.min(H-1, Math.floor((py+0.5)*H/ph));
-        for(var px=0;px<pw;px++){
-          var sx=Math.min(W-1, Math.floor((px+0.5)*W/pw)), idx=(sy*W+sx)*4;
-          localA[py*pw+px]=(0.2126*d[idx]+0.7152*d[idx+1]+0.0722*d[idx+2])/255;
-        }
-      }
-      var br=Math.max(2, Math.round(Math.max(pw,ph)*0.04));
-      for(var pass=0;pass<2;pass++){
-        for(var py=0;py<ph;py++){
-          var row=py*pw;
-          for(var px=0;px<pw;px++){
-            var s=0, cnt=0;
-            for(var dx=-br;dx<=br;dx++){ var xx=Math.min(pw-1,Math.max(0,px+dx)); s+=localA[row+xx]; cnt++; }
-            localB[row+px]=s/cnt;
-          }
-        }
-        for(var px=0;px<pw;px++){
-          for(var py=0;py<ph;py++){
-            var s=0, cnt=0;
-            for(var dy=-br;dy<=br;dy++){ var yy=Math.min(ph-1,Math.max(0,py+dy)); s+=localB[yy*pw+px]; cnt++; }
-            localA[py*pw+px]=s/cnt;
-          }
-        }
-      }
-
-      // 3. Luminance-preserving Smart HDR tone mapping + Filmic S-curve + Skin-safe Vibrance
-      var targetMean = isPortrait ? 124 : (isScene ? 120 : 122);
-      var expDelta = Math.max(-0.12, Math.min(0.18, (targetMean - mean)/255 * 0.55)) * strength;
-      var brilliance = (isPortrait ? 0.08 : (isScene ? 0.14 : 0.11)) * strength;
-      var sCurveAmt = (isPortrait ? 0.14 : (isScene ? 0.24 : 0.19)) * strength;
-      var shAmt = (isPortrait ? 0.22 : 0.28) * strength;
-      var hiAmt = (isPortrait ? 0.20 : 0.28) * strength;
-      var vibAmt = (isPortrait ? 0.26 : (isScene ? 0.42 : 0.34)) * strength;
-
-      var sxScale=(pw-1)/Math.max(1,W-1), syScale=(ph-1)/Math.max(1,H-1);
-      for(var py=0;py<H;py++){
-        var fy=py*syScale, y0=fy|0, y1=Math.min(ph-1,y0+1), ty=fy-y0;
-        var r0Off=y0*pw, r1Off=y1*pw;
-        for(var px=0;px<W;px++){
-          var k=(py*W+px)*4;
-          if(d[k+3]<8) continue;
-          var r=(d[k]-lo)*invSpan, g=(d[k+1]-lo)*invSpan, b=(d[k+2]-lo)*invSpan;
-          r=Math.max(0,Math.min(255, r*gainR));
-          g=Math.max(0,Math.min(255, g*gainG));
-          b=Math.max(0,Math.min(255, b*gainB));
-
-          var lOld=(0.2126*r+0.7152*g+0.0722*b)/255;
-          if(lOld>0.002){
-            var fx=px*sxScale, x0=fx|0, x1=Math.min(pw-1,x0+1), tx=fx-x0;
-            var locL=(localA[r0Off+x0]*(1-tx)+localA[r0Off+x1]*tx)*(1-ty)+(localA[r1Off+x0]*(1-tx)+localA[r1Off+x1]*tx)*ty;
-            var l=lOld;
-            // Adaptive exposure + midtone brilliance
-            l += expDelta * Math.sin(Math.PI*Math.min(1,l)) + brilliance * Math.sin(Math.PI*Math.min(1,l));
-            // Local Smart HDR shadow lift (stronger in locally dark regions, preserves deep black toe)
-            if(locL<0.45 && l>0.02){
-              var shWeight=(1-locL/0.45)*Math.sin(Math.PI*Math.min(1,l/0.7));
-              l += shAmt * shWeight * 0.28;
-            }
-            // Local Smart HDR highlight compression (recovers bright sky/cloud detail)
-            if(l>0.68){
-              var hiWeight=((l-0.68)/0.32)*(0.5+0.5*Math.max(0,locL-0.5)*2);
-              l -= hiAmt * hiWeight * 0.16;
-            }
-            l=Math.max(0,Math.min(1,l));
-            // Filmic S-curve contrast (smooth toe & shoulder, no harsh clipping)
-            var sCurve=l*l*(3-2*l);
-            l=l*(1-sCurveAmt)+sCurve*sCurveAmt;
-            var ratio=l/lOld;
-            r*=ratio; g*=ratio; b*=ratio;
-          }
-
-          // YCbCr skin-locus detection for natural skin protection
-          var cb = 128 - 0.168736*r - 0.331264*g + 0.5*b;
-          var cr = 128 + 0.5*r - 0.418688*g - 0.081312*b;
-          var isSkin = (cb>=77 && cb<=127 && cr>=133 && cr<=173);
-          var skinProtect = isSkin ? (isPortrait?0.22:0.32) : 1.0;
-
-          // Vibrance (boosts muted colours, avoids oversaturating vivid colours & skin)
-          var avg=(r+g+b)/3, mx=Math.max(r,g,b), mn=Math.min(r,g,b);
-          var sat=mx>0?(mx-mn)/mx:0;
-          var vib = 1 + (1-sat)*vibAmt*skinProtect;
-          r=avg+(r-avg)*vib; g=avg+(g-avg)*vib; b=avg+(b-avg)*vib;
-
-          // Portrait warm skin glow
-          if(isPortrait && isSkin){ r*=1+0.02*strength; b*=1-0.015*strength; }
-
-          d[k]=Math.max(0,Math.min(255,r));
-          d[k+1]=Math.max(0,Math.min(255,g));
-          d[k+2]=Math.max(0,Math.min(255,b));
-        }
-      }
-
-      // 4. Pure-JS noise-gated edge clarity / unsharp mask (works identically in Safari & Chrome)
-      var sharpAmt=(isPortrait?0.28:(isScene?0.46:0.36))*strength;
-      if(sharpAmt>0.01 && W>4 && H>4){
-        var lumArr=new Float32Array(N), tmpLum=new Float32Array(N), blurLum=new Float32Array(N);
-        for(var p=0;p<N;p++){ var j=p*4; lumArr[p]=0.2126*d[j]+0.7152*d[j+1]+0.0722*d[j+2]; }
-        // Fast 3-tap [1,2,1]/4 separable blur
-        for(var y=0;y<H;y++){
-          var o=y*W; tmpLum[o]=lumArr[o]; tmpLum[o+W-1]=lumArr[o+W-1];
-          for(var px=1;px<W-1;px++) tmpLum[o+px]=(lumArr[o+px-1]+2*lumArr[o+px]+lumArr[o+px+1])*0.25;
-        }
-        for(var px=0;px<W;px++){
-          blurLum[px]=tmpLum[px]; blurLum[(H-1)*W+px]=tmpLum[(H-1)*W+px];
-          for(var y=1;y<H-1;y++){ var idx=y*W+px; blurLum[idx]=(tmpLum[idx-W]+2*tmpLum[idx]+tmpLum[idx+W])*0.25; }
-        }
-        var noiseFloor=isPortrait?4.5:2.5;
-        for(var p=0;p<N;p++){
-          var j=p*4; if(d[j+3]<16) continue;
-          var diff=lumArr[p]-blurLum[p], ad=Math.abs(diff);
-          if(ad<=noiseFloor) continue;
-          var delta=(diff>0?ad-noiseFloor:-(ad-noiseFloor))*sharpAmt;
-          d[j]=Math.max(0,Math.min(255,d[j]+delta));
-          d[j+1]=Math.max(0,Math.min(255,d[j+1]+delta));
-          d[j+2]=Math.max(0,Math.min(255,d[j+2]+delta));
-        }
-      }
-
-      x.putImageData(img,0,0);
-      var out=await new Promise(function(r){ c.toBlob(r,'image/png'); });
-      if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=out; if(window.setPreview) window.setPreview(out);
-      $('enhanceStatus').textContent='Auto enhance applied ('+look+') — Smart HDR tone mapping, AWB, skin-safe vibrance & clarity. Use Undo to revert.';
+      var out=await runSmartHdrEnhance(src, look, strength, 0);
+      if(window.pushImageUndo) window.pushImageUndo();
+      if(window.setProcessedBlob) window.setProcessedBlob(out); else window.processedBlob=out;
+      if(window.setPreview) window.setPreview(out);
+      enhanceSession.baseBlob=out;
+      enhanceSession.applied=true;
+      enhanceSession.comparing=false;
+      var cmp=$('enhanceCompareBtn'); if(cmp) cmp.textContent='Before / After';
+      $('enhanceStatus').textContent='Auto enhance applied at full resolution ('+look+' @ '+Math.round(strength*100)+'%). Use Undo to revert.';
     }catch(e){ $('enhanceStatus').textContent='Enhance failed: '+e.message; }
   });
-  $('enhanceStrength').addEventListener('input', function(){ $('enhanceStrengthLbl').textContent=this.value+'%'; });
   // ---- Resize & Format ----
   $('resizeW').addEventListener('input', function(){ if($('resizeLock').checked && resizeAspect){ $('resizeH').value=Math.max(16, Math.round(this.value/resizeAspect)); } });
   $('resizeH').addEventListener('input', function(){ if($('resizeLock').checked && resizeAspect){ $('resizeW').value=Math.max(16, Math.round(this.value*resizeAspect)); } });
@@ -2594,4 +2704,6 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><div id="studioToast" class="hidden" role="status" aria-live="polite"></div>
+<div id="studioConfirmModal" class="studio-modal-backdrop hidden" role="dialog" aria-modal="true"><div class="studio-modal"><p id="studioConfirmMsg"></p><div class="row"><button class="btn" id="studioConfirmNo" type="button">Cancel</button><button class="btn danger" id="studioConfirmYes" type="button">Confirm</button></div></div></div>
+</body></html>
