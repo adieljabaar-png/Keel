@@ -339,7 +339,6 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   .vtoolbar{overflow-x:auto;flex-wrap:nowrap}
 }
 </style>
-<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <header><div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="#E5A93C"/></svg></div><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home" title="Home" style="align-items:center;justify-content:center;padding:8px 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:block"><path d="M3 10 12 3l9 7"/><path d="M5 9v12h5v-6h4v6h5V9"/></svg></button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
@@ -391,56 +390,91 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 
 <div class="panel" id="imageInspector">
   <div class="edit-types" id="editTypeList" role="tablist" aria-label="Image editing tools">
-    <button data-edit="ai" type="button" class="active">✦ AI Assistant</button>
-    <button data-edit="place-person" type="button">🧍 Place Person</button>
-    <button data-edit="enhance" type="button">⚡ Auto Enhance</button>
-    <button data-edit="remove-bg" type="button">✂ Remove BG</button>
-    <button data-edit="erase" type="button">✎ Erase</button>
+    <button class="active" data-edit="place-person" type="button">✦ Place Person</button>
+    <button data-edit="enhance" type="button">⚡ Enhance</button>
     <button data-edit="filters" type="button">◐ Filters</button>
     <button data-edit="resize" type="button">⤢ Resize</button>
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
-  <div class="edit-panel" id="panel-ai"><h2>AI creative assistant</h2>
-<div class="field"><label>Hugging Face Token (free) — <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline">Get free token</a></label><div class="row" style="gap:6px"><input type="password" id="hfTokenInput" placeholder="Paste free hf_... token (Inference Providers)" autocomplete="off" style="flex:1"><button class="btn sm" id="hfTokenToggle" type="button">Show</button></div></div>
-<div class="field"><label>Describe what you want to create or how to place your subject</label><textarea id="prompt" placeholder="e.g. A sunset over Table Mountain in golden hour light — or with Replace background ticked: Place this couple sitting on a classic red motorbike along a coastal road, realistic scale and lighting"></textarea></div>
-<label class="chk" for="aiReplaceBg"><input type="checkbox" id="aiReplaceBg"> Replace background on current image (AI scene placement, pose &amp; scaling)</label>
-<div class="g2">
-  <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Replace background</option><option>Restyle image</option><option>Remove background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
-  <div class="field"><label>AI model (Hugging Face)</label><select id="aiModel"><option value="auto">Auto (Best HF Model for Task)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (Person Placement &amp; Editing)</option><option value="Qwen/Qwen-Image-Edit-2511">Qwen Image Edit 2511 (Pose, Scene &amp; Identity)</option><option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (Text-to-Image)</option><option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (Fast Text-to-Image)</option><option value="Qwen/Qwen-Image">Qwen Image (Text-to-Image)</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
+  <div class="edit-panel" id="panel-place-person">
+<h2>In-Browser AI Compositor</h2>
+<p class="small">Place any person into a new background or onto a preloaded object (motorbike, bicycle, horse, structure) using <b>client-side Segmentation + Depth Occlusion + Harmonization</b>. 100% free, unlimited &amp; private — runs directly in your browser (WebGPU / WASM).</p>
+
+<div class="row" style="gap:6px;margin-top:8px">
+  <button class="btn gold sm" id="compSegBtn" type="button">1. Cutout Person (AI)</button>
+  <button class="btn sm" id="compUploadPersonBtn" type="button">Upload Person</button>
+  <button class="btn sm" id="compDownloadCutoutBtn" type="button" disabled>Transparent PNG</button>
+</div>
+<input type="file" id="compPersonFile" accept="image/*" class="hidden">
+
+<div class="field" style="margin-top:10px">
+  <label>2. Target Scene or Preloaded Object</label>
+  <div class="row auto" id="compSceneGrid" style="gap:6px;margin-top:4px">
+    <button class="btn sm" type="button" data-scene="motorbike">🏍️ Motorbike</button>
+    <button class="btn sm" type="button" data-scene="bicycle">🚲 Bicycle</button>
+    <button class="btn sm" type="button" data-scene="horse">🐎 Horse</button>
+    <button class="btn sm" type="button" data-scene="archway">🏛️ Structure</button>
+    <button class="btn sm" type="button" data-scene="sunset">🌊 Sunset Cliff</button>
+    <button class="btn sm" type="button" data-scene="neon">🌃 Neon Street</button>
+    <button class="btn sm" type="button" data-scene="studio">📸 Pro Studio</button>
+    <button class="btn sm gold" type="button" id="compUploadBgBtn">📁 Upload Object / BG</button>
+  </div>
+  <input type="file" id="compBgFile" accept="image/*" class="hidden">
+</div>
+
+<div class="g2" style="margin-top:6px">
+  <div class="field">
+    <label>Depth Occlusion <span id="compDepthLbl">45%</span></label>
+    <input type="range" id="compDepth" min="0" max="100" value="45">
+  </div>
+  <div class="field">
+    <label>AI Depth Map</label>
+    <button class="btn sm" id="compAnalyzeDepthBtn" type="button" style="width:100%">Run Depth Anything V2</button>
+  </div>
+</div>
+
+<div class="row auto" style="gap:6px;margin-top:6px;align-items:center">
+  <span class="small" style="font-weight:600">Occlusion Brush:</span>
+  <button class="btn sm active" id="compBrushOff" type="button">Move Person</button>
+  <button class="btn sm" id="compBrushObj" type="button">Object Front</button>
+  <button class="btn sm" id="compBrushPer" type="button">Person Front</button>
+  <button class="btn sm" id="compBrushClear" type="button">Clear Brush</button>
+</div>
+<div class="field" style="margin-top:4px">
+  <label>Brush Size <span id="compBrushSzLbl">26 px</span></label>
+  <input type="range" id="compBrushSz" min="8" max="80" value="26">
+</div>
+
+<div class="g2" style="margin-top:6px">
+  <div class="field"><label>Scale <span id="compScaleLbl">62%</span></label><input type="range" id="compScale" min="15" max="180" value="62"></div>
+  <div class="field"><label>Tilt / Rotate <span id="compRotLbl">0°</span></label><input type="range" id="compRot" min="-45" max="45" value="0"></div>
 </div>
 <div class="g2">
-  <div class="field"><label>Inference Provider</label><select id="aiProvider"><option value="auto">Auto (Recommended)</option><option value="fal-ai">fal-ai</option><option value="replicate">Replicate</option><option value="wavespeed">WaveSpeedAI</option><option value="hf-inference">HF Inference</option></select></div>
-  <div class="field"><label>Output aspect ratio</label><select id="aiAspect"><option value="auto">Auto (match image or 4:3)</option><option value="1:1">Square (1:1)</option><option value="4:3">Photo Landscape (4:3)</option><option value="3:4">Photo Portrait (3:4)</option><option value="16:9">Widescreen (16:9)</option><option value="9:16">Vertical / Story (9:16)</option></select></div>
+  <div class="field"><label>Horizontal X <span id="compXLbl">50%</span></label><input type="range" id="compX" min="0" max="100" value="50"></div>
+  <div class="field"><label>Vertical Y <span id="compYLbl">56%</span></label><input type="range" id="compY" min="0" max="100" value="56"></div>
 </div>
-<button class="btn gold" id="generateBtn" style="width:100%">Run AI creative assistant</button><button class="btn" id="enhanceBtn" style="width:100%;margin-top:9px">Build a prompt template</button>
-<div class="progress hidden" id="aiProgress"><i id="aiProgressBar"></i></div>
-<div class="notice">Powered by <b>Hugging Face Inference Providers</b> (<b>FLUX.1-Kontext-dev</b> &amp; <b>Qwen-Image-Edit</b> for placing/re-posing people to sit, stand, or lay on objects; <b>FLUX.1</b> &amp; <b>Qwen-Image</b> for text-to-image). Uses your free Hugging Face token with Inference Providers permission.</div>
-<div class="status" id="aiStatus" aria-live="polite"></div></div>
-  <div class="edit-panel hidden" id="panel-place-person">
-<h2>Place Person / Change Scene</h2>
-<p class="small">Move any person in your photo into a new location, pose, or background from your prompt. Uses <b>Puter.js</b> (free, no API key required) with <b>Hugging Face</b> as fallback.</p>
-<div class="field"><label>Describe the new place, pose, or background</label><textarea id="ppPrompt" placeholder="e.g. Sitting at an outdoor Parisian café table at golden hour, warm sunlight, shallow depth of field, natural shadows"></textarea></div>
-<div class="row auto" id="ppPresets" style="margin-top:6px;gap:6px">
-  <button class="btn sm" type="button" data-pp="Sitting at a sunlit Parisian street café, holding an espresso cup, warm golden hour light">☕ Paris Café</button>
-  <button class="btn sm" type="button" data-pp="Standing on a scenic coastal cliff overlooking Cape Town ocean at sunset, warm breeze, photorealistic">🌊 Sunset Cliff</button>
-  <button class="btn sm" type="button" data-pp="Walking through a neon-lit Tokyo street at night after rain, cinematic reflections">🌃 Neon Street</button>
-  <button class="btn sm" type="button" data-pp="Sitting on a classic red motorbike along a scenic mountain highway, realistic scale and lighting">🏍️ Motorbike</button>
-  <button class="btn sm" type="button" data-pp="Standing in a clean modern photography studio with soft key lighting and subtle backdrop">📸 Pro Studio</button>
+<div class="row" style="gap:6px;margin-top:4px">
+  <button class="btn sm" id="compAutoFitBtn" type="button">Auto-Fit Pose</button>
+  <button class="btn sm" id="compFlipBtn" type="button">Flip Person</button>
 </div>
-<div class="g2">
-  <div class="field"><label>Pose / Position</label><select id="ppPose"><option value="auto">Auto (from prompt)</option><option value="standing naturally">Standing naturally</option><option value="sitting comfortably">Sitting / seated</option><option value="walking naturally in motion">Walking / in motion</option><option value="leaning relaxed">Leaning / relaxed</option><option value="dynamic action pose">Action / dynamic pose</option></select></div>
-  <div class="field"><label>Placement / Framing</label><select id="ppFraming"><option value="auto">Auto (natural fit)</option><option value="centered full-body shot">Centered full body</option><option value="waist-up portrait framing">Waist-up portrait</option><option value="wide environmental shot">Wide environmental shot</option><option value="positioned on the left side of the frame">Foreground left</option><option value="positioned on the right side of the frame">Foreground right</option></select></div>
+
+<div class="g2" style="margin-top:8px">
+  <div class="field"><label>Color &amp; Light Match <span id="compHarmLbl">65%</span></label><input type="range" id="compHarm" min="0" max="100" value="65"></div>
+  <div class="field"><label>Contact Shadow <span id="compShadowLbl">55%</span></label><input type="range" id="compShadow" min="0" max="100" value="55"></div>
 </div>
-<div class="g2">
-  <div class="field"><label>AI Provider</label><select id="ppProvider"><option value="auto">Auto (Free Puter.js → HF Fallback)</option><option value="puter">Puter.js (Free, No API Key)</option><option value="hf">Hugging Face (Free Token Fallback)</option></select></div>
-  <div class="field"><label>AI Model</label><select id="ppModel"><option value="auto">Auto (Best: Nano Banana 2.1 / FLUX.2 Pro)</option><option value="google/gemini-nano-banana-2.1">Nano Banana 2.1 (Puter — Best Identity)</option><option value="google/gemini-3-pro-image">Nano Banana Pro (Puter — Gemini 3 Pro)</option><option value="google/gemini-3.1-flash-image">Nano Banana 2 (Puter — Fast)</option><option value="black-forest-labs/flux-2-pro">FLUX.2 [pro] (Puter — Photorealistic)</option><option value="gpt-image-2.5-flare">GPT Image 2.5 Flare (Puter — Precise)</option><option value="ideogram-ai/ideogram-4-5-precise-edit">Ideogram 4.5 Precise Edit (Puter)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (HF Fallback)</option><option value="Qwen/Qwen-Image-Edit-2511">Qwen-Image-Edit-2511 (HF Fallback)</option></select></div>
+<div class="field">
+  <label>Edge Softness <span id="compFeatherLbl">1.5 px</span></label>
+  <input type="range" id="compFeather" min="0" max="6" step="0.5" value="1.5">
 </div>
-<button class="btn gold" id="ppRunBtn" type="button" style="width:100%;margin-top:6px">✨ Place Person in New Scene</button>
+
+<div class="row" style="gap:6px;margin-top:8px">
+  <button class="btn gold" id="compApplyBtn" type="button" style="flex:1">✓ Apply Composite</button>
+  <button class="btn" id="compResetBtn" type="button">Reset</button>
+</div>
 <div class="progress hidden" id="ppProgress"><i id="ppProgressBar"></i></div>
-<div class="notice"><b>Free &amp; No API Key:</b> Puter.js runs directly in your browser using your free Puter account (you may be prompted once to sign in). If Puter is unavailable, it automatically falls back to your Hugging Face token (<code>FLUX.1-Kontext-dev</code> / <code>Qwen-Image-Edit-2511</code>) or on-device cutout compositing.</div>
-<div class="status" id="ppStatus" aria-live="polite">Upload an image with a person, describe where to place them, and click Place Person in New Scene.</div>
+<div class="status" id="ppStatus" aria-live="polite">Load a person photo, click Cutout Person (AI), then pick a preloaded object (Motorbike, Bicycle, Horse, Structure) or upload any background.</div>
 </div>
-  <div class="edit-panel hidden" id="panel-enhance">
+<div class="edit-panel hidden" id="panel-enhance">
 <h3>Auto enhance</h3><p class="small">Live on-device Smart HDR: histogram auto-levels, white balance, S-curve contrast, skin-safe vibrance &amp; edge clarity. Adjust sliders to preview live.</p>
 <div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
 <div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
@@ -484,11 +518,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <nav class="vn-dock" id="imgBottomDock" aria-label="Image studio bottom slide menu">
   <button class="vn-dock-btn active" data-iedit="place-person" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M18 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/></svg>
-    <span>Place Person</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="ai" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.3L19.5 10l-5.3 1.7L12 17l-2.2-5.3L4.5 10l5.3-1.7Z"/></svg>
-    <span>AI Edit</span>
+    <span>AI Compositor</span>
   </button>
   <button class="vn-dock-btn" data-iedit="enhance" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
@@ -497,14 +527,6 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <button class="vn-dock-btn" data-iedit="filters" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><circle cx="8.5" cy="14.5" r="4"/><circle cx="15.5" cy="14.5" r="4"/></svg>
     <span>Filters &amp; Adjust</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="remove-bg" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 19a5 5 0 0 1 10 0"/></svg>
-    <span>Cutout / BG</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="erase" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 21 10-10-5-5L2 16l5 5Z"/><path d="M13 21h9"/></svg>
-    <span>Retouch / Erase</span>
   </button>
   <button class="vn-dock-btn" data-iedit="resize" type="button">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
@@ -515,7 +537,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <span>Rotate 90°</span>
   </button>
   <button class="vn-dock-btn" data-iedit="flipH" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M8 7l-5 5 5 5V7ZM16 7l5 5-5 5V7Z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18"/><path d="M8 7l-5 5 5 5V7Z"/><path d="M16 7l5 5-5 5V7Z"/></svg>
     <span>Mirror</span>
   </button>
 </nav>
@@ -1054,20 +1076,20 @@ $('undoImage').onclick=()=>{if(!imageUndo.length)return;imageRedo.push(imageSnap
 $('redoImage').onclick=()=>{if(!imageRedo.length)return;imageUndo.push(imageSnapshot());applyImageSnapshot(imageRedo.pop())};
 function updateImageFileActionButtons(){const hasImage=!!(currentBlob&&originalFile);$('resetBtn').disabled=!hasImage;$('deleteImageBtn').disabled=!hasImage;}
 $('uploadBtn').onclick=()=>input.click();
-input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();$('eraseTools').classList.add('hidden');bgStatus.textContent='Image loaded. Choose an edit.';input.value='';updateImageFileActionButtons();imageHistoryButtons()};
+input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();$('eraseTools')?.classList.add('hidden');bgStatus.textContent='Image loaded. Choose an edit.';input.value='';updateImageFileActionButtons();imageHistoryButtons()};
 $('resetBtn').onclick=()=>{
   if(!originalFile)return;
-  pushImageUndo();processedBlob=null;downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
+  pushImageUndo();processedBlob=null;if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
   $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';
   setPreview(originalFile);preview.className='';preview.style.filter='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-  bgStatus.textContent='Preview reset to the original uploaded image. The image remains loaded.';clearEraseSelection();$('eraseTools').classList.add('hidden');updateImageFileActionButtons();imageHistoryButtons();
+  bgStatus.textContent='Preview reset to the original uploaded image. The image remains loaded.';clearEraseSelection();$('eraseTools')?.classList.add('hidden');updateImageFileActionButtons();imageHistoryButtons();
 };
 $('deleteImageBtn').onclick=()=>{
   if(!originalFile&&!currentBlob)return;pushImageUndo();
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.removeAttribute('src');preview.classList.add('hidden');preview.style.filter='';ph.classList.remove('hidden');input.value='';
-  originalFile=null;processedBlob=null;currentBlob=null;resetImageView();downloadPng.disabled=true;$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
+  originalFile=null;processedBlob=null;currentBlob=null;resetImageView();if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
   $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-  clearEraseSelection();$('eraseTools').classList.add('hidden');bgStatus.textContent='Image deleted from the workspace.';updateImageFileActionButtons();imageHistoryButtons();
+  clearEraseSelection();$('eraseTools')?.classList.add('hidden');bgStatus.textContent='Image deleted from the workspace.';updateImageFileActionButtons();imageHistoryButtons();
 };
 updateImageFileActionButtons();
 $('filterSelect').onchange=e=>{
@@ -1163,7 +1185,7 @@ const guard=e=>{e.preventDefault();e.returnValue=''};
 async function runBgRemoval(forceQuick){
   if(bgBusy)return;
   if(!originalFile){bgStatus.textContent='Upload an image first.';return}
-  bgBusy=true;bgBtn.disabled=quickBtn.disabled=true;downloadPng.disabled=true;
+  bgBusy=true;bgBtn.disabled=quickBtn.disabled=true;if(downloadPng)downloadPng.disabled=true;
   bgProgress.classList.remove('hidden');bgBar.style.width='6%';
   window.addEventListener('beforeunload',guard);
   try{
@@ -1244,7 +1266,7 @@ eraseOverlay.addEventListener('pointerdown',e=>{if(!eraseActive)return;e.prevent
 eraseOverlay.addEventListener('pointermove',e=>{if(!eraseActive||!erasePointer||eraseMode!=='brush')return;e.preventDefault();const p=erasePoint(e);eraseMaskCtx.lineTo(p.x,p.y);eraseMaskCtx.stroke();erasePointer=p;updateEraseButtons()});
 function endEraseStroke(){erasePointer=null;updateEraseButtons()}eraseOverlay.addEventListener('pointerup',endEraseStroke);eraseOverlay.addEventListener('pointercancel',endEraseStroke);
 async function quickSelectRegion(p){if(!eraseSourceCanvas||!eraseMaskCtx)return;const w=eraseSourceCanvas.width,h=eraseSourceCanvas.height,ctx=eraseSourceCanvas.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,w,h),d=im.data;const sx=Math.max(0,Math.min(w-1,Math.floor(p.x))),sy=Math.max(0,Math.min(h-1,Math.floor(p.y))),si=(sy*w+sx)*4,seed=[d[si],d[si+1],d[si+2]],tol=Number($('eraseTolerance').value),tol2=tol*tol,N=w*h,seen=new Uint8Array(N),stack=new Int32Array(Math.min(N,Math.max(20000,Math.floor(N*.35))));let sp=0,iterations=0;const start=sy*w+sx;stack[sp++]=start;seen[start]=1;const selected=[];while(sp){const q=stack[--sp],i=q*4,dr=d[i]-seed[0],dg=d[i+1]-seed[1],db=d[i+2]-seed[2];if(dr*dr+dg*dg+db*db<=tol2*3){selected.push(q);if(selected.length>N*.28)break;const x=q%w,y=(q/w)|0;for(const n of [x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1])if(n>=0&&!seen[n]&&sp<stack.length){seen[n]=1;stack[sp++]=n}}if((++iterations%20000)===0)await yieldToUI()}const out=eraseMaskCtx.createImageData(w,h);for(let j=0;j<selected.length;j++){const i=selected[j]*4;out.data[i]=255;out.data[i+1]=45;out.data[i+2]=55;out.data[i+3]=155;if((j&65535)===65535)await yieldToUI()}eraseMaskCtx.putImageData(out,0,0);eraseHasSelection=selected.length>0;updateEraseButtons();$('eraseStatus').textContent='Selected connected region. Add or refine with the brush before removing.'}
-$('eraseCancelBtn').onclick=()=>{clearEraseSelection();$('eraseTools').classList.add('hidden')};
+$('eraseCancelBtn').onclick=()=>{clearEraseSelection();$('eraseTools')?.classList.add('hidden')};
 
 let cvReadyPromise=null,ortReadyPromise=null,lamaSessionPromise=null;
 function loadScriptOnce(url,globalCheck){
@@ -1579,7 +1601,7 @@ $('eraseApplyBtn').onclick=async()=>{
   try{
     const result=await selectedObjectInpaint();
     if(!result)throw new Error('Could not create the result');
-    pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools').classList.add('hidden');
+    pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools')?.classList.add('hidden');
     const doneMsg=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';eraseStatus(doneMsg);bgStatus.textContent=doneMsg;
     imageHistoryButtons();
   }catch(e){
@@ -1589,484 +1611,776 @@ $('eraseApplyBtn').onclick=async()=>{
 };
 $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
 
-/* ---------- AI Creative Assistant (Hugging Face Inference Providers — Text-to-Image & Pose/Scene Placement) ---------- */
-function syncReplaceBgCheckbox(){
-  const wf=$('workflow'),chk=$('aiReplaceBg');
-  if(!wf||!chk)return;
-  chk.checked=(wf.value==='Replace background');
-}
-$('aiReplaceBg')?.addEventListener('change',e=>{
-  const wf=$('workflow');
-  if(wf)wf.value=e.target.checked?'Replace background':'Generate image';
-});
-$('workflow')?.addEventListener('change',syncReplaceBgCheckbox);
-syncReplaceBgCheckbox();
-
-(function initHfTokenField(){
-  const inp=$('hfTokenInput'),tog=$('hfTokenToggle');
-  if(!inp)return;
-  try{
-    const saved=localStorage.getItem('vision_hf_token');
-    if(saved)inp.value=saved;
-  }catch(_){}
-  inp.addEventListener('input',()=>{
-    try{localStorage.setItem('vision_hf_token',inp.value.trim());}catch(_){}
-  });
-  tog?.addEventListener('click',()=>{
-    const isPw=inp.type==='password';
-    inp.type=isPw?'text':'password';
-    tog.textContent=isPw?'Hide':'Show';
-  });
-})();
-
-function setAiBusy(on,pct,msg){
-  const prog=$('aiProgress'),bar=$('aiProgressBar'),btn=$('generateBtn'),st=$('aiStatus');
-  if(btn)btn.disabled=!!on;
-  if(prog){
-    prog.classList.toggle('hidden',!on);
-    prog.classList.toggle('indet',on&&pct==null);
-  }
-  if(bar&&pct!=null)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
-  if(msg!=null&&st)st.textContent=msg;
-}
-
-let _hfInferenceMod=null;
-async function ensureHfInferenceClient(){
-  const tok=($('hfTokenInput')?.value||'').trim();
-  if(!tok){
-    $('hfTokenInput')?.focus();
-    throw new Error('Paste your free Hugging Face token (hf_...) above first. Create one at huggingface.co/settings/tokens with Inference Providers permission.');
-  }
-  if(!_hfInferenceMod){
-    const urls=['https://esm.sh/@huggingface/inference','https://cdn.jsdelivr.net/npm/@huggingface/inference/+esm'];
-    let lastErr=null;
-    for(const u of urls){
-      try{_hfInferenceMod=await import(u);if(_hfInferenceMod?.InferenceClient)break;}catch(e){lastErr=e;}
+/* ---------- 100% In-Browser AI Compositor (Segmentation + Depth Occlusion + Harmonization) ---------- */
+(function initInBrowserCompositor(){
+  const stEl = () => $('ppStatus');
+  const setCompBusy = (on, pct, msg) => {
+    const prog = $('ppProgress'), bar = $('ppProgressBar');
+    if (prog) {
+      prog.classList.toggle('hidden', !on);
+      prog.classList.toggle('indet', on && pct == null);
     }
-    if(!_hfInferenceMod?.InferenceClient)throw new Error('Could not load @huggingface/inference SDK: '+((lastErr&&lastErr.message)||'network error'));
-  }
-  return new _hfInferenceMod.InferenceClient(tok);
-}
+    if (bar && pct != null) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    if (msg != null && stEl()) stEl().textContent = msg;
+  };
 
-async function hfResultToBlob(res){
-  if(res instanceof Blob)return res;
-  if(typeof res==='string'){
-    const r=await fetch(res);
-    if(!r.ok)throw new Error('Failed to fetch generated image ('+r.status+')');
-    return await r.blob();
-  }
-  if(res&&typeof res==='object'&&res.url){
-    const r=await fetch(res.url);
-    if(!r.ok)throw new Error('Failed to fetch generated image ('+r.status+')');
-    return await r.blob();
-  }
-  throw new Error('Hugging Face returned an unexpected image format.');
-}
+  const COMP = {
+    personSrcCanvas: null,   // original person image
+    personCutout: null,      // RGBA segmented person canvas
+    poseLandmarks: null,     // MediaPipe Pose landmarks (normalized 0..1)
+    bgCanvas: null,          // target background / preloaded object canvas
+    depthData: null,         // Uint8Array (0=far, 255=near) matching depthW x depthH
+    depthW: 0,
+    depthH: 0,
+    brushMask: null,         // Int8Array (0=auto depth, 1=force object front, -1=force person front)
+    sceneKey: 'motorbike',
+    x: 0.50,
+    y: 0.56,
+    scale: 0.62,
+    rot: 0,
+    flip: false,
+    depthSlice: 0.45,
+    harm: 0.65,
+    shadow: 0.55,
+    feather: 1.5,
+    brushMode: 'off',        // 'off' | 'obj' | 'per'
+    brushSize: 26,
+    active: false,
+    dragging: false,
+    dragStart: null
+  };
 
-async function prepareInputImageBlob(blob,maxSide=1400){
-  const bmp=await createImageBitmap(blob);
-  const scale=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
-  const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  c.getContext('2d').drawImage(bmp,0,0,w,h);
-  bmp.close?.();
-  return {blob:await new Promise(r=>c.toBlob(r,'image/png')),w,h};
-}
+  let _tfMod = null;
+  let _rmbgPipe = null;
+  let _depthPipe = null;
+  let _mpPose = null;
 
-async function getDesiredAspect(inputBlob){
-  const chosen=$('aiAspect')?.value||'auto';
-  if(chosen!=='auto')return chosen;
-  if(!inputBlob)return '4:3';
-  try{
-    const bmp=await createImageBitmap(inputBlob);
-    const ar=bmp.width/Math.max(1,bmp.height);
+  async function loadTransformers() {
+    if (_tfMod) return _tfMod;
+    const urls = [
+      'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0/+esm',
+      'https://esm.sh/@huggingface/transformers@3.4.0'
+    ];
+    let lastErr = null;
+    for (const u of urls) {
+      try {
+        _tfMod = await withTimeout(import(u), 45000, 'Transformers.js load timed out');
+        if (_tfMod?.pipeline) {
+          if (_tfMod.env) {
+            _tfMod.env.allowLocalModels = false;
+            _tfMod.env.useBrowserCache = true;
+          }
+          return _tfMod;
+        }
+      } catch (e) { lastErr = e; }
+    }
+    throw lastErr || new Error('Could not load Transformers.js');
+  }
+
+  function hasWebGPU() {
+    return typeof navigator !== 'undefined' && !!navigator.gpu;
+  }
+
+  async function getDevice() {
+    if (!hasWebGPU()) return 'wasm';
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      return adapter ? 'webgpu' : 'wasm';
+    } catch (_) { return 'wasm'; }
+  }
+
+  function canvasToBlob(c, type = 'image/png') {
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Canvas encode failed')), type));
+  }
+
+  async function blobToCanvas(blob, maxSide = 1400) {
+    const bmp = await createImageBitmap(blob);
+    const s = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * s)), h = Math.max(1, Math.round(bmp.height * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d', { willReadFrequently: true }).drawImage(bmp, 0, 0, w, h);
     bmp.close?.();
-    const candidates=[['1:1',1],['4:3',4/3],['3:4',3/4],['16:9',16/9],['9:16',9/16]];
-    candidates.sort((a,b)=>Math.abs(a[1]-ar)-Math.abs(b[1]-ar));
-    return candidates[0][0];
-  }catch(_){return '4:3'}
-}
-
-function aspectToDimensions(aspect){
-  switch(aspect){
-    case '1:1': return {width:1024,height:1024};
-    case '3:4': return {width:768,height:1024};
-    case '16:9': return {width:1280,height:720};
-    case '9:16': return {width:720,height:1280};
-    case '4:3':
-    default: return {width:1024,height:768};
+    return c;
   }
-}
 
-function getHfModelCandidates(taskKind){
-  const sel=$('aiModel')?.value||'auto';
-  if(sel!=='auto')return [sel];
-  if(taskKind==='edit'){
-    return ['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit-2511'];
+  /* ---- 1. In-Browser Person Segmentation (Transformers.js RMBG / @imgly fallback) ---- */
+  async function segmentPersonInBrowser(sourceBlob) {
+    const srcCanvas = await blobToCanvas(sourceBlob, 1400);
+    COMP.personSrcCanvas = srcCanvas;
+
+    // Try MediaPipe Pose Landmarker in parallel (best-effort, non-blocking)
+    detectPoseBestEffort(srcCanvas).catch(() => {});
+
+    // Path A: Transformers.js briaai/RMBG-1.4 (WebGPU / WASM)
+    try {
+      setCompBusy(true, null, 'Loading in-browser AI segmentation (RMBG-1.4, cached locally)…');
+      const tf = await loadTransformers();
+      const device = await getDevice();
+      if (!_rmbgPipe) {
+        _rmbgPipe = await tf.pipeline('background-removal', 'briaai/RMBG-1.4', { device });
+      }
+      setCompBusy(true, null, 'Segmenting person (' + device.toUpperCase() + ')…');
+      const dataUrl = srcCanvas.toDataURL('image/png');
+      const out = await withTimeout(_rmbgPipe(dataUrl), 120000, 'Segmentation timed out');
+      const rawImg = Array.isArray(out) ? out[0] : out;
+      if (rawImg && typeof rawImg.toCanvas === 'function') {
+        const resC = rawImg.toCanvas();
+        if (resC && resC.width > 0) return resC;
+      }
+      if (rawImg instanceof HTMLCanvasElement) return rawImg;
+    } catch (e) {
+      console.warn('Transformers RMBG fallback to @imgly:', e);
+    }
+
+    // Path B: Built-in @imgly/background-removal ONNX engine
+    try {
+      setCompBusy(true, null, 'Running on-device ONNX cutout engine…');
+      const engine = await loadBgEngine();
+      const small = await shrinkImage(sourceBlob, 1280);
+      const outBlob = await withTimeout(engine(small.blob, { model: 'isnet_quint8', device: 'cpu', output: { format: 'image/png', quality: 0.95 } }), 120000, 'Cutout timed out');
+      const b = outBlob?.blob || outBlob;
+      if (b instanceof Blob) return await blobToCanvas(b, 1400);
+    } catch (e2) {
+      console.warn('@imgly fallback to quick canvas cutout:', e2);
+    }
+
+    // Path C: Instant border flood-fill fallback
+    setCompBusy(true, null, 'Applying instant local cutout…');
+    return quickRemoveCanvas(srcCanvas);
   }
-  return ['black-forest-labs/FLUX.1-schnell','black-forest-labs/FLUX.1-dev','Qwen/Qwen-Image','stabilityai/stable-diffusion-xl-base-1.0'];
-}
 
-async function runHfTextToImage(promptText,opts={}){
-  const client=await ensureHfInferenceClient();
-  const provider=$('aiProvider')?.value||'auto';
-  const models=opts.models||getHfModelCandidates('gen');
-  const dims=aspectToDimensions(opts.aspect_ratio||'4:3');
-  let lastErr=null;
-  for(const model of models){
-    try{
-      setAiBusy(true,null,'Generating with '+model.split('/').pop()+' ('+provider+')…');
-      const raw=await withTimeout(client.textToImage({
-        model,
-        provider,
-        inputs:promptText,
-        parameters:{width:dims.width,height:dims.height}
-      }),120000,'AI generation timed out');
-      const blob=await hfResultToBlob(raw);
-      if(blob&&blob.size>2000)return {blob,model,source:'ai'};
-    }catch(e){
-      lastErr=e;
-      const msg=(e&&e.message)||String(e);
-      if(/unauthorized|401|token|permission/i.test(msg))throw new Error('Hugging Face auth error: '+msg);
+  async function detectPoseBestEffort(canvas) {
+    try {
+      if (!_mpPose) {
+        const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+        const vision = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+        _mpPose = await mp.PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+            delegate: 'GPU'
+          },
+          runningMode: 'IMAGE',
+          numPoses: 1
+        });
+      }
+      const res = _mpPose.detect(canvas);
+      if (res?.landmarks?.[0]) {
+        COMP.poseLandmarks = res.landmarks[0];
+      }
+    } catch (_) {
+      COMP.poseLandmarks = null;
     }
   }
-  throw lastErr||new Error('All Hugging Face text-to-image models failed.');
-}
 
-async function runHfImageToImage(promptText,inputBlob,opts={}){
-  const client=await ensureHfInferenceClient();
-  const provider=$('aiProvider')?.value||'auto';
-  const models=opts.models||getHfModelCandidates('edit');
-  let lastErr=null;
-  for(const model of models){
-    try{
-      setAiBusy(true,null,'Editing with '+model.split('/').pop()+' ('+provider+')…');
-      let raw;
-      try{
-        raw=await withTimeout(client.imageToImage({
-          model,
-          provider,
-          data:inputBlob,
-          parameters:{prompt:promptText}
-        }),120000,'AI image editing timed out');
-      }catch(schemaErr){
-        if(/inputs|required|validation/i.test(String(schemaErr?.message||schemaErr))){
-          raw=await withTimeout(client.imageToImage({
-            model,
-            provider,
-            inputs:inputBlob,
-            parameters:{prompt:promptText}
-          }),120000,'AI image editing timed out');
-        }else{
-          throw schemaErr;
+  /* ---- 2. In-Browser Depth Estimation (Depth Anything V2 via Transformers.js) ---- */
+  async function runDepthAnythingOnBg() {
+    if (!COMP.bgCanvas) return;
+    setCompBusy(true, null, 'Loading Depth Anything V2 (WebGPU / WASM, cached once)…');
+    try {
+      const tf = await loadTransformers();
+      const device = await getDevice();
+      if (!_depthPipe) {
+        _depthPipe = await tf.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { device });
+      }
+      setCompBusy(true, null, 'Computing 3D depth map (' + device.toUpperCase() + ')…');
+      const dataUrl = COMP.bgCanvas.toDataURL('image/jpeg', 0.92);
+      const out = await withTimeout(_depthPipe(dataUrl), 120000, 'Depth estimation timed out');
+      const depthImg = out?.depth;
+      if (!depthImg) throw new Error('No depth map returned');
+      const dc = typeof depthImg.toCanvas === 'function' ? depthImg.toCanvas() : null;
+      if (!dc) throw new Error('Could not convert depth map');
+
+      // Scale depth map to bgCanvas dimensions
+      const w = COMP.bgCanvas.width, h = COMP.bgCanvas.height;
+      const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
+      const tctx = tmp.getContext('2d', { willReadFrequently: true });
+      tctx.drawImage(dc, 0, 0, w, h);
+      const px = tctx.getImageData(0, 0, w, h).data;
+      const arr = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) arr[i] = px[i * 4];
+      COMP.depthData = arr;
+      COMP.depthW = w;
+      COMP.depthH = h;
+      COMP.brushMask = new Int8Array(w * h);
+      renderCompositeLive();
+      setCompBusy(false, 100, 'Depth map ready! Adjust Depth Occlusion slider or use Occlusion Brush to tuck limbs behind/in front of objects.');
+    } catch (e) {
+      setCompBusy(false, 0, 'Depth Anything V2 unavailable (' + (e?.message || e) + '). Use the Occlusion Brush to paint object overlaps manually.');
+    }
+  }
+
+  /* ---- 3. Preloaded Object & Scene Templates (with Built-in 3D Depth Layers) ---- */
+  function buildPreloadedScene(key) {
+    const W = 1280, H = 960;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const dc = document.createElement('canvas'); dc.width = W; dc.height = H;
+    const dctx = dc.getContext('2d');
+    // Default depth = 25 (far background)
+    dctx.fillStyle = 'rgb(25,25,25)';
+    dctx.fillRect(0, 0, W, H);
+
+    const setD = (val) => { const v = Math.round(val); dctx.fillStyle = `rgb(${v},${v},${v})`; dctx.strokeStyle = `rgb(${v},${v},${v})`; };
+
+    if (key === 'motorbike') {
+      // Coastal road sky & ocean
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.56);
+      sky.addColorStop(0, '#1e3c72'); sky.addColorStop(0.6, '#4a7ab5'); sky.addColorStop(1, '#f4a261');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.56);
+      // Ocean
+      const sea = ctx.createLinearGradient(0, H * 0.50, 0, H * 0.64);
+      sea.addColorStop(0, '#1b4965'); sea.addColorStop(1, '#2c6e91');
+      ctx.fillStyle = sea; ctx.fillRect(0, H * 0.50, W, H * 0.14);
+      // Asphalt road
+      const road = ctx.createLinearGradient(0, H * 0.62, 0, H);
+      road.addColorStop(0, '#363942'); road.addColorStop(1, '#1d1f24');
+      ctx.fillStyle = road; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+      ctx.strokeStyle = '#e9c46a'; ctx.lineWidth = 6; ctx.setLineDash([42, 28]);
+      ctx.beginPath(); ctx.moveTo(0, H * 0.80); ctx.lineTo(W, H * 0.80); ctx.stroke(); ctx.setLineDash([]);
+      setD(45); dctx.fillRect(0, H * 0.62, W, H * 0.38);
+
+      // Ground shadow under bike
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(W * 0.50, H * 0.85, 290, 32, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Rear & Front Wheels (mid-depth 120, front fork/wheel closer 175)
+      const drawWheel = (cx, cy, r, depthVal) => {
+        ctx.save();
+        ctx.strokeStyle = '#111'; ctx.lineWidth = 34;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(cx, cy, r - 22, 0, Math.PI * 2); ctx.stroke();
+        for (let a = 0; a < Math.PI; a += Math.PI / 5) {
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 22), cy + Math.sin(a) * (r - 22));
+          ctx.lineTo(cx - Math.cos(a) * (r - 22), cy - Math.sin(a) * (r - 22)); ctx.stroke();
+        }
+        ctx.restore();
+        setD(depthVal); dctx.lineWidth = 38;
+        dctx.beginPath(); dctx.arc(cx, cy, r, 0, Math.PI * 2); dctx.stroke();
+      };
+      drawWheel(W * 0.31, H * 0.74, 108, 125);
+      drawWheel(W * 0.70, H * 0.74, 108, 170);
+
+      // Engine & Exhaust (mid-depth 145)
+      ctx.fillStyle = '#374151'; ctx.fillRect(W * 0.41, H * 0.59, 175, 115);
+      ctx.fillStyle = '#d1d5db'; ctx.fillRect(W * 0.25, H * 0.71, 270, 20);
+      setD(145); dctx.fillRect(W * 0.41, H * 0.59, 175, 115);
+
+      // Seat (depth 95 — behind rider's hips!)
+      ctx.fillStyle = '#27272a';
+      ctx.beginPath(); ctx.roundRect(W * 0.33, H * 0.51, 185, 44, 18); ctx.fill();
+      setD(95); dctx.beginPath(); dctx.roundRect(W * 0.33, H * 0.51, 185, 44, 18); dctx.fill();
+
+      // Fuel Tank (depth 155 — slightly in front of inner legs)
+      const tankGrad = ctx.createLinearGradient(0, H * 0.44, 0, H * 0.56);
+      tankGrad.addColorStop(0, '#ef4444'); tankGrad.addColorStop(1, '#991b1b');
+      ctx.fillStyle = tankGrad;
+      ctx.beginPath(); ctx.ellipse(W * 0.54, H * 0.49, 98, 46, -0.1, 0, Math.PI * 2); ctx.fill();
+      setD(165); dctx.beginPath(); dctx.ellipse(W * 0.54, H * 0.49, 98, 46, -0.1, 0, Math.PI * 2); dctx.fill();
+
+      // Front Fork, Headlight & Handlebars (depth 205 — in front of rider!)
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.moveTo(W * 0.61, H * 0.41); ctx.lineTo(W * 0.70, H * 0.74); ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(W * 0.65, H * 0.45, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#18181b'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(W * 0.57, H * 0.38); ctx.lineTo(W * 0.63, H * 0.40); ctx.lineTo(W * 0.66, H * 0.37); ctx.stroke();
+      setD(205); dctx.lineWidth = 24;
+      dctx.beginPath(); dctx.moveTo(W * 0.61, H * 0.41); dctx.lineTo(W * 0.70, H * 0.74); dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(W * 0.56, H * 0.38); dctx.lineTo(W * 0.67, H * 0.38); dctx.stroke();
+      COMP.x = 0.45; COMP.y = 0.46; COMP.scale = 0.56; COMP.depthSlice = 0.52;
+    } else if (key === 'bicycle') {
+      // Park path
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+      sky.addColorStop(0, '#60a5fa'); sky.addColorStop(1, '#dbeafe');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.55);
+      ctx.fillStyle = '#4d7c0f'; ctx.fillRect(0, H * 0.55, W, H * 0.15);
+      ctx.fillStyle = '#d6d3d1'; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+      setD(40); dctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+      const drawBikeWheel = (cx, cy, r, dv) => {
+        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 18;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 2;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke();
+        }
+        setD(dv); dctx.lineWidth = 22;
+        dctx.beginPath(); dctx.arc(cx, cy, r, 0, Math.PI * 2); dctx.stroke();
+      };
+      drawBikeWheel(W * 0.32, H * 0.73, 118, 125);
+      drawBikeWheel(W * 0.68, H * 0.73, 118, 170);
+
+      // Frame
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 14; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.32, H * 0.73); ctx.lineTo(W * 0.48, H * 0.73); ctx.lineTo(W * 0.62, H * 0.53);
+      ctx.lineTo(W * 0.43, H * 0.53); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W * 0.48, H * 0.73); ctx.lineTo(W * 0.42, H * 0.47); ctx.stroke();
+      // Seat (depth 95)
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.roundRect(W * 0.38, H * 0.45, 76, 20, 10); ctx.fill();
+      setD(95); dctx.beginPath(); dctx.roundRect(W * 0.38, H * 0.45, 76, 20, 10); dctx.fill();
+      // Fork & Handlebars (depth 200)
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.moveTo(W * 0.60, H * 0.44); ctx.lineTo(W * 0.68, H * 0.73); ctx.stroke();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(W * 0.56, H * 0.42); ctx.lineTo(W * 0.63, H * 0.44); ctx.stroke();
+      setD(200); dctx.lineWidth = 18;
+      dctx.beginPath(); dctx.moveTo(W * 0.60, H * 0.44); dctx.lineTo(W * 0.68, H * 0.73); dctx.stroke();
+      dctx.beginPath(); dctx.moveTo(W * 0.55, H * 0.42); dctx.lineTo(W * 0.65, H * 0.44); dctx.stroke();
+      COMP.x = 0.44; COMP.y = 0.44; COMP.scale = 0.54; COMP.depthSlice = 0.50;
+    } else if (key === 'horse') {
+      // Meadow & sky
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.58);
+      sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.58);
+      const grass = ctx.createLinearGradient(0, H * 0.58, 0, H);
+      grass.addColorStop(0, '#65a30d'); grass.addColorStop(1, '#365314');
+      ctx.fillStyle = grass; ctx.fillRect(0, H * 0.58, W, H * 0.42);
+      setD(40); dctx.fillRect(0, H * 0.58, W, H * 0.42);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath(); ctx.ellipse(W * 0.50, H * 0.86, 230, 28, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Horse legs
+      ctx.fillStyle = '#6b3e26';
+      [[0.36, 0.58], [0.42, 0.58], [0.58, 0.58], [0.64, 0.58]].forEach(([lx, ly]) => {
+        ctx.fillRect(W * lx - 14, H * ly, 26, H * 0.27);
+      });
+      // Horse body (depth 120)
+      ctx.fillStyle = '#7c4728';
+      ctx.beginPath(); ctx.ellipse(W * 0.50, H * 0.54, 195, 86, 0, 0, Math.PI * 2); ctx.fill();
+      setD(120); dctx.beginPath(); dctx.ellipse(W * 0.50, H * 0.54, 195, 86, 0, 0, Math.PI * 2); dctx.fill();
+
+      // Saddle (depth 100 — rider sits on top!)
+      ctx.fillStyle = '#3f2312';
+      ctx.beginPath(); ctx.ellipse(W * 0.48, H * 0.46, 72, 26, 0, 0, Math.PI * 2); ctx.fill();
+      setD(100); dctx.beginPath(); dctx.ellipse(W * 0.48, H * 0.46, 72, 26, 0, 0, Math.PI * 2); dctx.fill();
+
+      // Horse Neck & Head (depth 190 — in front of rider's chest/hands!)
+      ctx.fillStyle = '#7c4728';
+      ctx.beginPath();
+      ctx.moveTo(W * 0.60, H * 0.52); ctx.lineTo(W * 0.70, H * 0.27);
+      ctx.lineTo(W * 0.77, H * 0.29); ctx.lineTo(W * 0.69, H * 0.56); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(W * 0.77, H * 0.32, 62, 28, 0.55, 0, Math.PI * 2); ctx.fill();
+      // Mane
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath(); ctx.moveTo(W * 0.60, H * 0.47); ctx.lineTo(W * 0.69, H * 0.26); ctx.lineTo(W * 0.66, H * 0.26); ctx.lineTo(W * 0.57, H * 0.46); ctx.fill();
+      setD(195);
+      dctx.beginPath(); dctx.moveTo(W * 0.60, H * 0.52); dctx.lineTo(W * 0.70, H * 0.27); dctx.lineTo(W * 0.77, H * 0.29); dctx.lineTo(W * 0.69, H * 0.56); dctx.fill();
+      COMP.x = 0.46; COMP.y = 0.39; COMP.scale = 0.52; COMP.depthSlice = 0.52;
+    } else if (key === 'archway') {
+      // Scenic Mediterranean balcony / stone archway structure
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#bae6fd'); sky.addColorStop(1, '#0369a1');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+      // Stone floor & back terrace (depth 60)
+      ctx.fillStyle = '#d6cfc2'; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+      setD(60); dctx.fillRect(0, H * 0.68, W, H * 0.32);
+      // Foreground stone balustrade railing (depth 195 — person stands behind railing!)
+      ctx.fillStyle = '#e7e2d8';
+      ctx.fillRect(0, H * 0.64, W, 30);
+      for (let bx = 60; bx < W; bx += 90) {
+        ctx.fillRect(bx, H * 0.67, 28, H * 0.33);
+      }
+      setD(195); dctx.fillRect(0, H * 0.64, W, H * 0.36);
+      // Stone side pillars (depth 220)
+      ctx.fillStyle = '#c7bfb0';
+      ctx.fillRect(0, 0, 120, H); ctx.fillRect(W - 120, 0, 120, H);
+      setD(220); dctx.fillRect(0, 0, 120, H); dctx.fillRect(W - 120, 0, 120, H);
+      COMP.x = 0.50; COMP.y = 0.52; COMP.scale = 0.64; COMP.depthSlice = 0.55;
+    } else if (key === 'sunset') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.42, '#db2777'); g.addColorStop(0.65, '#f59e0b'); g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(W * 0.72, H * 0.44, 72, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.moveTo(0, H * 0.72); ctx.lineTo(W * 0.45, H * 0.68); ctx.lineTo(W, H * 0.78); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      COMP.x = 0.48; COMP.y = 0.58; COMP.scale = 0.65; COMP.depthSlice = 0.30;
+    } else if (key === 'neon') {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#09090b'); g.addColorStop(0.6, '#1e1b4b'); g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(236,72,153,0.35)'; ctx.fillRect(W * 0.08, H * 0.14, 180, 420);
+      ctx.fillStyle = 'rgba(34,211,238,0.35)'; ctx.fillRect(W * 0.74, H * 0.18, 190, 380);
+      ctx.fillStyle = '#18181b'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      COMP.x = 0.50; COMP.y = 0.58; COMP.scale = 0.66; COMP.depthSlice = 0.30;
+    } else {
+      // studio
+      const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, W * 0.7);
+      g.addColorStop(0, '#475569'); g.addColorStop(1, '#0f172a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      COMP.x = 0.50; COMP.y = 0.56; COMP.scale = 0.68; COMP.depthSlice = 0.25;
+    }
+
+    const dPx = dctx.getImageData(0, 0, W, H).data;
+    const depthArr = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) depthArr[i] = dPx[i * 4];
+
+    COMP.sceneKey = key;
+    COMP.bgCanvas = c;
+    COMP.depthData = depthArr;
+    COMP.depthW = W;
+    COMP.depthH = H;
+    COMP.brushMask = new Int8Array(W * H);
+    syncCompSliders();
+    renderCompositeLive();
+  }
+
+  function syncCompSliders() {
+    if ($('compScale')) $('compScale').value = Math.round(COMP.scale * 100);
+    if ($('compScaleLbl')) $('compScaleLbl').textContent = Math.round(COMP.scale * 100) + '%';
+    if ($('compX')) $('compX').value = Math.round(COMP.x * 100);
+    if ($('compXLbl')) $('compXLbl').textContent = Math.round(COMP.x * 100) + '%';
+    if ($('compY')) $('compY').value = Math.round(COMP.y * 100);
+    if ($('compYLbl')) $('compYLbl').textContent = Math.round(COMP.y * 100) + '%';
+    if ($('compRot')) $('compRot').value = Math.round(COMP.rot);
+    if ($('compRotLbl')) $('compRotLbl').textContent = Math.round(COMP.rot) + '°';
+    if ($('compDepth')) $('compDepth').value = Math.round(COMP.depthSlice * 100);
+    if ($('compDepthLbl')) $('compDepthLbl').textContent = Math.round(COMP.depthSlice * 100) + '%';
+  }
+
+  /* ---- 4. Harmonization (Color Temperature & Contrast Match) + Depth-Aware Rendering ---- */
+  function sampleSceneColorStats(bgCanvas) {
+    const w = 64, h = 64;
+    const t = document.createElement('canvas'); t.width = w; t.height = h;
+    const ctx = t.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bgCanvas, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let r = 0, g = 0, b = 0, luma = 0;
+    const n = w * h;
+    for (let i = 0; i < d.length; i += 4) {
+      r += d[i]; g += d[i + 1]; b += d[i + 2];
+      luma += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    }
+    return { r: r / n, g: g / n, b: b / n, luma: luma / n };
+  }
+
+  function renderCompositeCanvas() {
+    if (!COMP.bgCanvas || !COMP.personCutout) return null;
+    const W = COMP.bgCanvas.width, H = COMP.bgCanvas.height;
+    const out = document.createElement('canvas'); out.width = W; out.height = H;
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+
+    // 1. Draw target background / object
+    ctx.drawImage(COMP.bgCanvas, 0, 0, W, H);
+
+    // 2. Prepare harmonized person layer on a full-size temp canvas
+    const pLayer = document.createElement('canvas'); pLayer.width = W; pLayer.height = H;
+    const pctx = pLayer.getContext('2d', { willReadFrequently: true });
+
+    const targetH = H * COMP.scale;
+    const sc = targetH / Math.max(1, COMP.personCutout.height);
+    const dw = COMP.personCutout.width * sc, dh = COMP.personCutout.height * sc;
+    const cx = W * COMP.x, cy = H * COMP.y;
+
+    // Contact shadow under person
+    if (COMP.shadow > 0) {
+      ctx.save();
+      const sy = cy + dh * 0.44;
+      const grad = ctx.createRadialGradient(cx, sy, 8, cx, sy, Math.max(40, dw * 0.55));
+      grad.addColorStop(0, `rgba(0,0,0,${(0.55 * COMP.shadow).toFixed(2)})`);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(cx, sy, Math.max(30, dw * 0.46), Math.max(12, dh * 0.08), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw person with harmonization filter & edge feather
+    pctx.save();
+    pctx.translate(cx, cy);
+    pctx.rotate((COMP.rot * Math.PI) / 180);
+    if (COMP.flip) pctx.scale(-1, 1);
+
+    const stats = sampleSceneColorStats(COMP.bgCanvas);
+    const bright = 100 + (stats.luma - 128) * 0.22 * COMP.harm;
+    const sat = 100 + ((stats.r + stats.b) / 2 - stats.g) * 0.15 * COMP.harm;
+    const filters = [];
+    if (COMP.harm > 0) filters.push(`brightness(${Math.max(70, Math.min(130, bright)).toFixed(0)}%) contrast(${(100 + 8 * COMP.harm).toFixed(0)}%) saturate(${Math.max(75, Math.min(135, sat)).toFixed(0)}%)`);
+    if (COMP.feather > 0) filters.push(`drop-shadow(0 0 ${COMP.feather.toFixed(1)}px rgba(${Math.round(stats.r)},${Math.round(stats.g)},${Math.round(stats.b)},0.25))`);
+    if (filters.length) pctx.filter = filters.join(' ');
+    pctx.drawImage(COMP.personCutout, -dw / 2, -dh / 2, dw, dh);
+    pctx.filter = 'none';
+
+    // Subtle ambient tint match
+    if (COMP.harm > 0.05) {
+      pctx.globalCompositeOperation = 'source-atop';
+      pctx.fillStyle = `rgba(${Math.round(stats.r)},${Math.round(stats.g)},${Math.round(stats.b)},${(0.16 * COMP.harm).toFixed(2)})`;
+      pctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+    }
+    pctx.restore();
+
+    // 3. Apply Depth Occlusion + Manual Occlusion Brush Mask
+    if (COMP.depthData && COMP.depthW === W && COMP.depthH === H) {
+      const pImg = pctx.getImageData(0, 0, W, H);
+      const pd = pImg.data;
+      const thr = Math.round(COMP.depthSlice * 255);
+      const bm = COMP.brushMask;
+      const depth = COMP.depthData;
+      for (let i = 0; i < W * H; i++) {
+        const a = pd[i * 4 + 3];
+        if (a === 0) continue;
+        const m = bm ? bm[i] : 0;
+        if (m === -1) continue; // force person front
+        if (m === 1 || (m === 0 && depth[i] > thr)) {
+          pd[i * 4 + 3] = 0; // object is closer -> occlude person pixel
         }
       }
-      const blob=await hfResultToBlob(raw);
-      if(blob&&blob.size>2000)return {blob,model,source:'ai'};
-    }catch(e){
-      lastErr=e;
-      const msg=(e&&e.message)||String(e);
-      if(/unauthorized|401|token|permission/i.test(msg))throw new Error('Hugging Face auth error: '+msg);
+      pctx.putImageData(pImg, 0, 0);
     }
+
+    ctx.drawImage(pLayer, 0, 0);
+    return out;
   }
-  throw lastErr||new Error('All Hugging Face image-editing models failed.');
-}
 
-async function generatePromptImage(prompt){
-  const clean=String(prompt||'').trim();
-  const hasStyle=/\b(anime|cartoon|watercolor|oil painting|sketch|illustration|3d|render|pixel art|cyberpunk|comic|logo|vector|minimalist)\b/i.test(clean);
-  const fullPrompt=hasStyle?clean:(clean+', high quality, detailed, natural lighting, sharp focus, balanced composition');
-  const aspect_ratio=await getDesiredAspect(null);
-  return await runHfTextToImage(fullPrompt,{aspect_ratio});
-}
-
-async function replaceBackgroundWithAI(userPrompt,sourceBlob){
-  const clean=String(userPrompt||'').trim();
-  if(!clean)throw new Error('Describe the new background or how to pose/place the subject (e.g. "couple sitting on a red motorbike along a coastal road").');
-  const prep=await prepareInputImageBlob(sourceBlob,1400);
-  const aspect_ratio=await getDesiredAspect(sourceBlob);
-  const editPrompt=
-    'Keep the exact people/subjects from the input image with their faces, expressions, hair, clothing, and identity faithfully preserved. '+
-    'Completely replace the original background and naturally place and pose the subjects according to this instruction: '+clean+'. '+
-    'If the prompt asks the person to sit, stand, or lay on an object (like a motorbike, horse, chair, or beach), adapt their body posture, limb placement, and human-to-object scaling realistically, '+
-    'with matching perspective, natural lighting, and accurate cast shadows.';
-  try{
-    return await runHfImageToImage(editPrompt,prep.blob,{aspect_ratio});
-  }catch(aiEditErr){
-    let cutout=processedBlob;
-    if(!cutout){
-      try{
-        setAiBusy(true,null,'Extracting subject on-device before placing into AI scene…');
-        const engine=await loadBgEngine();
-        const small=await shrinkImage(sourceBlob,1280);
-        const out=await withTimeout(engine(small.blob,{model:'isnet_quint8',device:'cpu',output:{format:'image/png',quality:0.9}}),120000,'Cutout timed out');
-        cutout=out&&out.blob?out.blob:out;
-      }catch(_){cutout=null}
-    }
-    if(cutout instanceof Blob){
-      setAiBusy(true,null,'Generating new background scene…');
-      const bgRes=await runHfTextToImage('Photorealistic background scene: '+clean+', natural lighting, wide perspective, empty space in foreground for subject',{aspect_ratio});
-      const fgBmp=await createImageBitmap(cutout),bgBmp=await createImageBitmap(bgRes.blob);
-      const c=document.createElement('canvas');c.width=bgBmp.width;c.height=bgBmp.height;
-      const ctx=c.getContext('2d');ctx.drawImage(bgBmp,0,0);
-      const targetH=c.height*0.62,scale=targetH/Math.max(1,fgBmp.height),dw=fgBmp.width*scale,dh=fgBmp.height*scale;
-      const dx=(c.width-dw)/2,dy=c.height-dh-c.height*0.04;
-      ctx.save();ctx.shadowColor='rgba(0,0,0,0.45)';ctx.shadowBlur=28;ctx.shadowOffsetY=12;
-      ctx.drawImage(fgBmp,dx,dy,dw,dh);ctx.restore();
-      fgBmp.close?.();bgBmp.close?.();
-      const compBlob=await new Promise(r=>c.toBlob(r,'image/png'));
-      return {blob:compBlob,model:bgRes.model+' + cutout composite',source:'ai'};
-    }
-    throw aiEditErr;
-  }
-}
-
-
-function setPpBusy(on,pct,msg){
-  const prog=$('ppProgress'),bar=$('ppProgressBar'),btn=$('ppRunBtn'),st=$('ppStatus');
-  if(btn)btn.disabled=!!on;
-  if(prog){
-    prog.classList.toggle('hidden',!on);
-    prog.classList.toggle('indet',on&&pct==null);
-  }
-  if(bar&&pct!=null)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
-  if(msg!=null&&st)st.textContent=msg;
-}
-
-async function imageElToBlob(imgEl){
-  if(imgEl instanceof Blob)return imgEl;
-  const src=imgEl?.src||imgEl?.currentSrc;
-  if(!src)throw new Error('Puter returned no image.');
-  try{
-    const r=await fetch(src);
-    if(r.ok){
-      const b=await r.blob();
-      if(b&&b.size>1000)return b;
-    }
-  }catch(_){}
-  await new Promise((res,rej)=>{
-    if(imgEl.complete&&imgEl.naturalWidth>0)return res();
-    imgEl.onload=()=>res();
-    imgEl.onerror=()=>rej(new Error('Could not load generated image.'));
-  });
-  const c=document.createElement('canvas');
-  c.width=imgEl.naturalWidth||1024;c.height=imgEl.naturalHeight||1024;
-  c.getContext('2d').drawImage(imgEl,0,0);
-  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Could not encode generated image.')),'image/png'));
-}
-
-async function runPuterImageEdit(promptText,inputBlob,modelChoice,statusCb){
-  if(!window.puter||!puter.ai||typeof puter.ai.txt2img!=='function'){
-    throw new Error('Puter.js SDK is not loaded (check your internet connection).');
-  }
-  const prep=await prepareInputImageBlob(inputBlob,1400);
-  const puterModels=(!modelChoice||modelChoice==='auto')
-    ?['google/gemini-nano-banana-2.1','black-forest-labs/flux-2-pro','gpt-image-2.5-flare']
-    :[modelChoice];
-  let lastErr=null;
-  for(const model of puterModels){
-    try{
-      if(statusCb)statusCb('Placing person with '+model.split('/').pop()+' (Puter.js free)…');
-      const opts={model,input_image:prep.blob};
-      if(!/gemini|nano-banana/i.test(model))opts.quality='high';
-      const imgEl=await withTimeout(puter.ai.txt2img(promptText,opts),120000,'Puter.js request timed out');
-      const blob=await imageElToBlob(imgEl);
-      if(blob&&blob.size>1500)return {blob,model:model+' (Puter.js)',source:'puter'};
-    }catch(e){
-      lastErr=e;
-      const msg=(e&&e.message)||String(e);
-      if(/cancel|closed|denied|abort/i.test(msg))throw new Error('Puter sign-in or request cancelled: '+msg);
-    }
-  }
-  throw lastErr||new Error('Puter.js image editing failed.');
-}
-
-function buildPlacePersonPrompt(rawPrompt,poseVal,framingVal){
-  const parts=[
-    'Keep the exact person/people from the input image with their faces, facial features, skin tone, hair, expression, and clothing faithfully preserved.',
-    'Place and integrate the person naturally into this new scene: '+rawPrompt.trim()+'.'
-  ];
-  if(poseVal&&poseVal!=='auto')parts.push('Adjust their body posture and limb placement so they are '+poseVal+' naturally in the environment.');
-  if(framingVal&&framingVal!=='auto')parts.push('Use a '+framingVal+' composition.');
-  parts.push('Match perspective, human-to-object scale, ambient lighting, color temperature, and realistic cast shadows so the person looks genuinely photographed in the new place.');
-  return parts.join(' ');
-}
-
-async function placePersonInScene(rawPrompt,sourceBlob,opts={}){
-  const clean=String(rawPrompt||'').trim();
-  if(!clean)throw new Error('Describe the new place, pose, or background first.');
-  const fullPrompt=buildPlacePersonPrompt(clean,opts.pose||'auto',opts.framing||'auto');
-  const provider=opts.provider||'auto';
-  const model=opts.model||'auto';
-  const statusCb=opts.statusCb||(()=>{});
-  const isHfModel=/^(black-forest-labs\/FLUX\.1-Kontext|Qwen\/Qwen-Image-Edit)/.test(model);
-
-  if(provider==='puter'||(provider==='auto'&&!isHfModel)){
-    try{
-      return await runPuterImageEdit(fullPrompt,sourceBlob,isHfModel?'auto':model,statusCb);
-    }catch(puterErr){
-      if(provider==='puter')throw puterErr;
-      const hasHfToken=!!($('hfTokenInput')?.value||'').trim();
-      if(!hasHfToken){
-        throw new Error('Puter.js unavailable ('+((puterErr&&puterErr.message)||puterErr)+'). Sign in to Puter when prompted, or paste a free Hugging Face token in AI Assistant for fallback.');
+  let _previewRaf = 0;
+  function renderCompositeLive() {
+    if (!COMP.active || !COMP.bgCanvas || !COMP.personCutout) return;
+    if (_previewRaf) cancelAnimationFrame(_previewRaf);
+    _previewRaf = requestAnimationFrame(() => {
+      const c = renderCompositeCanvas();
+      if (!c) return;
+      const img = $('imagePreview');
+      if (img) {
+        c.toBlob(b => {
+          if (!b) return;
+          const u = URL.createObjectURL(b);
+          const prev = img.dataset.compUrl;
+          img.src = u;
+          img.dataset.compUrl = u;
+          if (prev) try { URL.revokeObjectURL(prev); } catch (_) {}
+          img.classList.remove('hidden');
+          $('imagePlaceholder')?.classList.add('hidden');
+          $('imageCanvas')?.classList.remove('checker');
+        }, 'image/png');
       }
-      statusCb('Puter.js failed — falling back to Hugging Face ('+((puterErr&&puterErr.message)||'error')+')…');
-    }
-  }
-
-  // Hugging Face fallback (FLUX.1-Kontext-dev -> Qwen-Image-Edit-2511 -> local cutout composite)
-  const hfModels=isHfModel?[model]:['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit-2511'];
-  const prep=await prepareInputImageBlob(sourceBlob,1400);
-  const aspect_ratio=await getDesiredAspect(sourceBlob);
-  try{
-    return await runHfImageToImage(fullPrompt,prep.blob,{models:hfModels,aspect_ratio});
-  }catch(hfErr){
-    // Last-resort fallback: on-device cutout + AI background if HF token exists
-    if(($('hfTokenInput')?.value||'').trim()){
-      return await replaceBackgroundWithAI(clean,sourceBlob);
-    }
-    throw hfErr;
-  }
-}
-
-document.querySelectorAll('#ppPresets button[data-pp]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    const box=$('ppPrompt');
-    if(box){box.value=btn.dataset.pp;box.focus();}
-  });
-});
-
-$('ppRunBtn')?.addEventListener('click',async()=>{
-  const st=$('ppStatus');
-  if(!currentBlob){st.textContent='Upload or generate an image with a person first.';return;}
-  const raw=$('ppPrompt')?.value.trim()||'';
-  if(!raw){st.textContent='Describe the new place, pose, or background first.';$('ppPrompt')?.focus();return;}
-  setPpBusy(true,null,'Preparing person placement…');
-  try{
-    const res=await placePersonInScene(raw,currentBlob,{
-      pose:$('ppPose')?.value||'auto',
-      framing:$('ppFraming')?.value||'auto',
-      provider:$('ppProvider')?.value||'auto',
-      model:$('ppModel')?.value||'auto',
-      statusCb:msg=>setPpBusy(true,null,msg)
     });
+  }
+
+  /* ---- 5. Wire UI Controls ---- */
+  $('compSegBtn')?.addEventListener('click', async () => {
+    const src = currentBlob || originalFile;
+    if (!src) {
+      setCompBusy(false, null, 'Upload a person photo first (above or via Upload Person).');
+      return;
+    }
+    try {
+      const cutout = await segmentPersonInBrowser(src);
+      COMP.personCutout = cutout;
+      COMP.active = true;
+      if (!COMP.bgCanvas) buildPreloadedScene(COMP.sceneKey);
+      if ($('compDownloadCutoutBtn')) $('compDownloadCutoutBtn').disabled = false;
+      renderCompositeLive();
+      setCompBusy(false, 100, 'Person segmented in-browser! Pick an object/scene, adjust Depth Occlusion, or drag the person on the preview.');
+    } catch (e) {
+      setCompBusy(false, 0, 'Segmentation error: ' + (e?.message || e));
+    }
+  });
+
+  $('compUploadPersonBtn')?.addEventListener('click', () => $('compPersonFile')?.click());
+  $('compPersonFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const cutout = await segmentPersonInBrowser(f);
+      COMP.personCutout = cutout;
+      COMP.active = true;
+      if (!COMP.bgCanvas) buildPreloadedScene(COMP.sceneKey);
+      if ($('compDownloadCutoutBtn')) $('compDownloadCutoutBtn').disabled = false;
+      renderCompositeLive();
+      setCompBusy(false, 100, 'Person uploaded & segmented locally!');
+    } catch (err) {
+      setCompBusy(false, 0, 'Failed: ' + (err?.message || err));
+    }
+  });
+
+  $('compDownloadCutoutBtn')?.addEventListener('click', async () => {
+    if (!COMP.personCutout) return;
+    const b = await canvasToBlob(COMP.personCutout, 'image/png');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'person-cutout.png';
+    a.click();
+  });
+
+  document.querySelectorAll('#compSceneGrid button[data-scene]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      document.querySelectorAll('#compSceneGrid button[data-scene]').forEach(b => b.classList.toggle('active', b === btn));
+      const key = btn.dataset.scene;
+      if (!COMP.personCutout && (currentBlob || originalFile)) {
+        try {
+          COMP.personCutout = await segmentPersonInBrowser(currentBlob || originalFile);
+          if ($('compDownloadCutoutBtn')) $('compDownloadCutoutBtn').disabled = false;
+        } catch (_) {}
+      }
+      COMP.active = true;
+      buildPreloadedScene(key);
+      if (stEl()) stEl().textContent = 'Loaded "' + key + '" template with 3D depth layers. Drag person or adjust Depth Occlusion!';
+    });
+  });
+
+  $('compUploadBgBtn')?.addEventListener('click', () => $('compBgFile')?.click());
+  $('compBgFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    COMP.bgCanvas = await blobToCanvas(f, 1400);
+    COMP.depthData = null;
+    COMP.brushMask = new Int8Array(COMP.bgCanvas.width * COMP.bgCanvas.height);
+    COMP.active = true;
+    if (!COMP.personCutout && (currentBlob || originalFile)) {
+      COMP.personCutout = await segmentPersonInBrowser(currentBlob || originalFile);
+      if ($('compDownloadCutoutBtn')) $('compDownloadCutoutBtn').disabled = false;
+    }
+    renderCompositeLive();
+    if (stEl()) stEl().textContent = 'Custom background/object loaded! Click "Run Depth Anything V2" for automatic 3D occlusion.';
+  });
+
+  $('compAnalyzeDepthBtn')?.addEventListener('click', runDepthAnythingOnBg);
+
+  const bindRange = (id, lblId, suffix, prop, factor = 1) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const v = Number(el.value);
+      if ($(lblId)) $(lblId).textContent = v + suffix;
+      COMP[prop] = v * factor;
+      renderCompositeLive();
+    });
+  };
+  bindRange('compDepth', 'compDepthLbl', '%', 'depthSlice', 0.01);
+  bindRange('compScale', 'compScaleLbl', '%', 'scale', 0.01);
+  bindRange('compRot', 'compRotLbl', '°', 'rot', 1);
+  bindRange('compX', 'compXLbl', '%', 'x', 0.01);
+  bindRange('compY', 'compYLbl', '%', 'y', 0.01);
+  bindRange('compHarm', 'compHarmLbl', '%', 'harm', 0.01);
+  bindRange('compShadow', 'compShadowLbl', '%', 'shadow', 0.01);
+  bindRange('compFeather', 'compFeatherLbl', ' px', 'feather', 1);
+
+  $('compFlipBtn')?.addEventListener('click', () => {
+    COMP.flip = !COMP.flip;
+    renderCompositeLive();
+  });
+
+  $('compAutoFitBtn')?.addEventListener('click', () => {
+    // Use MediaPipe Pose Landmarker hips/ankles if available, or smart template anchor
+    const anchor = {
+      motorbike: { x: 0.45, y: 0.45, scale: 0.56 },
+      bicycle:   { x: 0.44, y: 0.43, scale: 0.54 },
+      horse:     { x: 0.46, y: 0.38, scale: 0.52 },
+      archway:   { x: 0.50, y: 0.52, scale: 0.64 },
+      sunset:    { x: 0.48, y: 0.58, scale: 0.65 },
+      neon:      { x: 0.50, y: 0.58, scale: 0.66 },
+      studio:    { x: 0.50, y: 0.56, scale: 0.68 }
+    }[COMP.sceneKey] || { x: 0.50, y: 0.55, scale: 0.62 };
+    COMP.x = anchor.x;
+    COMP.y = anchor.y;
+    COMP.scale = anchor.scale;
+    if (COMP.poseLandmarks && COMP.poseLandmarks[23] && COMP.poseLandmarks[24]) {
+      const hipY = (COMP.poseLandmarks[23].y + COMP.poseLandmarks[24].y) / 2;
+      COMP.y = Math.max(0.25, Math.min(0.75, anchor.y + (0.5 - hipY) * 0.25));
+    }
+    syncCompSliders();
+    renderCompositeLive();
+    if (stEl()) stEl().textContent = 'Auto-fitted person pose & scale to "' + COMP.sceneKey + '".';
+  });
+
+  // Occlusion Brush buttons
+  const setBrushMode = (mode) => {
+    COMP.brushMode = mode;
+    $('compBrushOff')?.classList.toggle('active', mode === 'off');
+    $('compBrushObj')?.classList.toggle('active', mode === 'obj');
+    $('compBrushPer')?.classList.toggle('active', mode === 'per');
+    const prev = $('imagePreview');
+    if (prev) prev.style.cursor = mode === 'off' ? 'grab' : 'crosshair';
+  };
+  $('compBrushOff')?.addEventListener('click', () => setBrushMode('off'));
+  $('compBrushObj')?.addEventListener('click', () => setBrushMode('obj'));
+  $('compBrushPer')?.addEventListener('click', () => setBrushMode('per'));
+  $('compBrushSz')?.addEventListener('input', (e) => {
+    COMP.brushSize = Number(e.target.value);
+    if ($('compBrushSzLbl')) $('compBrushSzLbl').textContent = COMP.brushSize + ' px';
+  });
+  $('compBrushClear')?.addEventListener('click', () => {
+    if (COMP.brushMask) COMP.brushMask.fill(0);
+    renderCompositeLive();
+  });
+
+  // Direct pointer interaction on #imagePreview (Drag person OR paint occlusion brush)
+  const previewEl = $('imagePreview');
+  if (previewEl) {
+    const paintAt = (ev) => {
+      if (!COMP.bgCanvas || !COMP.brushMask) return;
+      const rect = previewEl.getBoundingClientRect();
+      const px = Math.round(((ev.clientX - rect.left) / rect.width) * COMP.bgCanvas.width);
+      const py = Math.round(((ev.clientY - rect.top) / rect.height) * COMP.bgCanvas.height);
+      const r = Math.max(4, Math.round(COMP.brushSize * (COMP.bgCanvas.width / rect.width)));
+      const val = COMP.brushMode === 'obj' ? 1 : -1;
+      const W = COMP.bgCanvas.width, H = COMP.bgCanvas.height;
+      for (let dy = -r; dy <= r; dy++) {
+        const yy = py + dy; if (yy < 0 || yy >= H) continue;
+        for (let dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy > r * r) continue;
+          const xx = px + dx; if (xx < 0 || xx >= W) continue;
+          COMP.brushMask[yy * W + xx] = val;
+        }
+      }
+      renderCompositeLive();
+    };
+
+    previewEl.addEventListener('pointerdown', (ev) => {
+      if (!COMP.active || $('panel-place-person')?.classList.contains('hidden')) return;
+      COMP.dragging = true;
+      previewEl.setPointerCapture?.(ev.pointerId);
+      if (COMP.brushMode !== 'off') {
+        paintAt(ev);
+      } else {
+        COMP.dragStart = { cx: ev.clientX, cy: ev.clientY, ox: COMP.x, oy: COMP.y };
+      }
+    });
+    previewEl.addEventListener('pointermove', (ev) => {
+      if (!COMP.dragging || !COMP.active) return;
+      if (COMP.brushMode !== 'off') {
+        paintAt(ev);
+      } else if (COMP.dragStart) {
+        const rect = previewEl.getBoundingClientRect();
+        COMP.x = Math.max(0, Math.min(1, COMP.dragStart.ox + (ev.clientX - COMP.dragStart.cx) / Math.max(1, rect.width)));
+        COMP.y = Math.max(0, Math.min(1, COMP.dragStart.oy + (ev.clientY - COMP.dragStart.cy) / Math.max(1, rect.height)));
+        syncCompSliders();
+        renderCompositeLive();
+      }
+    });
+    previewEl.addEventListener('pointerup', () => { COMP.dragging = false; COMP.dragStart = null; });
+    previewEl.addEventListener('pointercancel', () => { COMP.dragging = false; COMP.dragStart = null; });
+  }
+
+  $('compApplyBtn')?.addEventListener('click', async () => {
+    if (!COMP.active || !COMP.bgCanvas || !COMP.personCutout) {
+      if (stEl()) stEl().textContent = 'Run Cutout Person (AI) and select a target scene/object first.';
+      return;
+    }
+    const c = renderCompositeCanvas();
+    if (!c) return;
+    const outBlob = await canvasToBlob(c, 'image/png');
     pushImageUndo();
-    window.setProcessedBlob(res.blob);
-    $('bgColor').value='';$('bgColor').dataset.prev='';
-    $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-    setPreview(res.blob);
+    window.setProcessedBlob(outBlob);
+    setPreview(outBlob);
     imageHistoryButtons();
-    st.textContent='Person placed in new scene using '+(res.model||'AI')+'. Use Undo to revert or Save / Download to keep it.';
-  }catch(e){
-    st.textContent='Placement failed: '+((e&&e.message)||e);
-  }finally{
-    setPpBusy(false);
-  }
-});
+    COMP.active = false;
+    if (stEl()) stEl().textContent = 'Composite applied! Use Undo to revert or Save / Download to keep it.';
+  });
 
-$('generateBtn').onclick=async()=>{
-  const s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
-  const replaceTicked=!!$('aiReplaceBg')?.checked;
-  const w=replaceTicked?'Replace background':$('workflow').value;
-  const isTemplate=/^create a high-quality image of /.test(p);
-  const intent=replaceTicked?'Replace background'
-    :(w!=='Generate image'?w
-    :(/remove|erase|delete/.test(p)?'Remove an object'
-    :/background|bg\b/.test(p)?'Remove background'
-    :(isTemplate||/^(show|create|draw|generate|paint)\b/.test(p))?'Generate image'
-    :/^make\b.*\b(image|picture|photo|scene|birds|painting)\b/.test(p)?'Generate image'
-    :/restyle|recolor|warm|cool|black and white|mono/.test(p)?'Restyle image'
-    :/enhance|restore|sharpen|brighter/.test(p)?'Enhance / restore'
-    :/expand|bigger|wider|outpaint/.test(p)?'Expand image':w));
-  const use=intent;
-
-  if(use==='Remove background'){runBgRemoval(false);return}
-  if(use==='Remove an object'){$('eraseObjectBtn').click();s.textContent='Select the object with the brush or tap-region tool, then remove it.';return}
-
-  if(use==='Generate image'){
-    if(!raw){s.textContent='Describe the image first, e.g. “sunset over mountains, warm light”.';return}
-    setAiBusy(true,null,'Connecting to Hugging Face Inference Providers…');
-    try{
-      const res=await generatePromptImage(raw);
-      pushImageUndo();
-      originalFile=originalFile||new File([res.blob],'generated.png',{type:'image/png'});
-      window.setProcessedBlob(null);
-      setPreview(res.blob);
-      imageHistoryButtons();
-      s.textContent='AI image created ('+(res.model||'Hugging Face')+'). Use Save / Download to keep it.';
-    }catch(e){s.textContent='Could not create image: '+((e&&e.message)||e)}
-    finally{setAiBusy(false)}
-    return;
-  }
-
-  if(!currentBlob){s.textContent='Upload or generate an image first for this workflow.';return}
-
-  if(use==='Replace background'){
-    if(!raw){
-      if(processedBlob&&$('bgColor').value){s.textContent='Background colour already applied. Type a scene or pose instruction to generate with AI.';return}
-      s.textContent='Type the new background or pose instruction (e.g. "couple sitting on a red motorbike along a coastal road").';return;
-    }
-    setAiBusy(true,null,'Replacing background & positioning subject (Puter.js → HF fallback)…');
-    try{
-      const res=await placePersonInScene(raw,currentBlob,{
-        provider:'auto',
-        model:'auto',
-        statusCb:msg=>setAiBusy(true,null,msg)
-      });
-      pushImageUndo();
-      window.setProcessedBlob(res.blob);
-      $('bgColor').value='';$('bgColor').dataset.prev='';
-      $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-      setPreview(res.blob);
-      imageHistoryButtons();
-      s.textContent='Background replaced & subject positioned ('+(res.model||'AI')+'). Use Undo to revert or Save / Download to keep it.';
-    }catch(e){s.textContent='Background replacement failed: '+((e&&e.message)||e)}
-    finally{setAiBusy(false)}
-    return;
-  }
-
-  if(use==='Restyle image'){
-    if(raw){
-      setAiBusy(true,null,'Restyling image via Hugging Face…');
-      try{
-        const prep=await prepareInputImageBlob(currentBlob,1400);
-        const res=await runHfImageToImage('Restyle this image while keeping the composition and subjects intact: '+raw,prep.blob);
-        pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
-        s.textContent='Restyled with AI ('+res.model+'). Use Undo to revert.';
-        setAiBusy(false);return;
-      }catch(e){setAiBusy(false);s.textContent='AI restyle failed ('+((e&&e.message)||e)+') — applying on-device filter.';}
-    }
-    const fs=$('filterSelect');
-    const n=/mono|black and white|grayscale/.test(p)?'mono':/cool|blue|cold/.test(p)?'cool':'warm';
-    fs.value=n;fs.dispatchEvent(new Event('change'));s.textContent='Restyle applied: '+n+' (on-device canvas filter).';return;
-  }
-
-  if(use==='Enhance / restore'){
-    setAiBusy(true,null,'Enhancing image via Hugging Face…');
-    try{
-      const prep=await prepareInputImageBlob(currentBlob,1400);
-      const res=await runHfImageToImage('Enhance and restore this photo: sharpen details, natural balanced exposure, rich dynamic range, realistic colors, remove noise, preserve exact subjects and composition.'+(raw?' '+raw:''),prep.blob);
-      pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
-      s.textContent='Enhanced with AI ('+res.model+'). Use Undo to revert.';
-      setAiBusy(false);return;
-    }catch(_){setAiBusy(false)}
-    const fs=$('filterSelect');fs.value='enhance';fs.dispatchEvent(new Event('change'));s.textContent='Enhance applied: contrast + saturation + brightness (on-device).';return;
-  }
-
-  if(use==='Expand image'){
-    setAiBusy(true,null,'Expanding scene via Hugging Face…');
-    try{
-      const prep=await prepareInputImageBlob(currentBlob,1200);
-      const res=await runHfImageToImage('Outpaint and seamlessly expand the surrounding scene around this image with natural continuation of background, lighting, and perspective.'+(raw?' '+raw:''),prep.blob);
-      pushImageUndo();window.setProcessedBlob(res.blob);setPreview(res.blob);imageHistoryButtons();
-      s.textContent='Scene expanded with AI ('+res.model+').';
-      setAiBusy(false);return;
-    }catch(_){setAiBusy(false)}
-    try{pushImageUndo();const bmp=await createImageBitmap(currentBlob);const c=document.createElement('canvas');c.width=Math.round(bmp.width*1.4);c.height=Math.round(bmp.height*1.4);const ctx=c.getContext('2d');ctx.fillStyle=$('bgColor').value||'#121318';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bmp,c.width*0.2,c.height*0.2);const b=await new Promise(r=>c.toBlob(r,'image/png'));window.setProcessedBlob(b);setPreview(b);s.textContent='Expand applied: image centred on a larger canvas.'}catch(e){s.textContent='Expand failed: '+e.message}
-    return;
-  }
-};
-$('enhanceBtn').onclick=()=>{const p=$('prompt');const v=p.value.trim();if(!v){studioToast('Write a short description first.');return}if($('aiReplaceBg')?.checked){if(v.startsWith('Place the subject'))return;p.value='Place the subject naturally into '+v+' with accurate human-to-object scaling, natural posture (sitting, standing, or resting naturally), realistic perspective, matching lighting, and soft ground shadows.';return}if(v.startsWith('Create a high-quality'))return;p.value='Create a high-quality, photorealistic image of '+v+'. Clear subject, balanced composition, detailed textures, natural lighting, sharp focus.'};
+  $('compResetBtn')?.addEventListener('click', () => {
+    COMP.active = false;
+    COMP.personCutout = null;
+    COMP.bgCanvas = null;
+    COMP.depthData = null;
+    COMP.brushMask = null;
+    if (currentBlob) setPreview(currentBlob);
+    if (stEl()) stEl().textContent = 'Compositor reset to your current image.';
+  });
+})();
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
@@ -2910,14 +3224,14 @@ document.addEventListener('DOMContentLoaded', function(){
   var saveRow=$('saveImageBtn')&&$('saveImageBtn').parentElement;
   var bgColorField=$('bgColor')&&$('bgColor').closest('.field');
   var filterField=$('filterSelect')&&$('filterSelect').closest('.field');
-  var panelRemove=document.getElementById('panel-remove-bg')||document.createElement('div'); panelRemove.className='edit-panel hidden'; panelRemove.id='panel-remove-bg';
+  var panelRemove=document.getElementById('panel-remove-bg')/*removed*/||document.createElement('div'); panelRemove.className='edit-panel hidden'; panelRemove.id='panel-remove-bg';
   var panelErase=document.getElementById('panel-erase')||document.createElement('div'); panelErase.className='edit-panel hidden'; panelErase.id='panel-erase';
   var list=$('editTypeList');
   if(removeRow){ panelRemove.appendChild(removeRow); if(refineRow) panelRemove.appendChild(refineRow); if(bgColorField) panelRemove.appendChild(bgColorField); } // Save stays outside all panels so it is always visible
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
   // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['ai']=$('panel-ai'); panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); showEdit('place-person');
+  panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); showEdit('place-person');
   if(filterField) filterField.classList.add('hidden');
   document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
   // ---- Colour filters ----
