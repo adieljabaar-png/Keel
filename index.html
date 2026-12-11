@@ -186,6 +186,8 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 .erase-tools .row{margin-top:0}
 #eraseOverlay{position:absolute;display:none;z-index:3;touch-action:none;pointer-events:none;cursor:crosshair}
 #eraseOverlay.active{display:block;pointer-events:auto}
+#cropOverlay{position:absolute;display:none;z-index:4;pointer-events:none;border:2px dashed var(--gold);box-shadow:0 0 0 9999px rgba(0,0,0,.58);box-sizing:border-box}
+#cropOverlay.active{display:block}
 
 /* ---- Video Studio (Dedicated NLE Screen) ---- */
 .vwrap{display:flex;flex-direction:column;gap:14px;align-items:stretch}
@@ -324,7 +326,17 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 #imageSection.capcut-img-layout .canvas{
   position:relative;top:auto;height:min(50vh,480px);min-height:240px;
 }
-#imageSection.capcut-img-layout .edit-types{display:none}
+#imageSection.capcut-img-layout .edit-types{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+  padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;
+}
+@media(max-width:760px){
+  #imageSection.capcut-img-layout .edit-types{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+.edit-types button{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 8px;font-size:12.5px;font-weight:600;border-radius:9px;
+}
 
 #homeBtn{display:none}
 @media(max-width:900px){
@@ -345,10 +357,10 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
-  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Creative Workspace</h1><p class="home-sub">Choose a studio to start creating or resume a saved project.</p></div></div>
+  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Studio</h1></div></div>
   <div class="home-quick-grid">
-    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b><small>AI person placement &amp; scene change, Auto Enhance, cutout &amp; filters</small></span><span class="quick-arrow">›</span></button>
-    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video Studio</b><small>Multi-track timeline, transitions, text, audio &amp; export</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video Studio</b></span><span class="quick-arrow">›</span></button>
   </div>
   <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
   <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">No saved video projects yet. Save a finished project to see it here.</div></div>
@@ -356,19 +368,19 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">No saved image projects yet. Save a finished project to see it here.</div></div>
 </section>
 <div id="editorPage" class="editor-page hidden">
-<section class="welcome"><h1>Your creative studio</h1><p>Image tools, a timeline video editor and AI-powered creative workflows. Free, on-device — no API key.</p></section>
 <div class="studio-bar"><div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div></div>
 
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="capcut-img-layout">
 <div class="panel">
-  <h2>Image preview</h2>
+  <h2>Preview</h2>
   <div class="canvas" id="imageCanvas">
     <button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
     <button class="btn image-rotate-toggle" id="imageRotateBtn" type="button" aria-label="Rotate image 90 degrees" title="Rotate 90°"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"></path></svg></button>
-    <div class="placeholder" id="imagePlaceholder"><div class="glyph">✦</div><strong>Bring an image into your studio</strong><p>Upload a photo or generate one with AI</p></div>
+    <div class="placeholder" id="imagePlaceholder"><div class="glyph">✦</div><strong>Upload an image</strong></div>
     <img id="imagePreview" class="hidden" alt="Image preview">
     <canvas id="eraseOverlay" aria-label="Object selection overlay"></canvas>
+    <div id="cropOverlay" aria-hidden="true"></div>
     <div id="eraseBusy" class="erase-busy hidden" role="status" aria-live="polite"><div class="erase-busy-card"><div id="eraseBusyTitle">Working…</div><div class="mbar indet" id="eraseBusyBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="eraseBusyDetail"></div></div></div>
   </div>
   <div class="image-file-actions" role="group" aria-label="Image file actions">
@@ -384,21 +396,22 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
   <select id="filterSelect" style="display:none" aria-hidden="true" tabindex="-1" data-prev="none"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Monochrome</option><option value="enhance">Enhance</option></select>
   <div class="progress hidden" id="bgProgress"><i id="bgProgressBar"></i></div>
-  <div class="status" id="bgStatus" aria-live="polite">Upload an image or choose a tool tab on the right to begin.</div>
+  <div class="status" id="bgStatus" aria-live="polite"></div>
   <input type="file" id="imageInput" accept="image/*" hidden="">
 </div>
 
 <div class="panel" id="imageInspector">
   <div class="edit-types" id="editTypeList" role="tablist" aria-label="Image editing tools">
-    <button class="active" data-edit="place-person" type="button">✦ Place Person</button>
-    <button data-edit="enhance" type="button">⚡ Enhance</button>
+    <button class="active" data-edit="place-person" type="button">✦ AI Compositor</button>
+    <button data-edit="enhance" type="button">⚡ Auto Enhance</button>
     <button data-edit="filters" type="button">◐ Filters</button>
-    <button data-edit="resize" type="button">⤢ Resize</button>
+    <button data-edit="resize" type="button">⤢ Crop &amp; Resize</button>
+    <button data-iedit-tab="rotate90" type="button">↻ Rotate 90°</button>
+    <button data-iedit-tab="flipH" type="button">⇄ Mirror</button>
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
   <div class="edit-panel" id="panel-place-person">
-<h2>In-Browser AI Compositor</h2>
-<p class="small">Place any person into a new background or onto a preloaded object (motorbike, bicycle, horse, structure) using <b>client-side Segmentation + Depth Occlusion + Harmonization</b>. 100% free, unlimited &amp; private — runs directly in your browser (WebGPU / WASM).</p>
+<h3>AI Compositor</h3>
 
 <div class="row" style="gap:6px;margin-top:8px">
   <button class="btn gold sm" id="compSegBtn" type="button">1. Cutout Person (AI)</button>
@@ -420,6 +433,13 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button class="btn sm gold" type="button" id="compUploadBgBtn">📁 Upload Object / BG</button>
   </div>
   <input type="file" id="compBgFile" accept="image/*" class="hidden">
+</div>
+<div class="field" style="margin-top:8px">
+  <label for="compAiBgPrompt">Free Online AI Background Assistant (Pollinations.ai — No API Key)</label>
+  <div class="row" style="gap:6px;margin-top:4px">
+    <input type="text" id="compAiBgPrompt" placeholder="Describe any scene (e.g., sunny Cape Town beach, neon street)" style="flex:1">
+    <button class="btn gold sm" id="compGenAiBgBtn" type="button" style="flex:0 0 auto">✨ Generate AI BG</button>
+  </div>
 </div>
 
 <div class="g2" style="margin-top:6px">
@@ -472,10 +492,10 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <button class="btn" id="compResetBtn" type="button">Reset</button>
 </div>
 <div class="progress hidden" id="ppProgress"><i id="ppProgressBar"></i></div>
-<div class="status" id="ppStatus" aria-live="polite">Load a person photo, click Cutout Person (AI), then pick a preloaded object (Motorbike, Bicycle, Horse, Structure) or upload any background.</div>
+<div class="status" id="ppStatus" aria-live="polite"></div>
 </div>
 <div class="edit-panel hidden" id="panel-enhance">
-<h3>Auto enhance</h3><p class="small">Live on-device Smart HDR: histogram auto-levels, white balance, S-curve contrast, skin-safe vibrance &amp; edge clarity. Adjust sliders to preview live.</p>
+<h3>Auto Enhance</h3>
 <div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
 <div class="field"><label>Strength <span id="enhanceStrengthLbl">100%</span></label><input type="range" id="enhanceStrength" min="30" max="130" value="100"></div>
 <div class="row"><button class="btn gold" id="enhanceApplyBtn" type="button">Auto enhance image</button><button class="btn" id="enhanceCompareBtn" type="button">Before / After</button><button class="btn" id="enhanceResetBtn" type="button">Reset</button></div>
@@ -488,10 +508,10 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
   <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
   <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
-  <div class="small" id="eraseStatus" aria-live="polite">Paint over the unwanted object, or tap a similarly coloured connected area. Processing stays on this device.</div>
+  <div class="small" id="eraseStatus" aria-live="polite"></div>
 </div></div>
   <div class="edit-panel hidden" id="panel-filters">
-<h3>Colour filters</h3><p class="small">Tap a filter to preview it live on your image. Apply keeps it, Original cancels.</p>
+<h3>Filters</h3>
 <div class="filter-grid" id="filterGrid"><button class="btn" type="button">Original</button><button class="btn" type="button">Warm</button><button class="btn" type="button">Cool</button><button class="btn" type="button">Mono</button><button class="btn" type="button">Vivid</button><button class="btn" type="button">Vintage</button><button class="btn" type="button">Noir</button><button class="btn" type="button">Sepia</button><button class="btn" type="button">Fade</button><button class="btn" type="button">Sunset</button><button class="btn" type="button">Cold</button><button class="btn" type="button">Portrait</button></div>
 <div class="field"><label>Brightness <span id="fBrightLbl">100%</span></label><input type="range" id="fBright" min="50" max="150" value="100"></div>
 <div class="field"><label>Contrast <span id="fContrastLbl">100%</span></label><input type="range" id="fContrast" min="50" max="150" value="100"></div>
@@ -501,7 +521,19 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="status" id="filterStatus" aria-live="polite"></div>
 </div>
   <div class="edit-panel hidden" id="panel-resize">
-<h3>Resize and Format</h3><p class="small">Same scale on both sides, so no stretching. PNG keeps transparency; JPEG/WebP use quality.</p>
+<h3>Crop</h3>
+<div class="field"><label>Crop Aspect</label><select id="cropAspect"><option value="free">Free</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
+<div class="g2">
+  <div class="field"><label>Left <span id="cropXLbl">0%</span></label><input type="range" id="cropX" min="0" max="90" value="0"></div>
+  <div class="field"><label>Top <span id="cropYLbl">0%</span></label><input type="range" id="cropY" min="0" max="90" value="0"></div>
+</div>
+<div class="g2">
+  <div class="field"><label>Width <span id="cropWLbl">100%</span></label><input type="range" id="cropW" min="10" max="100" value="100"></div>
+  <div class="field"><label>Height <span id="cropHLbl">100%</span></label><input type="range" id="cropH" min="10" max="100" value="100"></div>
+</div>
+<div class="row" style="margin-bottom:14px"><button class="btn gold" id="cropApplyBtn" type="button">Apply crop</button><button class="btn" id="cropResetBtn" type="button">Reset crop</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+<h3>Resize &amp; Format</h3>
 <div class="field"><label>Width (px)</label><input type="number" id="resizeW" min="16" max="8000" value="1024"></div>
 <div class="field"><label>Height (px)</label><input type="number" id="resizeH" min="16" max="8000" value="1024"></div>
 <label class="small"><input type="checkbox" id="resizeLock" checked=""> Keep aspect ratio</label>
@@ -587,7 +619,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button class="stage-fs-btn" id="stageFsBtn" type="button" title="Fullscreen preview" aria-label="Fullscreen preview">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
-    <div class="empty" id="stageEmpty"><div class="glyph">▶</div><strong>Add a video or image to begin</strong><span class="small">Tap + Video / image or any track below to start editing.</span></div>
+    <div class="empty" id="stageEmpty"><div class="glyph">▶</div><strong>Add media</strong></div>
   </div>
 
   <div class="vn-transport">
@@ -629,7 +661,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <div class="stabs hidden" role="tablist"><button class="stab active" data-p="clip"></button><button class="stab" data-p="overlay"></button><button class="stab" data-p="text"></button><button class="stab" data-p="audio"></button><button class="stab" data-p="export"></button><button class="stab" data-p="canvas"></button><button class="stab" data-p="adjust"></button><button class="stab" data-p="transform"></button></div>
 
   <div class="pane" id="p-clip">
-    <div class="hint" id="clipNone">Select a clip on the timeline to edit its filters, trim, FX, or speed.</div>
+    <div class="hint" id="clipNone">Select a clip.</div>
     <div id="clipEdit" class="hidden">
       <div class="small" id="clipName" style="margin-bottom:6px"></div>
       <div id="sec-trans">
@@ -652,7 +684,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 
   <div class="pane hidden" id="p-overlay">
     <div class="row" style="margin-top:0"><button class="btn gold sm" id="ovAddInlineBtn">＋ Add Sticker / Overlay</button></div>
-    <div class="hint" id="overlayNone">Select an overlay block in the timeline to edit its opacity, mask, or blend mode.</div>
+    <div class="hint" id="overlayNone">Select an overlay.</div>
     <div id="overlayEdit" class="hidden">
       <div class="field"><label>Opacity: <span id="ovOpacityLbl">100%</span></label><input id="ovOpacity" type="range" min="0" max="100" value="100"></div>
       <div class="g2">
@@ -667,7 +699,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 
   <div class="pane hidden" id="p-text">
     <div class="row" style="margin-top:0"><button class="btn gold" id="addTextBtn">＋ Add text / subtitle at playhead</button></div>
-    <div class="hint" id="textNone">Add text, then drag it on the preview to place it.</div>
+    <div class="hint" id="textNone">Add text to edit.</div>
     <div id="textEdit" class="hidden">
       <div class="field"><label>Text</label><textarea id="txVal"></textarea></div>
       <div class="g2"><div class="field"><label>Start (s)</label><input type="number" id="txStart" min="0" step="0.1"></div><div class="field"><label>End (s)</label><input type="number" id="txEnd" min="0" step="0.1"></div></div>
@@ -684,14 +716,14 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <div class="pane hidden" id="p-audio">
     <h3>Voiceover &amp; Auto Captions</h3>
     <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled="">■ Stop</button><button class="btn sm" id="captionStart">✦ Auto Captions</button></div>
-    <div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission.</div>
+    <div class="status" id="voiceStatus" aria-live="polite"></div>
     <h3>Original sound</h3>
     <div class="field"><label>Volume of video's sound: <b id="ovLbl">100%</b></label><input type="range" id="origVol" min="0" max="100" value="100"></div>
     <label class="chk"><input type="checkbox" id="muteAll"> Remove all original sound</label>
     <h3>Background music</h3>
     <div class="row auto"><button class="btn gold" id="musicBtn">＋ Add / replace music</button><button class="btn danger" id="musicDel">Remove</button></div>
     <input type="file" id="musicInput" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden="">
-    <div class="status" id="musicStatus">No music yet. Add any audio file (MP3, M4A, WAV…).</div>
+    <div class="status" id="musicStatus"></div>
     <div id="musicEdit" class="hidden">
       <div class="field"><label>Music volume: <b id="mvLbl">80%</b></label><input type="range" id="musicVol" min="0" max="100" value="80"></div>
       <div class="g2"><div class="field"><label>Starts at (timeline s)</label><input type="number" id="mStart" min="0" step="0.1" value="0"></div><div class="field"><label>Start from (s in song)</label><input type="number" id="mFrom" min="0" step="0.1" value="0"></div></div>
@@ -701,15 +733,13 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
 
   <div class="pane hidden" id="p-canvas">
-    <h3>Canvas &amp; Background (VN BG)</h3>
-    <p class="small">Set frame aspect ratio and background fill color behind your video.</p>
+    <h3>Canvas &amp; Background</h3>
     <div class="field"><label>Frame shape</label><select id="aspect"><option value="auto">Original (match first clip)</option><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option><option value="21:9">21:9 Cinema</option></select></div>
     <div class="field"><label>Canvas background color</label><select id="canvasBgSel"><option value="#000000">Pure Black</option><option value="#0D0F14">Studio Dark</option><option value="#FFFFFF">White</option><option value="#1E293B">Slate Blue</option><option value="#3B1D2A">Burgundy</option><option value="#14291E">Forest</option></select></div>
   </div>
 
   <div class="pane hidden" id="p-adjust">
     <h3>Adjust Color</h3>
-    <p class="small">Fine-tune brightness, contrast, and saturation for the selected clip.</p>
     <div class="field"><label>Brightness <span id="vAdjBrightLbl">100%</span></label><input type="range" id="vAdjBright" min="50" max="150" value="100"></div>
     <div class="field"><label>Contrast <span id="vAdjContrastLbl">100%</span></label><input type="range" id="vAdjContrast" min="50" max="150" value="100"></div>
     <div class="field"><label>Saturation <span id="vAdjSatLbl">100%</span></label><input type="range" id="vAdjSat" min="0" max="200" value="100"></div>
@@ -717,8 +747,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
 
   <div class="pane hidden" id="p-transform">
-    <h3>Transform: Rotate &amp; Mirror</h3>
-    <p class="small">Rotate or flip the selected clip.</p>
+    <h3>Rotate &amp; Mirror</h3>
     <div class="row">
       <button class="btn sm" id="vRotateBtn" type="button">↻ Rotate 90°</button>
       <button class="btn sm" id="vMirrorBtn" type="button">⇄ Mirror / Flip</button>
@@ -730,7 +759,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <div class="field"><label>Export format</label><select id="exportFormat"><option value="video/webm;codecs=vp9,opus">WebM (VP9)</option><option value="video/webm;codecs=vp8,opus">WebM (VP8)</option><option value="video/webm">WebM</option><option value="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4 (H.264)</option><option value="video/mp4">MP4</option></select></div>
     <div class="row"><button class="btn gold" id="exportDl">⬇ Export &amp; download</button><button class="btn" id="exportSave">💾 Export &amp; save to Projects</button></div>
     <div class="progress hidden" id="exProg"><i id="exBar"></i></div>
-    <div class="status" id="exStatus" aria-live="polite">Export plays the timeline once in real time while recording, so keep this tab open until it finishes.</div>
+    <div class="status" id="exStatus" aria-live="polite"></div>
     <video id="resultVideo" class="hidden" controls="" playsinline=""></video>
   </div>
 </div>
@@ -803,10 +832,10 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 </section>
 
 <!-- ================= PROJECTS ================= -->
-<section id="projectsSection" class="panel hidden"><h2>Projects</h2><p class="small">Saved on this device in IndexedDB. Images and videos stay on your device — nothing is uploaded.</p><div class="row"><button class="btn gold" id="refreshProjectsBtn">Refresh projects</button><button class="btn" id="clearProjectsBtn">Clear all projects</button></div><div id="projectsList" class="status">No projects yet. Use Save image or Save video.</div><button class="btn" id="backImage" style="margin-top:12px">Return to Image Studio</button></section>
+<section id="projectsSection" class="panel hidden"><h2>Projects</h2><div class="row"><button class="btn gold" id="refreshProjectsBtn">Refresh projects</button><button class="btn" id="clearProjectsBtn">Clear all projects</button></div><div id="projectsList" class="status">No projects yet. Use Save image or Save video.</div><button class="btn" id="backImage" style="margin-top:12px">Return to Image Studio</button></section>
 </div><!-- /editorPage -->
 </main>
-<footer>Vision AI Studio • Free on-device mode</footer>
+<footer>Vision AI Studio</footer>
 
 <script>
 'use strict';
@@ -1038,7 +1067,7 @@ function applyImageRotationLayout(){
 }
 imageRotateBtn.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
-  if(!isImageFullscreen())return;
+  if(!isImageFullscreen()){if(typeof window.transformCurrentImage==='function')window.transformCurrentImage('rotate90');return;}
   imageView.rot=((imageView.rot||0)+90)%360;imageView.scale=1;imageView.x=0;imageView.y=0;imageView.pointers.clear();imageView.start=null;
   applyImageRotationLayout();applyImageView();
 });
@@ -1240,14 +1269,16 @@ async function imageToBlob(){
   if(!currentBlob)throw new Error('no image');
   const bmp=await createImageBitmap(currentBlob);
   const c=document.createElement('canvas');c.width=bmp.width;c.height=bmp.height;const ctx=c.getContext('2d');
+  const liveF=preview.style.filter&&preview.style.filter!=='none'?preview.style.filter:'';
   const f=$('filterSelect').value;
-  ctx.filter=f==='warm'?'sepia(0.25) saturate(1.2)':f==='cool'?'hue-rotate(10deg) saturate(0.8)':f==='mono'?'grayscale(1)':f==='enhance'?'contrast(1.15) saturate(1.15) brightness(1.05)':'none';
+  ctx.filter=liveF||(f==='warm'?'sepia(0.25) saturate(1.2)':f==='cool'?'hue-rotate(10deg) saturate(0.8)':f==='mono'?'grayscale(1)':f==='enhance'?'contrast(1.15) saturate(1.15) brightness(1.05)':'none');
   const bg=$('bgColor').value;if(bg){ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height)}
   ctx.drawImage(bmp,0,0);
+  bmp.close?.();
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 $('downloadImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an image first.');return}const b=await imageToBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vision-ai-studio-image.png';a.click()};
-$('saveImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);bgStatus.textContent='Image saved to Projects (on this device).';$('aiStatus').textContent='Image saved to Projects (on this device).'}catch(e){studioToast('Could not save image: '+e.message)}};
+$('saveImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an image first.');return}try{const b=await imageToBlob();await saveProject('image-'+Date.now()+'.png','image/png',b);bgStatus.textContent='Image saved to Projects (on this device).';studioToast('Image saved to Projects.');}catch(e){studioToast('Could not save image: '+e.message)}};
 
 /* Free, on-device object selection and lightweight inpainting. No paid API or image upload. */
 const eraseOverlay=$('eraseOverlay');let eraseMaskCtx=null,eraseSourceCanvas=null,eraseMode='brush',eraseActive=false,erasePointer=null,eraseHasSelection=false;
@@ -2331,6 +2362,8 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
 
     previewEl.addEventListener('pointerdown', (ev) => {
       if (!COMP.active || $('panel-place-person')?.classList.contains('hidden')) return;
+      ev.stopPropagation();
+      ev.preventDefault();
       COMP.dragging = true;
       previewEl.setPointerCapture?.(ev.pointerId);
       if (COMP.brushMode !== 'off') {
@@ -2341,6 +2374,8 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
     });
     previewEl.addEventListener('pointermove', (ev) => {
       if (!COMP.dragging || !COMP.active) return;
+      ev.stopPropagation();
+      ev.preventDefault();
       if (COMP.brushMode !== 'off') {
         paintAt(ev);
       } else if (COMP.dragStart) {
@@ -2369,6 +2404,38 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
     imageHistoryButtons();
     COMP.active = false;
     if (stEl()) stEl().textContent = 'Composite applied! Use Undo to revert or Save / Download to keep it.';
+  });
+
+  $('compGenAiBgBtn')?.addEventListener('click', async () => {
+    const prompt = ($('compAiBgPrompt')?.value || '').trim();
+    if (!prompt) {
+      if (stEl()) stEl().textContent = 'Enter a scene description first (e.g., sunny Cape Town beach).';
+      return;
+    }
+    const btn = $('compGenAiBgBtn');
+    if (btn) btn.disabled = true;
+    try {
+      if (!COMP.personCutout && (currentBlob || originalFile)) {
+        COMP.personCutout = await segmentPersonInBrowser(currentBlob || originalFile);
+        if ($('compDownloadCutoutBtn')) $('compDownloadCutoutBtn').disabled = false;
+      }
+      setCompBusy(true, null, 'Generating free AI background via Pollinations.ai…');
+      const seed = Math.floor(Math.random() * 999999);
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=1280&height=960&nologo=true&seed=' + seed;
+      const resp = await withTimeout(fetch(url), 45000, 'AI background request timed out');
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const bgBlob = await resp.blob();
+      COMP.bgCanvas = await blobToCanvas(bgBlob, 1400);
+      COMP.depthData = null;
+      COMP.brushMask = new Int8Array(COMP.bgCanvas.width * COMP.bgCanvas.height);
+      COMP.active = true;
+      renderCompositeLive();
+      setCompBusy(false, 100, 'AI background generated! Drag person to position or click Apply Composite.');
+    } catch (err) {
+      setCompBusy(false, 0, 'Online AI background unavailable (' + (err?.message || err) + '). Use a preloaded 3D scene or Upload Object / BG.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   $('compResetBtn')?.addEventListener('click', () => {
@@ -2987,7 +3054,7 @@ tlInner.addEventListener('click', e=>{
 });
 
 // CapCut Image Studio Bottom Slide Menu + Rotate 90 / Mirror image pixels
-async function transformCurrentImage(mode){
+window.transformCurrentImage = async function transformCurrentImage(mode){
   if(!currentBlob){studioToast('Upload or generate an image first.');return;}
   const bmp=await createImageBitmap(currentBlob);
   const rot=(mode==='rotate90');
@@ -3201,7 +3268,8 @@ function showEdit(name){
   document.querySelectorAll('#editTypeList button').forEach(function(b){b.classList.toggle('active', b.dataset.edit===name)});
   if(panels[name]) panels[name].classList.remove('hidden');
   var hint=$('editTypeHint'); if(hint) hint.textContent='Showing: '+name;
-  if(name==='resize' && getBlob()){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; resizeAspect=img.naturalWidth/img.naturalHeight; } }catch(e){} }
+  var cropOv=$('cropOverlay'); if(cropOv) cropOv.classList.remove('active');
+  if(name==='resize' && getBlob()){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; resizeAspect=img.naturalWidth/img.naturalHeight; } if(typeof window.__updateCropOverlay==='function') window.__updateCropOverlay(); }catch(e){} }
   if(name==='enhance'){
     var b=getBlob();
     enhanceSession.baseBlob=b;
@@ -3233,7 +3301,13 @@ document.addEventListener('DOMContentLoaded', function(){
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
   panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); showEdit('place-person');
   if(filterField) filterField.classList.add('hidden');
-  document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
+  document.querySelectorAll('#editTypeList button').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(b.dataset.ieditTab){ if(typeof window.transformCurrentImage==='function') window.transformCurrentImage(b.dataset.ieditTab); return; }
+      showEdit(b.dataset.edit);
+      document.querySelectorAll('#imgBottomDock .vn-dock-btn').forEach(function(d){ d.classList.toggle('active', d.dataset.iedit===b.dataset.edit); });
+    });
+  });
   // ---- Colour filters ----
   var FILTERS=[
     ['Original','none'],['Warm','brightness(105%) contrast(105%) saturate(115%) sepia(18%)'],
@@ -3546,6 +3620,68 @@ document.addEventListener('DOMContentLoaded', function(){
     else { $('resizeW').value=v; $('resizeH').value=Math.max(16, Math.round(v/resizeAspect)); }
   });
   $('resizeQ').addEventListener('input', function(){ $('resizeQLbl').textContent=this.value+'%'; });
+  // ---- Live-preview Crop ----
+  function updateCropOverlay(){
+    var ov=$('cropOverlay'), pv=$('imagePreview'), box=$('imageCanvas');
+    if(!ov||!pv||!box) return;
+    var active=!$('panel-resize').classList.contains('hidden') && !pv.classList.contains('hidden') && pv.naturalWidth>0;
+    if(!active){ ov.classList.remove('active'); return; }
+    var cx=parseFloat($('cropX').value)||0, cy=parseFloat($('cropY').value)||0;
+    var cw=parseFloat($('cropW').value)||100, ch=parseFloat($('cropH').value)||100;
+    if(cx+cw>100){ cw=Math.max(10,100-cx); $('cropW').value=cw; }
+    if(cy+ch>100){ ch=Math.max(10,100-cy); $('cropH').value=ch; }
+    $('cropXLbl').textContent=Math.round(cx)+'%'; $('cropYLbl').textContent=Math.round(cy)+'%';
+    $('cropWLbl').textContent=Math.round(cw)+'%'; $('cropHLbl').textContent=Math.round(ch)+'%';
+    var br=box.getBoundingClientRect(), pr=pv.getBoundingClientRect();
+    ov.style.left=(pr.left-br.left+pr.width*(cx/100))+'px';
+    ov.style.top=(pr.top-br.top+pr.height*(cy/100))+'px';
+    ov.style.width=(pr.width*(cw/100))+'px';
+    ov.style.height=(pr.height*(ch/100))+'px';
+    ov.classList.add('active');
+  }
+  window.__updateCropOverlay=updateCropOverlay;
+  window.addEventListener('resize', updateCropOverlay);
+  ['cropX','cropY','cropW','cropH'].forEach(function(id){ $(id)?.addEventListener('input', updateCropOverlay); });
+  $('cropAspect')?.addEventListener('change', function(){
+    var v=this.value, pv=$('imagePreview');
+    if(v==='free'||!pv||!pv.naturalWidth) return;
+    var parts=v.split(':'), targetAr=parseFloat(parts[0])/parseFloat(parts[1]);
+    var imgAr=pv.naturalWidth/pv.naturalHeight;
+    var wPct=100, hPct=Math.round((imgAr/targetAr)*100);
+    if(hPct>100){ hPct=100; wPct=Math.round((targetAr/imgAr)*100); }
+    $('cropX').value=Math.round((100-wPct)/2); $('cropY').value=Math.round((100-hPct)/2);
+    $('cropW').value=Math.max(10,wPct); $('cropH').value=Math.max(10,hPct);
+    updateCropOverlay();
+  });
+  $('cropResetBtn')?.addEventListener('click', function(){
+    $('cropX').value=0; $('cropY').value=0; $('cropW').value=100; $('cropH').value=100;
+    if($('cropAspect')) $('cropAspect').value='free';
+    updateCropOverlay();
+    $('resizeStatus').textContent='Crop frame reset.';
+  });
+  $('cropApplyBtn')?.addEventListener('click', async function(){
+    try{
+      var blob=getBlob(); if(!blob){ $('resizeStatus').textContent='Upload an image first.'; return; }
+      var bmp=await createImageBitmap(blob);
+      var cx=(parseFloat($('cropX').value)||0)/100, cy=(parseFloat($('cropY').value)||0)/100;
+      var cw=(parseFloat($('cropW').value)||100)/100, ch=(parseFloat($('cropH').value)||100)/100;
+      var sx=Math.round(bmp.width*cx), sy=Math.round(bmp.height*cy);
+      var sw=Math.max(16,Math.min(bmp.width-sx,Math.round(bmp.width*cw)));
+      var sh=Math.max(16,Math.min(bmp.height-sy,Math.round(bmp.height*ch)));
+      var c=document.createElement('canvas'); c.width=sw; c.height=sh;
+      c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, sw, sh);
+      bmp.close&&bmp.close();
+      var out=await new Promise(function(r){ c.toBlob(r,'image/png'); });
+      if(!out) throw new Error('Crop encode failed');
+      if(window.pushImageUndo) window.pushImageUndo();
+      if(window.setProcessedBlob) window.setProcessedBlob(out); else window.processedBlob=out;
+      if(window.setPreview) window.setPreview(out);
+      $('resizeW').value=sw; $('resizeH').value=sh; resizeAspect=sw/sh;
+      $('cropX').value=0; $('cropY').value=0; $('cropW').value=100; $('cropH').value=100;
+      updateCropOverlay();
+      $('resizeStatus').textContent='Cropped to '+sw+' x '+sh+'. Use Undo to revert.';
+    }catch(e){ $('resizeStatus').textContent='Crop failed: '+e.message; }
+  });
   async function makeResized(){
     var blob=getBlob(); if(!blob) throw new Error('Upload an image first.');
     var w=parseInt($('resizeW').value,10), h=parseInt($('resizeH').value,10); if(!w||!h) throw new Error('Enter a width and height.');
