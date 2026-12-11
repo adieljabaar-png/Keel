@@ -238,6 +238,94 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 .studio-modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .studio-modal p{margin:0 0 16px;font-size:14px;color:var(--text)}
 
+
+/* ---- VN Video Studio & CapCut Image Studio Layouts ---- */
+.vn-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  position:relative;z-index:15;
+}
+.vn-top-left,.vn-top-right{display:flex;align-items:center;gap:6px}
+.vn-ratio-wrap{position:relative}
+.vn-ratio-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:10px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+}
+.vn-ratio-btn:hover{border-color:var(--accent);background:var(--panel3)}
+.vn-ratio-menu{
+  position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  min-width:190px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.6);z-index:40;display:grid;gap:3px;
+}
+.vn-ratio-opt{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  background:transparent;border:0;color:var(--text);padding:8px 10px;border-radius:8px;
+  font:inherit;font-size:12.5px;cursor:pointer;text-align:left;
+}
+.vn-ratio-opt:hover{background:var(--panel3)}
+.vn-ratio-opt.active{background:var(--accent-soft);color:#93C5FD;font-weight:600}
+.vn-export-btn{
+  background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:10px;
+  padding:7px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.vn-export-btn:hover{background:#2563EB}
+.stage-fs-btn{
+  position:absolute;right:10px;bottom:10px;z-index:6;width:34px;height:34px;
+  border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(13,15,20,.72);
+  color:#fff;display:grid;place-items:center;cursor:pointer;
+}
+.vn-transport{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap;
+}
+.vn-transport .time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;min-width:86px}
+.vn-transport-mid{display:flex;align-items:center;gap:6px}
+.vn-transport-right{display:flex;align-items:center;gap:6px}
+.vn-quick-row{
+  display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;
+}
+.vn-quick-row .btn{font-size:11.5px;padding:5px 9px}
+.vn-dock{
+  position:sticky;bottom:8px;z-index:25;
+  display:flex;align-items:center;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;
+  background:rgba(21,24,33,.96);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:16px;padding:7px 8px;
+  box-shadow:0 12px 32px rgba(0,0,0,.55);
+  scrollbar-width:none;
+}
+.vn-dock::-webkit-scrollbar{display:none}
+.vn-dock-btn{
+  flex:0 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:7px 8px;border-radius:11px;border:1px solid transparent;background:transparent;
+  color:var(--muted);font:inherit;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.vn-dock-btn:hover{background:var(--panel2);color:var(--text)}
+.vn-dock-btn.active{background:var(--accent-soft);border-color:rgba(59,130,246,.45);color:#fff}
+.vn-dock-btn svg{width:19px;height:19px;display:block}
+.vn-drawer{
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.vn-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line);
+}
+.vn-drawer-head h3{margin:0;font-size:14px;font-weight:650;color:var(--gold)}
+.trk-tap{
+  cursor:pointer;display:flex;align-items:center;padding-left:10px;font-size:11.5px;color:var(--muted);
+}
+.trk-tap:hover{color:var(--text)}
+
+/* CapCut Image Studio single-column layout + bottom slide menu */
+#imageSection.capcut-img-layout{
+  display:flex;flex-direction:column;gap:14px;align-items:stretch;
+}
+#imageSection.capcut-img-layout > .panel{width:100%}
+#imageSection.capcut-img-layout .canvas{
+  position:relative;top:auto;height:min(50vh,480px);min-height:240px;
+}
+#imageSection.capcut-img-layout .edit-types{display:none}
+
 #homeBtn{display:none}
 @media(max-width:900px){
   .workspace{grid-template-columns:1fr}
@@ -254,7 +342,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
-<header><div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="#E5A93C"/></svg></div><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
+<header><div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="#E5A93C"/></svg></div><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home" title="Home" style="align-items:center;justify-content:center;padding:8px 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:block"><path d="M3 10 12 3l9 7"/><path d="M5 9v12h5v-6h4v6h5V9"/></svg></button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
@@ -273,7 +361,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="studio-bar"><div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div></div>
 
 <!-- ================= IMAGE ================= -->
-<section id="imageSection" class="workspace">
+<section id="imageSection" class="capcut-img-layout">
 <div class="panel">
   <h2>Image preview</h2>
   <div class="canvas" id="imageCanvas">
@@ -290,8 +378,8 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button class="btn danger" id="deleteImageBtn" type="button" disabled="">✕ Delete</button>
   </div>
   <div class="row image-history">
-    <button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit">↶ Undo</button>
-    <button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit">↷ Redo</button>
+    <button class="btn sm" id="undoImage" disabled="" aria-label="Undo one image edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="M8 5 4 9l4 4"/><path d="M5 9h14v10h-7"/></svg>Undo</button>
+    <button class="btn sm" id="redoImage" disabled="" aria-label="Redo one image edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="m16 5 4 4-4 4"/><path d="M19 9H5v10h7"/></svg>Redo</button>
     <button class="btn sm gold" id="saveImageBtn" type="button">💾 Save</button>
     <button class="btn sm" id="downloadImageBtn" type="button">⬇ Download</button>
   </div>
@@ -310,7 +398,6 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button data-edit="erase" type="button">✎ Erase</button>
     <button data-edit="filters" type="button">◐ Filters</button>
     <button data-edit="resize" type="button">⤢ Resize</button>
-    <button data-edit="beat" type="button">♫ Beat Maker</button>
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
   <div class="edit-panel" id="panel-ai"><h2>AI creative assistant</h2>
@@ -390,87 +477,182 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="row"><button class="btn gold" id="resizeApplyBtn" type="button">Apply resize</button><button class="btn" id="resizeDownloadBtn" type="button">Download resized</button></div>
 <div class="status" id="resizeStatus" aria-live="polite"></div>
 </div>
-  <div class="edit-panel hidden" id="panel-beat">
-<h3>Beat maker</h3><p class="small">Preloaded royalty-free loops are generated on-device by the music engine - no download, no copyrighted song. Pick a track, pick a dance, press Play. The image dances in the preview. Record saves a dancing video.</p>
-<div class="field"><label>Preloaded music</label><select id="beatTrack"><option value="dance">Dance - 128 BPM</option><option value="hiphop">Hip-hop - 90 BPM</option><option value="chill">Chill - 80 BPM</option><option value="afro">Afrobeat - 105 BPM</option><option value="gospel">Gospel groove - 100 BPM</option></select></div>
-<div class="field"><label><input type="checkbox" id="beatBlink"> Blink on/off with the rhythm — image blinks off and on with the beat</label></div>
-<div class="field"><label>Dance move</label><select id="beatMove"><option value="pulse">Pulse - big to small</option><option value="twist">Twist and shake</option><option value="bounce">Bounce</option><option value="spin">Spin on the beat</option><option value="all">All moves together</option></select></div>
-<div class="field"><label>Or upload your own track (MP3 / WAV)</label><input type="file" id="beatFile" accept="audio/*"></div>
-<div class="row"><button class="btn gold" id="beatPlayBtn" type="button">Play and dance</button><button class="btn" id="beatStopBtn" type="button">Stop</button><button class="btn" id="beatRecordBtn" type="button">Record 10s video</button></div>
-<div class="status" id="beatStatus" aria-live="polite">Stopped.</div>
 </div>
 </div>
+
+<!-- CapCut Image Editor Bottom Slide Menu -->
+<nav class="vn-dock" id="imgBottomDock" aria-label="Image studio bottom slide menu">
+  <button class="vn-dock-btn active" data-iedit="place-person" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M18 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/></svg>
+    <span>Place Person</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="ai" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.3L19.5 10l-5.3 1.7L12 17l-2.2-5.3L4.5 10l5.3-1.7Z"/></svg>
+    <span>AI Edit</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="enhance" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+    <span>Enhance</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="filters" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><circle cx="8.5" cy="14.5" r="4"/><circle cx="15.5" cy="14.5" r="4"/></svg>
+    <span>Filters &amp; Adjust</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="remove-bg" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 19a5 5 0 0 1 10 0"/></svg>
+    <span>Cutout / BG</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="erase" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 21 10-10-5-5L2 16l5 5Z"/><path d="M13 21h9"/></svg>
+    <span>Retouch / Erase</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="resize" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+    <span>Crop &amp; Resize</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="rotate90" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    <span>Rotate 90°</span>
+  </button>
+  <button class="vn-dock-btn" data-iedit="flipH" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M8 7l-5 5 5 5V7ZM16 7l5 5-5 5V7Z"/></svg>
+    <span>Mirror</span>
+  </button>
+</nav>
 </section>
 
 <!-- ================= VIDEO ================= -->
 <section id="videoSection" class="hidden">
 <div class="vwrap">
-<div class="panel">
-  <h2>Timeline editor</h2>
-  <div class="stage" id="stageBox"><canvas id="stage" width="1280" height="720"></canvas>
-    <div class="empty" id="stageEmpty"><div class="glyph">▶</div><strong>Add a video or image to begin</strong><span class="small">Then split it, insert more clips, add text and music.</span></div></div>
-  <div class="vtoolbar"><button class="btn sm" id="undoV">↶ Undo</button><button class="btn sm" id="redoV">↷ Redo</button><button class="btn sm" id="dupClip">▣ Duplicate clip</button><button class="btn sm" id="freezeBtn">❄ Freeze frame</button></div>
-  <div class="transport">
-    <button class="btn sm" id="toStartBtn" title="Back to start">⏮</button>
-    <button class="btn gold sm" id="playBtn" style="min-width:74px">▶ Play</button>
-    <button class="btn sm" id="splitBtn" title="Split the clip at the red playhead">✂ Split</button>
-    <button class="btn sm" id="addClipBtn">＋ Video / image</button><button class="btn sm" id="addOverlayBtn">＋ Overlay layer</button><button class="btn sm" id="beatMarkBtn">♪ Beat marker</button>
-    <span class="time" id="timeLbl">0:00.0 / 0:00.0</span>
-    <label class="zoom-control" for="zoom">Zoom</label><input type="range" id="zoom" min="0.1" max="300" step="0.1" value="60" title="Timeline zoom in or out"><button class="btn sm" id="fitTimeline" type="button" title="Fit the entire project in the timeline">Fit all</button>
+
+<!-- VN Top Bar with Top-Center Image/Video Size Render Dropdown -->
+<div class="vn-topbar">
+  <div class="vn-top-left">
+    <button class="btn sm" id="vnBackBtn" type="button" title="Back to Home" aria-label="Back to Home">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" style="display:block"><path d="M15 18 9 12l6-6"/></svg>
+    </button>
+    <button class="btn sm" id="vnHelpBtn" type="button" title="Editor tips" aria-label="Editor tips">?</button>
   </div>
+
+  <div class="vn-ratio-wrap">
+    <button class="vn-ratio-btn" id="vnRatioBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="6" y="8" width="12" height="8" rx="1"/></svg>
+      <span id="vnRatioLbl">Original</span>
+      <span style="font-size:10px;opacity:.8">▾</span>
+    </button>
+    <div class="vn-ratio-menu hidden" id="vnRatioMenu" role="menu">
+      <button class="vn-ratio-opt active" data-ratio="auto" type="button"><span>Original</span><small class="small">Auto</small></button>
+      <button class="vn-ratio-opt" data-ratio="16:9" type="button"><span>16:9 Landscape</span><small class="small">YouTube</small></button>
+      <button class="vn-ratio-opt" data-ratio="9:16" type="button"><span>9:16 Portrait</span><small class="small">Reels / TikTok</small></button>
+      <button class="vn-ratio-opt" data-ratio="1:1" type="button"><span>1:1 Square</span><small class="small">Feed</small></button>
+      <button class="vn-ratio-opt" data-ratio="4:5" type="button"><span>4:5 Social</span><small class="small">IG Post</small></button>
+      <button class="vn-ratio-opt" data-ratio="4:3" type="button"><span>4:3 Classic</span><small class="small">Photo</small></button>
+      <button class="vn-ratio-opt" data-ratio="21:9" type="button"><span>21:9 Cinema</span><small class="small">Wide</small></button>
+    </div>
+  </div>
+
+  <div class="vn-top-right">
+    <button class="vn-export-btn" id="vnTopExportBtn" type="button" title="Export video">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+      <span>Export</span>
+    </button>
+  </div>
+</div>
+
+<!-- Preview Stage + VN Transport + Multi-Track Timeline (No Beat Marker) -->
+<div class="panel" style="padding:12px 14px">
+  <div class="stage" id="stageBox"><canvas id="stage" width="1280" height="720"></canvas>
+    <button class="stage-fs-btn" id="stageFsBtn" type="button" title="Fullscreen preview" aria-label="Fullscreen preview">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <div class="empty" id="stageEmpty"><div class="glyph">▶</div><strong>Add a video or image to begin</strong><span class="small">Tap + Video / image or any track below to start editing.</span></div>
+  </div>
+
+  <div class="vn-transport">
+    <span class="time" id="timeLbl">0:00.0 / 0:00.0</span>
+    <div class="vn-transport-mid">
+      <button class="btn sm" id="toStartBtn" title="Back to start">⏮</button>
+      <button class="btn gold sm" id="playBtn" style="min-width:74px">▶ Play</button>
+      <button class="btn sm" id="toEndBtn" title="Jump to end">⏭</button>
+    </div>
+    <div class="vn-transport-right">
+      <button class="btn sm" id="undoV" title="Undo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="M8 5 4 9l4 4"/><path d="M5 9h14v10h-7"/></svg>Undo</button>
+      <button class="btn sm" id="redoV" title="Redo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="m16 5 4 4-4 4"/><path d="M19 9H5v10h7"/></svg>Redo</button>
+    </div>
+  </div>
+
+  <div class="vn-quick-row">
+    <button class="btn sm gold" id="addClipBtn">＋ Video / image</button>
+    <button class="btn sm" id="addOverlayBtn">＋ Overlay</button>
+    <button class="btn sm" id="splitBtn" title="Split the clip at the red playhead">✂ Split</button>
+    <button class="btn sm" id="coverBtn" title="Capture current frame as cover/freeze">✎ Cover</button>
+    <label class="zoom-control" for="zoom" style="margin-left:auto">Zoom</label>
+    <input type="range" id="zoom" min="0.1" max="300" step="0.1" value="60" style="width:clamp(60px,14vw,120px)">
+    <button class="btn sm" id="fitTimeline" type="button">Fit</button>
+  </div>
+
   <div id="tl"><div id="tlInner"></div></div>
-  <div class="hint">Tip: tap the ruler to move the playhead. Tap a block to select it. Drag text / music blocks to move them in time.</div>
-  <input type="file" id="clipInput" accept="video/*,image/*" multiple="" hidden=""><input type="file" id="overlayInput" accept="video/*,image/*" multiple="" hidden="">
+  <input type="file" id="clipInput" accept="video/*,image/*" multiple="" hidden="">
+  <input type="file" id="overlayInput" accept="video/*,image/*" multiple="" hidden="">
   <div class="status" id="videoStatus" aria-live="polite"></div>
 </div>
 
-<div class="panel">
-  <div class="stabs" role="tablist" aria-label="Editing tools"><button class="stab active" data-p="clip"><span>▣</span><small>Clip</small></button><button class="stab" data-p="overlay"><span>▧</span><small>Overlay</small></button><button class="stab" data-p="text"><span>T</span><small>Text</small></button><button class="stab" data-p="audio"><span>♫</span><small>Audio</small></button><button class="stab" data-p="export"><span>⇧</span><small>Export</small></button></div>
+<!-- Slide-up Tool Drawer (Opens when a VN bottom slide menu item is tapped) -->
+<div class="vn-drawer hidden" id="vToolDrawer">
+  <div class="vn-drawer-head">
+    <h3 id="vDrawerTitle">Editing Tools</h3>
+    <button class="btn sm" id="vDrawerClose" type="button">✕ Done</button>
+  </div>
+
+  <div class="stabs hidden" role="tablist"><button class="stab active" data-p="clip"></button><button class="stab" data-p="overlay"></button><button class="stab" data-p="text"></button><button class="stab" data-p="audio"></button><button class="stab" data-p="export"></button><button class="stab" data-p="canvas"></button><button class="stab" data-p="adjust"></button><button class="stab" data-p="transform"></button></div>
 
   <div class="pane" id="p-clip">
-    <div class="hint" id="clipNone">Select a clip on the timeline to edit its effects.</div>
+    <div class="hint" id="clipNone">Select a clip on the timeline to edit its filters, trim, FX, or speed.</div>
     <div id="clipEdit" class="hidden">
       <div class="small" id="clipName" style="margin-bottom:6px"></div>
-      <h3>Beat-synced special effect</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="beatFxType"><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input id="beatFxDur" type="number" min="0.1" max="8" step="0.1" value="0.6"></div></div>
-      <div class="row"><button class="btn gold sm" id="applyBeatFx">Apply at nearest beat</button><button class="btn sm" id="clearBeatFx">Clear clip effects</button></div>
-      <div class="small" id="beatFxStatus">Select a video or image clip, then apply an effect at a beat marker or the playhead.</div>
-      <h3>Start transition</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"><option value="none">None (hard cut)</option><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1" title="Start transition duration in seconds"></div></div>
-      <h3>End transition</h3>
-      <div class="g2"><div class="field"><label>Effect</label><select id="outType" aria-label="Clip end transition"><option value="none">None (hard cut)</option><option value="fade">Fade / dissolve</option><option value="fade-black">Fade through black</option><option value="fade-white">Fade through white</option><option value="slide-left">Slide from left</option><option value="slide-right">Slide from right</option><option value="slide-up">Slide from bottom</option><option value="slide-down">Slide from top</option><option value="push-left">Push left</option><option value="push-right">Push right</option><option value="push-up">Push up</option><option value="push-down">Push down</option><option value="zoom-in">Zoom in</option><option value="zoom-out">Zoom out</option><option value="zoom-cross">Zoom cross</option><option value="blur">Blur</option><option value="rotate">Rotate</option><option value="flip">Flip</option><option value="wipe">Wipe left</option><option value="wipe-right">Wipe right</option><option value="circle">Circle reveal</option><option value="flash">White flash</option><option value="sepia">Sepia flash</option></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="outDur" min="0" max="5" step="0.1" title="End transition duration in seconds"></div></div>
-      <div class="g2">
+      <div id="sec-trans">
+        <h3>Start transition (FX)</h3>
+        <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1"></div></div>
+        <h3>End transition (FX)</h3>
+        <div class="g2"><div class="field"><label>Effect</label><select id="outType" aria-label="Clip end transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="outDur" min="0" max="5" step="0.1"></div></div>
+      </div>
+      <div class="g2" id="sec-speed">
         <div class="field" id="speedF"><label>Speed</label><select id="speedSel"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
         <div class="field hidden" id="imgDurF"><label>Image duration (s)</label><input type="number" id="imgDur" min="0.5" step="0.5"></div>
       </div>
       <div class="g2" id="trimF"><div class="field"><label>Trim from (s in file)</label><input type="number" id="trIn" min="0" step="0.1"></div><div class="field"><label>Trim to (s in file)</label><input type="number" id="trOut" min="0" step="0.1"></div></div>
       <label class="chk" id="muteF"><input type="checkbox" id="muteClip"> Mute this clip's own sound</label>
-      <div class="field"><label>Clip look</label><select id="clipFilter"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="contrast">High contrast</option><option value="fade">Faded</option></select></div>
+      <div class="field" id="sec-filter"><label>Clip look / Filter</label><select id="clipFilter"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="contrast">High contrast</option><option value="fade">Faded</option></select></div>
       <label class="chk"><input type="checkbox" id="reverseClip"> Reverse video (silent)</label>
-      <div class="row"><button class="btn sm" id="moveL">◀ Move earlier</button><button class="btn sm" id="moveR">Move later ▶</button><button class="btn sm danger" id="delClip">🗑 Delete</button></div>
+      <div class="row"><button class="btn sm" id="dupClip">▣ Duplicate</button><button class="btn sm" id="freezeBtn">❄ Freeze</button><button class="btn sm" id="moveL">◀ Earlier</button><button class="btn sm" id="moveR">Later ▶</button><button class="btn sm danger" id="delClip">🗑 Delete</button></div>
     </div>
-    <div class="notice">Inserting: park the playhead where you want the new clip, then press <b>＋ Video / image</b>. If the playhead is inside a clip, it is split there automatically.</div>
   </div>
 
   <div class="pane hidden" id="p-overlay">
-    <h3>Overlay layer controls</h3><div class="hint" id="overlayNone">Select an overlay block in the timeline to edit it.</div>
+    <div class="row" style="margin-top:0"><button class="btn gold sm" id="ovAddInlineBtn">＋ Add Sticker / Overlay</button></div>
+    <div class="hint" id="overlayNone">Select an overlay block in the timeline to edit its opacity, mask, or blend mode.</div>
     <div id="overlayEdit" class="hidden">
       <div class="field"><label>Opacity: <span id="ovOpacityLbl">100%</span></label><input id="ovOpacity" type="range" min="0" max="100" value="100"></div>
-      <div class="g2"><div class="field"><label>Mask</label><select id="ovMask"><option value="none">None</option><option value="circle">Circle</option><option value="rounded">Rounded rectangle</option></select></div><div class="field"><label>Start (s)</label><input id="ovStart" type="number" min="0" step="0.1"></div></div>
-      <div class="field"><label>Duration (s)</label><input id="ovDur" type="number" min="0.1" step="0.1"></div>
+      <div class="g2">
+        <div class="field"><label>Mask</label><select id="ovMask"><option value="none">None</option><option value="circle">Circle</option><option value="rounded">Rounded rectangle</option></select></div>
+        <div class="field"><label>Blend Mode</label><select id="ovBlend"><option value="source-over">Normal</option><option value="screen">Screen</option><option value="multiply">Multiply</option><option value="overlay">Overlay</option><option value="lighten">Lighten</option><option value="darken">Darken</option></select></div>
+      </div>
+      <div class="g2"><div class="field"><label>Start (s)</label><input id="ovStart" type="number" min="0" step="0.1"></div><div class="field"><label>Duration (s)</label><input id="ovDur" type="number" min="0.1" step="0.1"></div></div>
       <div class="row"><button class="btn sm" id="ovApplyTime">Apply timing</button><button class="btn sm danger" id="ovDelete">Delete overlay</button></div>
     </div>
-    <hr><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected="">1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected="">1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button><div class="hint">Profile stored for the selected clip. The current preview/export engine still uses constant-speed playback.</div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><h3>Speed ramp (selected main clip)</h3><div class="g2"><div class="field"><label>Start speed</label><select id="rampStart"><option>0.25</option><option>0.5</option><option selected="">1</option><option>1.5</option><option>2</option><option>3</option></select></div><div class="field"><label>End speed</label><select id="rampEnd"><option>0.25</option><option>0.5</option><option>1</option><option selected="">1.5</option><option>2</option><option>3</option></select></div></div><button class="btn sm" id="rampApply">Apply speed ramp profile</button>
   </div>
+
   <div class="pane hidden" id="p-text">
-    <div class="row" style="margin-top:0"><button class="btn gold" id="addTextBtn">＋ Add text at playhead</button></div>
-    <div class="hint" id="textNone">Add text, then drag it on the preview to place it. It shows only between its start and end times.</div>
+    <div class="row" style="margin-top:0"><button class="btn gold" id="addTextBtn">＋ Add text / subtitle at playhead</button></div>
+    <div class="hint" id="textNone">Add text, then drag it on the preview to place it.</div>
     <div id="textEdit" class="hidden">
       <div class="field"><label>Text</label><textarea id="txVal"></textarea></div>
       <div class="g2"><div class="field"><label>Start (s)</label><input type="number" id="txStart" min="0" step="0.1"></div><div class="field"><label>End (s)</label><input type="number" id="txEnd" min="0" step="0.1"></div></div>
       <div class="row auto"><button class="btn sm" id="txSetStart">Start = playhead</button><button class="btn sm" id="txSetEnd">End = playhead</button></div>
-      <div class="field"><label>Style</label><select id="txStyle"><option value="default">1. Default — white, bold</option><option value="yellow">2. Bold yellow</option><option value="outline">3. White outline</option><option value="blackbar">4. Black bar</option><option value="gold">5. Gold on dark</option><option value="neon">6. Neon glow</option><option value="lowerthird">7. Lower third</option><option value="top">8. Top banner</option><option value="bubble">9. Speech bubble</option><option value="typewriter">10. Typewriter</option><option value="big">11. Big / cinema</option></select></div>
-      <div class="row auto"><button class="btn sm" id="txKeyBtn">◆ Set keyframe at playhead</button><button class="btn sm" id="txKeyClear">Clear keyframes</button></div><div class="field"><label>Animation</label><select id="txAnim"><option value="none">None</option><option value="fade">Fade in / out</option><option value="rise">Rise in</option><option value="zoom">Zoom in</option><option value="slide">Slide in from left</option></select></div>
+      <div class="field"><label>Style</label><select id="txStyle"></select></div>
+      <div class="row auto"><button class="btn sm" id="txKeyBtn">◆ Set keyframe at playhead</button><button class="btn sm" id="txKeyClear">Clear keyframes</button></div>
+      <div class="field"><label>Animation</label><select id="txAnim"><option value="none">None</option><option value="fade">Fade in / out</option><option value="rise">Rise in</option><option value="zoom">Zoom in</option><option value="slide">Slide in from left</option></select></div>
       <div class="field"><label>Size</label><input type="range" id="txSize" min="2" max="16" step="0.5"></div>
       <div class="g2"><div class="field"><label>Left ↔ Right</label><input type="range" id="txX" min="0" max="100"></div><div class="field"><label>Top ↕ Bottom</label><input type="range" id="txY" min="0" max="100"></div></div>
       <div class="row"><button class="btn sm danger" id="delText">🗑 Delete text</button></div>
@@ -478,11 +660,11 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
 
   <div class="pane hidden" id="p-audio">
-    <h3>Voiceover &amp; captions</h3>
-    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled="">■ Stop</button></div><button class="btn sm" id="captionStart">✦ Live captions (browser speech recognition)</button><div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission. Captions depend on browser speech support.</div>
-    <div class="row auto"><button class="btn sm" id="beatDetect">♪ Detect beats in music</button></div>
+    <h3>Voiceover &amp; Auto Captions</h3>
+    <div class="row auto"><button class="btn gold" id="voiceStart">● Record voiceover</button><button class="btn danger" id="voiceStop" disabled="">■ Stop</button><button class="btn sm" id="captionStart">✦ Auto Captions</button></div>
+    <div class="status" id="voiceStatus" aria-live="polite">Voiceover recording requires microphone permission.</div>
     <h3>Original sound</h3>
-    <div class="field"><label>Volume of the video's own sound: <b id="ovLbl">100%</b></label><input type="range" id="origVol" min="0" max="100" value="100"></div>
+    <div class="field"><label>Volume of video's sound: <b id="ovLbl">100%</b></label><input type="range" id="origVol" min="0" max="100" value="100"></div>
     <label class="chk"><input type="checkbox" id="muteAll"> Remove all original sound</label>
     <h3>Background music</h3>
     <div class="row auto"><button class="btn gold" id="musicBtn">＋ Add / replace music</button><button class="btn danger" id="musicDel">Remove</button></div>
@@ -494,11 +676,35 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
       <div class="g2"><div class="field"><label>Fade in (s)</label><input type="number" id="mFi" min="0" step="0.5" value="1"></div><div class="field"><label>Fade out (s)</label><input type="number" id="mFo" min="0" step="0.5" value="2"></div></div>
       <label class="chk"><input type="checkbox" id="mLoop"> Loop music to fill the video</label>
     </div>
-    <div class="hint">Set “Remove all original sound” and add music to completely replace the soundtrack. Or keep both and lower one.</div>
+  </div>
+
+  <div class="pane hidden" id="p-canvas">
+    <h3>Canvas &amp; Background (VN BG)</h3>
+    <p class="small">Set frame aspect ratio and background fill color behind your video.</p>
+    <div class="field"><label>Frame shape</label><select id="aspect"><option value="auto">Original (match first clip)</option><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option><option value="21:9">21:9 Cinema</option></select></div>
+    <div class="field"><label>Canvas background color</label><select id="canvasBgSel"><option value="#000000">Pure Black</option><option value="#0D0F14">Studio Dark</option><option value="#FFFFFF">White</option><option value="#1E293B">Slate Blue</option><option value="#3B1D2A">Burgundy</option><option value="#14291E">Forest</option></select></div>
+  </div>
+
+  <div class="pane hidden" id="p-adjust">
+    <h3>Adjust Color</h3>
+    <p class="small">Fine-tune brightness, contrast, and saturation for the selected clip.</p>
+    <div class="field"><label>Brightness <span id="vAdjBrightLbl">100%</span></label><input type="range" id="vAdjBright" min="50" max="150" value="100"></div>
+    <div class="field"><label>Contrast <span id="vAdjContrastLbl">100%</span></label><input type="range" id="vAdjContrast" min="50" max="150" value="100"></div>
+    <div class="field"><label>Saturation <span id="vAdjSatLbl">100%</span></label><input type="range" id="vAdjSat" min="0" max="200" value="100"></div>
+    <div class="row"><button class="btn sm" id="vAdjReset" type="button">Reset adjustments</button></div>
+  </div>
+
+  <div class="pane hidden" id="p-transform">
+    <h3>Transform: Rotate &amp; Mirror</h3>
+    <p class="small">Rotate or flip the selected clip.</p>
+    <div class="row">
+      <button class="btn sm" id="vRotateBtn" type="button">↻ Rotate 90°</button>
+      <button class="btn sm" id="vMirrorBtn" type="button">⇄ Mirror / Flip</button>
+      <button class="btn sm" id="vTransformReset" type="button">Reset</button>
+    </div>
   </div>
 
   <div class="pane hidden" id="p-export">
-    <div class="field"><label>Frame shape</label><select id="aspect"><option value="auto">Match first clip</option><option value="16:9">Landscape 16:9</option><option value="9:16">Portrait 9:16</option><option value="1:1">Square 1:1</option></select></div>
     <div class="field"><label>Export format</label><select id="exportFormat"><option value="video/webm;codecs=vp9,opus">WebM (VP9)</option><option value="video/webm;codecs=vp8,opus">WebM (VP8)</option><option value="video/webm">WebM</option><option value="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4 (H.264)</option><option value="video/mp4">MP4</option></select></div>
     <div class="row"><button class="btn gold" id="exportDl">⬇ Export &amp; download</button><button class="btn" id="exportSave">💾 Export &amp; save to Projects</button></div>
     <div class="progress hidden" id="exProg"><i id="exBar"></i></div>
@@ -506,6 +712,71 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <video id="resultVideo" class="hidden" controls="" playsinline=""></video>
   </div>
 </div>
+
+<!-- VN Video Editor Bottom Slide Menu -->
+<nav class="vn-dock" id="vnBottomDock" aria-label="Video editor bottom slide menu">
+  <button class="vn-dock-btn" data-tool="filter" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><circle cx="8.5" cy="14.5" r="4"/><circle cx="15.5" cy="14.5" r="4"/></svg>
+    <span>Filter</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="trim" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9-3 3 3 3M14 9l3 3-3 3"/></svg>
+    <span>Trim</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="fx" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.4 5 5.6.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.6-.8Z"/></svg>
+    <span>FX</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="split" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.1 7.6 19 18M8.1 16.4 19 6"/></svg>
+    <span>Split</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="speed" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+    <span>Speed</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="audio" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <span>Volume</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="text" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7V4h16v3M12 4v16M9 20h6"/></svg>
+    <span>Text</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="overlay" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/></svg>
+    <span>Overlay</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="adjust" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+    <span>Adjust</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="canvas" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10v10H7z"/></svg>
+    <span>BG</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="transform" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    <span>Rotate</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="freeze" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg>
+    <span>Freeze</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="duplicate" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+    <span>Duplicate</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="reverse" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 19 2 12l9-7v14zM22 19l-9-7 9-7v14z"/></svg>
+    <span>Reverse</span>
+  </button>
+  <button class="vn-dock-btn" data-tool="delete" type="button" style="color:#FCA5A5">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+    <span>Delete</span>
+  </button>
+</nav>
+
 </div>
 </section>
 
@@ -1804,7 +2075,6 @@ const FX=[['none','None (hard cut)'],['fade','Fade / dissolve'],['fade-black','F
 const TXT_STYLES=[['default','1. Default — white, bold'],['yellow','2. Bold yellow'],['outline','3. White outline'],['blackbar','4. Black bar'],['gold','5. Gold on dark'],['neon','6. Neon glow'],['lowerthird','7. Lower third'],['top','8. Top banner'],['bubble','9. Speech bubble'],['typewriter','10. Typewriter'],['big','11. Big / cinema']];
 for(const id of ['inType','outType'])$(id).innerHTML=FX.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 $('txStyle').innerHTML=TXT_STYLES.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-$('beatFxType').innerHTML=FX.filter(([v])=>v!=='none').map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 
 const V=window.V={clips:[],overlays:[],texts:[],beats:[],beatFx:[],music:null,t:0,total:0,playing:false,sel:null,selText:null,selMusic:false,
   W:1280,H:720,aspect:'auto',pps:60,fitTimeline:true,origVol:1,muteAll:false,exporting:false,ac:null,onEnd:null,t0:0,w0:0,history:[],redo:[],historyLock:false,voiceTracks:[],ramp:null,selOverlay:null};
@@ -1833,7 +2103,7 @@ const ease=p=>p*p*(3-2*p);
 
 function setStageSize(natW,natH){
   let ar;
-  if(V.aspect==='16:9')ar=16/9;else if(V.aspect==='9:16')ar=9/16;else if(V.aspect==='1:1')ar=1;else ar=(natW&&natH)?natW/natH:16/9;
+  if(V.aspect==='16:9')ar=16/9;else if(V.aspect==='9:16')ar=9/16;else if(V.aspect==='1:1')ar=1;else if(V.aspect==='4:5')ar=4/5;else if(V.aspect==='4:3')ar=4/3;else if(V.aspect==='21:9')ar=21/9;else ar=(natW&&natH)?natW/natH:16/9;
   const M=1280;let W,H;
   if(ar>=1){W=M;H=Math.round(M/ar)}else{H=M;W=Math.round(M*ar)}
   W&=~1;H&=~1;V.W=W;V.H=H;stage.width=W;stage.height=H;
@@ -1907,9 +2177,7 @@ $('clipInput').onchange=async()=>{
     renderTL();refreshPanels();
   }catch(e){st.textContent=e.message}
 };
-$('addOverlayBtn').onclick=()=>$('overlayInput').click();$('beatMarkBtn').onclick=()=>{pushHistory();V.beats=V.beats||[];V.beats.push(+V.t.toFixed(2));V.beats.sort((a,b)=>a-b);renderTL();$('videoStatus').textContent='Beat marker added at '+fmtT(V.t)};
-$('applyBeatFx').onclick=()=>{const c=selClip();if(!c){$('beatFxStatus').textContent='Select a video or image clip first.';return}const duration=clamp(parseFloat($('beatFxDur').value)||.6,.1,8);const beat=(V.beats||[]).reduce((best,t)=>Math.abs(t-V.t)<Math.abs(best-V.t)?t:best,V.t);const start=clamp(beat,c.start,Math.max(c.start,c.start+c.d-duration));pushHistory();V.beatFx=V.beatFx||[];V.beatFx.push({id:uid++,clipId:c.id,start,duration,type:$('beatFxType').value});renderTL();$('beatFxStatus').textContent=$('beatFxType').selectedOptions[0].text+' applied at '+fmtT(start)+' for '+duration.toFixed(1)+'s.';drawFrame()};
-$('clearBeatFx').onclick=()=>{const c=selClip();if(!c)return;pushHistory();V.beatFx=(V.beatFx||[]).filter(x=>x.clipId!==c.id);renderTL();drawFrame();$('beatFxStatus').textContent='Timed effects cleared for this clip.'};
+$('addOverlayBtn').onclick=()=>$('overlayInput').click();
 $('overlayInput').onchange=async()=>{const files=[...$('overlayInput').files];$('overlayInput').value='';if(!files.length)return;pauseV();pushHistory();try{for(const f of files){const c=f.type.startsWith('image/')?await loadImageClip(f):await loadVideoClip(f);c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
 
 // Overlay controls and supplemental editor workflows
@@ -1925,7 +2193,6 @@ let voiceRec=null,voiceStream=null,voiceChunks=[];
 $('voiceStart').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Microphone recording is not supported in this browser.');voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceRec=new MediaRecorder(voiceStream);voiceRec.ondataavailable=e=>{if(e.data?.size)voiceChunks.push(e.data)};voiceRec.onstop=()=>{const blob=new Blob(voiceChunks,{type:voiceRec.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),el=new Audio(url);el.preload='auto';const track={id:uid++,name:'Voiceover '+(V.voiceTracks.length+1),url,blob,el,startAt:+V.t.toFixed(2),dur:0,node:null,gain:null};el.onloadedmetadata=()=>{track.dur=el.duration;renderTL()};V.voiceTracks.push(track);voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;$('voiceStatus').textContent='Voiceover saved at '+fmtT(track.startAt)+'.';renderTL()};voiceRec.start();$('voiceStart').disabled=true;$('voiceStop').disabled=false;$('voiceStatus').textContent='Recording…'}catch(e){$('voiceStatus').textContent='Recording failed: '+e.message}};
 $('voiceStop').onclick=()=>{if(voiceRec&&voiceRec.state!=='inactive')voiceRec.stop();$('voiceStart').disabled=false;$('voiceStop').disabled=true};
 $('captionStart').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceStatus').textContent='Speech recognition is not supported in this browser. You can still add captions manually using text overlays.';return}try{const r=new SR();r.continuous=true;r.interimResults=false;r.lang='en-US';r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const text=e.results[i][0].transcript.trim();if(text){const st=+V.t.toFixed(2);V.texts.push({id:uid++,text,start:st,end:st+Math.max(2,text.split(/\s+/).length*.35),style:'lowerthird',anim:'fade',size:4.5,x:50,y:88});renderTL()}}};r.onerror=e=>$('voiceStatus').textContent='Caption recognition stopped: '+e.error;r.onend=()=>$('voiceStatus').textContent='Caption session ended. Captions were added as text overlays.';r.start();$('voiceStatus').textContent='Listening for speech; final recognized phrases are added as caption overlays.'}catch(e){$('voiceStatus').textContent='Caption recognition could not start: '+e.message}};
-$('beatDetect').onclick=async()=>{if(!V.music?.url){$('musicStatus').textContent='Add music first to detect beats.';return}try{$('musicStatus').textContent='Analysing audio…';const res=await fetch(V.music.url),buf=await res.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');const ac=new AC(),decoded=await ac.decodeAudioData(buf),data=decoded.getChannelData(0),sr=decoded.sampleRate,hop=Math.max(1,Math.floor(sr*.12)),peaks=[];for(let i=hop;i<data.length-hop;i+=hop){let sum=0;for(let j=i-hop;j<i;j+=Math.max(1,Math.floor(hop/128)))sum+=data[j]*data[j];peaks.push({t:i/sr,e:sum/Math.max(1,Math.ceil(hop/128))})}let marks=[];for(let i=2;i<peaks.length-2;i++){if(peaks[i].e>peaks[i-1].e*1.35&&peaks[i].e>peaks[i+1].e&&peaks[i].e>peaks[i-2].e&&peaks[i].e>peaks[i+2].e&&peaks[i].e>.0005){if(!marks.length||peaks[i].t-marks[marks.length-1]>.22)marks.push(peaks[i].t)}}pushHistory();V.beats=marks.map(t=>V.music.startAt+t-(V.music.from||0)).filter(t=>t>=0).slice(0,500);renderTL();$('musicStatus').textContent='Detected '+V.beats.length+' candidate beat markers. (Energy peaks; approximate.)';ac.close()}catch(e){$('musicStatus').textContent='Beat analysis failed: '+e.message}};
 $('splitBtn').onclick=()=>{
   layout();const loc=locate(V.t);
   if(!loc){$('videoStatus').textContent='Add a clip first.';return}
@@ -2102,8 +2369,12 @@ function drawClip(ctx,c,local){
   const w=c.natW||el.videoWidth||W,h=c.natH||el.videoHeight||H;if(!w||!h)return;
   const s=Math.min(W/w,H/h),dw=w*s,dh=h*s;
   ctx.save();applyFx(ctx,type,p,W,H);
-  const timed=(V.beatFx||[]).filter(x=>x.clipId===c.id&&V.t>=x.start&&V.t<x.start+x.duration);if(timed.length){const fx=timed[timed.length-1],q=clamp((V.t-fx.start)/Math.max(.05,fx.duration),0,1);applyFx(ctx,fx.type,q,W,H)}
-  const filters={warm:'sepia(.18) saturate(1.25)',cool:'hue-rotate(8deg) saturate(.85)',mono:'grayscale(1)',sepia:'sepia(.85)',contrast:'contrast(1.35) saturate(1.1)',fade:'contrast(.85) brightness(1.08) saturate(.8)'};if(c.filter&&filters[c.filter])ctx.filter=(ctx.filter==='none'?'':ctx.filter+' ')+filters[c.filter];
+  const filters={warm:'sepia(.18) saturate(1.25)',cool:'hue-rotate(8deg) saturate(.85)',mono:'grayscale(1)',sepia:'sepia(.85)',contrast:'contrast(1.35) saturate(1.1)',fade:'contrast(.85) brightness(1.08) saturate(.8)'};
+  let fStr=ctx.filter==='none'?'':ctx.filter;
+  if(c.filter&&filters[c.filter])fStr+=(fStr?' ':'')+filters[c.filter];
+  if(c.adj){const ab=c.adj.b??100,ac=c.adj.c??100,as=c.adj.s??100;if(ab!==100)fStr+=(fStr?' ':'')+'brightness('+(ab/100)+')';if(ac!==100)fStr+=(fStr?' ':'')+'contrast('+(ac/100)+')';if(as!==100)fStr+=(fStr?' ':'')+'saturate('+(as/100)+')';}
+  if(fStr)ctx.filter=fStr;
+  if(c.rotate||c.mirror){ctx.translate(W/2,H/2);if(c.rotate)ctx.rotate(c.rotate*Math.PI/180);if(c.mirror)ctx.scale(-1,1);ctx.translate(-W/2,-H/2);}
   try{ctx.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}catch(e){}
   ctx.restore();
 }
@@ -2166,10 +2437,10 @@ function drawText(ctx,tx,t){
   ctx.restore();
 }
 function drawFrame(){
-  const ctx=sctx;ctx.save();ctx.globalAlpha=1;ctx.filter='none';ctx.fillStyle='#000';ctx.fillRect(0,0,V.W,V.H);
+  const ctx=sctx;ctx.save();ctx.globalAlpha=1;ctx.filter='none';ctx.fillStyle=V.canvasBg||'#000';ctx.fillRect(0,0,V.W,V.H);
   const loc=locate(V.t);
   if(loc)drawClip(ctx,loc.clip,loc.local);
-  for(const o of V.overlays){const rel=V.t-o.start;if(rel<0||rel>=o.d)continue;ctx.save();ctx.globalAlpha=clamp(o.opacity??1,0,1);if(o.mask==='circle'){ctx.beginPath();ctx.ellipse(V.W/2,V.H/2,Math.min(V.W,V.H)*.42,Math.min(V.W,V.H)*.42,0,0,Math.PI*2);ctx.clip()}else if(o.mask==='rounded'){roundRect(ctx,V.W*.08,V.H*.08,V.W*.84,V.H*.84,Math.min(V.W,V.H)*.08);ctx.clip()}drawClip(ctx,o,rel);ctx.restore()}
+  for(const o of V.overlays){const rel=V.t-o.start;if(rel<0||rel>=o.d)continue;ctx.save();ctx.globalAlpha=clamp(o.opacity??1,0,1);if(o.blend)ctx.globalCompositeOperation=o.blend;if(o.mask==='circle'){ctx.beginPath();ctx.ellipse(V.W/2,V.H/2,Math.min(V.W,V.H)*.42,Math.min(V.W,V.H)*.42,0,0,Math.PI*2);ctx.clip()}else if(o.mask==='rounded'){roundRect(ctx,V.W*.08,V.H*.08,V.W*.84,V.H*.84,Math.min(V.W,V.H)*.08);ctx.clip()}drawClip(ctx,o,rel);ctx.restore()}
   for(const tx of V.texts)drawText(ctx,tx,V.t);
   ctx.restore();
 }
@@ -2198,16 +2469,19 @@ function renderTL(){
   let h='<div class="ruler" id="ruler">';
   const step=pps>=100?1:pps>=45?2:pps>=25?5:10;
   for(let s=0;s<=total+step;s+=step)h+=`<div class="tick" style="left:${s*pps}px">${fmtT(s).replace('.0','')}</div>`;
+  h+='</div><div class="trk" data-name="Music" id="trkM">';
+  if(V.music){const m=V.music,len=m.loop?Math.max(0,V.total-m.startAt):Math.max(0.5,(m.dur||2)-m.from);h+=`<div class="blk music ${V.selMusic?'sel':''}" data-music="1" style="left:${m.startAt*pps}px;width:${Math.max(10,len*pps)}px">♪ ${esc(m.name)}</div>`}else{h+='<div class="trk-tap" style="height:100%">♪ Tap to add music</div>'}
+  h+='</div><div class="trk" data-name="Subtitle / Text" id="trkT">';
+  if(V.texts.length){for(const t of V.texts)h+=`<div class="blk text ${V.selText===t.id?'sel':''}" data-text="${t.id}" style="left:${t.start*pps}px;width:${Math.max(10,(t.end-t.start)*pps)}px">T ${esc(t.text.slice(0,30))}</div>`;}else{h+='<div class="trk-tap" style="height:100%">T Tap to add subtitle</div>'}
+  h+='</div><div class="trk" data-name="Sticker / Overlay" id="trkO">';
+  if(V.overlays.length){for(const o of V.overlays)h+=`<div class="blk ${o.kind} overlay" data-overlay="${o.id}" style="left:${o.start*pps}px;width:${Math.max(8,o.d*pps)}px">▣ ${esc(o.name)}</div>`;}else{h+='<div class="trk-tap" style="height:100%">▣ Tap to add sticker / overlay</div>'}
   h+='</div><div class="trk" data-name="Video / images" id="trkV">';
   for(const c of V.clips){
     const fi=c.inFx.type!=='none'?`<span class="fx in" style="width:${Math.min(c.inFx.dur,c.d/2)*pps}px"></span>`:'';
     const fo=c.outFx.type!=='none'?`<span class="fx out" style="width:${Math.min(c.outFx.dur,c.d/2)*pps}px"></span>`:'';
-    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${c.kind==='image'?'🖼 ':'🎞 '}${esc(c.name)}${(V.beatFx||[]).some(x=>x.clipId===c.id)?' ✦':''}</div>`;
+    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${c.kind==='image'?'🖼 ':'🎞 '}${esc(c.name)}</div>`;
   }
-  h+='</div><div class="trk" data-name="Overlay layers" id="trkO">';for(const o of V.overlays)h+=`<div class="blk ${o.kind} overlay" data-overlay="${o.id}" style="left:${o.start*pps}px;width:${Math.max(8,o.d*pps)}px">▣ ${esc(o.name)}</div>`;h+='</div><div class="trk" data-name="Text" id="trkT">';
-  for(const t of V.texts)h+=`<div class="blk text ${V.selText===t.id?'sel':''}" data-text="${t.id}" style="left:${t.start*pps}px;width:${Math.max(10,(t.end-t.start)*pps)}px">T ${esc(t.text.slice(0,30))}</div>`;
-  h+='</div><div class="trk" data-name="Beat markers" id="trkB">';for(const b of V.beats||[])h+=`<div class="tick" style="left:${b*pps}px;color:#d6b46b">♪</div>`;h+='</div><div class="trk" data-name="Voiceover" id="trkVoice">';for(const vt of V.voiceTracks||[])h+=`<div class="blk music" style="left:${vt.startAt*pps}px;width:${Math.max(8,vt.dur*pps)}px">🎙 ${esc(vt.name)}</div>`;h+='</div><div class="trk" data-name="Music" id="trkM">';
-  if(V.music){const m=V.music,len=m.loop?Math.max(0,V.total-m.startAt):Math.max(0.5,(m.dur||2)-m.from);h+=`<div class="blk music ${V.selMusic?'sel':''}" data-music="1" style="left:${m.startAt*pps}px;width:${Math.max(10,len*pps)}px">♪ ${esc(m.name)}</div>`}
+  h+='</div><div class="trk" data-name="Voiceover" id="trkVoice">';for(const vt of V.voiceTracks||[])h+=`<div class="blk music" style="left:${vt.startAt*pps}px;width:${Math.max(8,vt.dur*pps)}px">🎙 ${esc(vt.name)}</div>`;
   h+='</div><div class="playhead" id="playhead"></div>';
   tlInner.innerHTML=h;
   updatePlayhead();
@@ -2254,6 +2528,182 @@ const endDrag=()=>{
   }else if(finished)renderTL();
 };
 tlInner.addEventListener('pointerup',endDrag);tlInner.addEventListener('pointercancel',endDrag);
+
+
+/* ----- VN Video Studio & CapCut Image Studio Bottom Dock Wiring ----- */
+$('vnBackBtn')?.addEventListener('click', openHome);
+$('vnHelpBtn')?.addEventListener('click', ()=>studioToast('Tap the top-center ratio to resize, tap any timeline track to add media, or slide the bottom menu for tools.'));
+$('vnTopExportBtn')?.addEventListener('click', ()=>openVDrawer('export', 'Export Video'));
+$('toEndBtn')?.addEventListener('click', ()=>{ pauseV(); layout(); V.t=V.total; drawFrame(); updatePlayhead(); });
+$('coverBtn')?.addEventListener('click', ()=>$('freezeBtn')?.click());
+$('ovAddInlineBtn')?.addEventListener('click', ()=>$('overlayInput')?.click());
+$('stageFsBtn')?.addEventListener('click', ()=>{
+  const box=$('stageBox');
+  if(!document.fullscreenElement){ box.requestFullscreen?.().catch(()=>{}); }
+  else { document.exitFullscreen?.(); }
+});
+
+// Top-center Aspect Ratio dropdown
+const vnRatioBtn=$('vnRatioBtn'), vnRatioMenu=$('vnRatioMenu'), vnRatioLbl=$('vnRatioLbl');
+function setVnRatio(val){
+  V.aspect=val;
+  if($('aspect'))$('aspect').value=val;
+  const c=V.clips[0];
+  setStageSize(c&&c.natW, c&&c.natH);
+  drawFrame();
+  const labels={auto:'Original','16:9':'16:9','9:16':'9:16','1:1':'1:1','4:5':'4:5','4:3':'4:3','21:9':'21:9'};
+  if(vnRatioLbl)vnRatioLbl.textContent=labels[val]||val;
+  document.querySelectorAll('.vn-ratio-opt').forEach(b=>b.classList.toggle('active', b.dataset.ratio===val));
+}
+vnRatioBtn?.addEventListener('click', e=>{
+  e.stopPropagation();
+  const open=vnRatioMenu.classList.toggle('hidden');
+  vnRatioBtn.setAttribute('aria-expanded', String(!open));
+});
+document.querySelectorAll('.vn-ratio-opt').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    setVnRatio(btn.dataset.ratio);
+    vnRatioMenu.classList.add('hidden');
+    vnRatioBtn.setAttribute('aria-expanded', 'false');
+  });
+});
+document.addEventListener('click', e=>{
+  if(vnRatioMenu && !vnRatioMenu.classList.contains('hidden') && !e.target.closest('.vn-ratio-wrap')){
+    vnRatioMenu.classList.add('hidden');
+    vnRatioBtn?.setAttribute('aria-expanded','false');
+  }
+});
+$('aspect')?.addEventListener('change', e=>setVnRatio(e.target.value));
+$('canvasBgSel')?.addEventListener('change', e=>{ V.canvasBg=e.target.value; drawFrame(); });
+
+// Adjust & Transform (VN / CapCut Video)
+function syncAdjustUI(){
+  const c=selClip();
+  const b=c?.adj?.b??100, ct=c?.adj?.c??100, s=c?.adj?.s??100;
+  if($('vAdjBright')){$('vAdjBright').value=b;$('vAdjBrightLbl').textContent=b+'%';}
+  if($('vAdjContrast')){$('vAdjContrast').value=ct;$('vAdjContrastLbl').textContent=ct+'%';}
+  if($('vAdjSat')){$('vAdjSat').value=s;$('vAdjSatLbl').textContent=s+'%';}
+}
+['vAdjBright','vAdjContrast','vAdjSat'].forEach(id=>{
+  $(id)?.addEventListener('input', ()=>{
+    const c=selClip(); if(!c){studioToast('Select a clip on the timeline first.');return;}
+    c.adj=c.adj||{b:100,c:100,s:100};
+    if(id==='vAdjBright'){c.adj.b=+$('vAdjBright').value;$('vAdjBrightLbl').textContent=c.adj.b+'%';}
+    if(id==='vAdjContrast'){c.adj.c=+$('vAdjContrast').value;$('vAdjContrastLbl').textContent=c.adj.c+'%';}
+    if(id==='vAdjSat'){c.adj.s=+$('vAdjSat').value;$('vAdjSatLbl').textContent=c.adj.s+'%';}
+    drawFrame();
+  });
+});
+$('vAdjReset')?.addEventListener('click', ()=>{
+  const c=selClip(); if(!c)return;
+  c.adj={b:100,c:100,s:100}; syncAdjustUI(); drawFrame();
+});
+$('vRotateBtn')?.addEventListener('click', ()=>{
+  const c=selClip(); if(!c){studioToast('Select a clip first.');return;}
+  pushHistory(); c.rotate=((c.rotate||0)+90)%360; drawFrame();
+});
+$('vMirrorBtn')?.addEventListener('click', ()=>{
+  const c=selClip(); if(!c){studioToast('Select a clip first.');return;}
+  pushHistory(); c.mirror=!c.mirror; drawFrame();
+});
+$('vTransformReset')?.addEventListener('click', ()=>{
+  const c=selClip(); if(!c)return;
+  pushHistory(); c.rotate=0; c.mirror=false; drawFrame();
+});
+$('ovBlend')?.addEventListener('change', ()=>{
+  const o=selOverlay(); if(o){pushHistory();o.blend=$('ovBlend').value;drawFrame();}
+});
+
+// VN Slide-up Drawer & Bottom Dock
+function openVDrawer(pane, title){
+  const dr=$('vToolDrawer');
+  if(!dr)return;
+  dr.classList.remove('hidden');
+  if($('vDrawerTitle'))$('vDrawerTitle').textContent=title||'Editing Tools';
+  switchPane(pane);
+  if(pane==='adjust')syncAdjustUI();
+  dr.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('vDrawerClose')?.addEventListener('click', ()=>{
+  $('vToolDrawer')?.classList.add('hidden');
+  document.querySelectorAll('#vnBottomDock .vn-dock-btn').forEach(b=>b.classList.remove('active'));
+});
+
+document.querySelectorAll('#vnBottomDock .vn-dock-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const tool=btn.dataset.tool;
+    document.querySelectorAll('#vnBottomDock .vn-dock-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    if(tool==='split'){$('splitBtn')?.click();return;}
+    if(tool==='freeze'){$('freezeBtn')?.click();return;}
+    if(tool==='duplicate'){$('dupClip')?.click();return;}
+    if(tool==='delete'){$('delClip')?.click();return;}
+    if(tool==='reverse'){
+      const c=selClip();
+      if(!c){studioToast('Select a video clip first.');return;}
+      $('reverseClip').checked=!$('reverseClip').checked;
+      $('reverseClip').dispatchEvent(new Event('change'));
+      studioToast(c.reverse?'Clip reversed':'Clip normal direction');
+      return;
+    }
+    const map={
+      filter:['clip','Filters & Look'],
+      trim:['clip','Trim & Clip'],
+      fx:['clip','Transitions & FX'],
+      speed:['clip','Speed & Duration'],
+      audio:['audio','Volume, Music & Voiceover'],
+      text:['text','Text & Subtitles'],
+      overlay:['overlay','Overlay / Sticker Layer'],
+      adjust:['adjust','Color Adjust'],
+      canvas:['canvas','BG & Aspect Ratio'],
+      transform:['transform','Rotate & Mirror']
+    };
+    const entry=map[tool];
+    if(entry)openVDrawer(entry[0], entry[1]);
+  });
+});
+
+// Make VN empty track hints clickable
+tlInner.addEventListener('click', e=>{
+  if(e.target.closest('.blk'))return;
+  const trk=e.target.closest('.trk');
+  if(!trk)return;
+  if(trk.id==='trkM' && !V.music){$('musicBtn')?.click();}
+  else if(trk.id==='trkT' && !V.texts.length){$('addTextBtn')?.click();openVDrawer('text','Text & Subtitles');}
+  else if(trk.id==='trkO' && !V.overlays.length){$('overlayInput')?.click();}
+});
+
+// CapCut Image Studio Bottom Slide Menu + Rotate 90 / Mirror image pixels
+async function transformCurrentImage(mode){
+  if(!currentBlob){studioToast('Upload or generate an image first.');return;}
+  const bmp=await createImageBitmap(currentBlob);
+  const rot=(mode==='rotate90');
+  const w=rot?bmp.height:bmp.width, h=rot?bmp.width:bmp.height;
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.translate(w/2, h/2);
+  if(rot)ctx.rotate(Math.PI/2);
+  else ctx.scale(-1, 1);
+  ctx.drawImage(bmp, -bmp.width/2, -bmp.height/2);
+  bmp.close?.();
+  const out=await new Promise(r=>c.toBlob(r,'image/png'));
+  pushImageUndo();
+  if(processedBlob)window.setProcessedBlob(out);
+  setPreview(out);
+  imageHistoryButtons();
+  bgStatus.textContent=rot?'Rotated image 90°.':'Mirrored image horizontally.';
+}
+
+document.querySelectorAll('#imgBottomDock .vn-dock-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const ed=btn.dataset.iedit;
+    document.querySelectorAll('#imgBottomDock .vn-dock-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    if(ed==='rotate90' || ed==='flipH'){ transformCurrentImage(ed); return; }
+    if(typeof window.showEditPanel==='function')window.showEditPanel(ed);
+    $('imageInspector')?.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+});
+
+
 
 /* ----- side panels ----- */
 function switchPane(p){document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('active',b.dataset.p===p));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('hidden',x.id!=='p-'+p))}
@@ -2467,7 +2917,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
   // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['ai']=$('panel-ai'); panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat'); showEdit('ai');
+  panels['ai']=$('panel-ai'); panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); showEdit('place-person');
   if(filterField) filterField.classList.add('hidden');
   document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
   // ---- Colour filters ----
@@ -2801,77 +3251,6 @@ document.addEventListener('DOMContentLoaded', function(){
   $('resizeDownloadBtn').addEventListener('click', async function(){
     try{ var r=await makeResized(); var ext=r.fmt==='image/jpeg'?'jpg':r.fmt==='image/webp'?'webp':'png'; var a=document.createElement('a'); a.href=URL.createObjectURL(r.blob); a.download='resized-'+r.w+'x'+r.h+'.'+ext; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); $('resizeStatus').textContent='Downloaded '+r.w+' x '+r.h+' as '+ext.toUpperCase()+'.'; }
     catch(e){ $('resizeStatus').textContent='Download failed: '+e.message; }
-  });
-  // ---- Beat maker ----
-  var beatCtx=null, beatAnalyser=null, beatSrc=null, beatGain=null, beatAudioEl=null, beatTimer=null, beatRaf=null, beatEnergy=0, beatFileUrl=null, beatRecorder=null, beatChunks=[];
-  var beatBlinkOffUntil=0, beatLastBlinkAt=0, beatBPM=100;
-  var TRACKS={dance:{bpm:128,pattern:[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],bass:55},hiphop:{bpm:90,pattern:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0],bass:48},chill:{bpm:80,pattern:[1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],bass:60},afro:{bpm:105,pattern:[1,0,1,0,0,1,0,1,0,0,1,0,1,0,0,1],bass:52},gospel:{bpm:100,pattern:[1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0],bass:50}};
-  function closeBeatCtx(){ if(beatCtx){ try{ beatCtx.close(); }catch(e){} beatCtx=null; beatAnalyser=null; beatGain=null; } }
-  function stopBeat(){ if(beatTimer){clearInterval(beatTimer); beatTimer=null;} if(beatRaf){ cancelAnimationFrame(beatRaf); beatRaf=null; } if(beatAudioEl){ try{ beatAudioEl.pause(); beatAudioEl.currentTime=0; }catch(e){} beatAudioEl=null; } try{ if(beatSrc) beatSrc.disconnect(); }catch(e){} beatSrc=null; closeBeatCtx(); var pv=$('imagePreview'); if(pv){ pv.style.transform=''; pv.style.opacity='1'; } $('beatStatus').textContent='Stopped.'; }
-  function danceLoop(){
-    var data=new Uint8Array(beatAnalyser?beatAnalyser.frequencyBinCount:0);
-    var lastBeat=0;
-    function frame(t){
-      var bass=0; if(beatAnalyser){ beatAnalyser.getByteFrequencyData(data); for(var i=0;i<8;i++) bass+=data[i]; bass=bass/8/255; }
-      beatEnergy=beatEnergy*0.82+bass*0.18;
-      // Blink: phase-locked to the beat clock (BPM), NOT to analyser energy — the old energy threshold never fired.
-      var blinkOn=$('beatBlink')&&$('beatBlink').checked;
-      var beatLen=60000/Math.max(40,beatBPM); var beatPhase=(t%beatLen)/beatLen;
-      var blinkOff=blinkOn && beatPhase<0.18; // off for the first 18% of each beat, on for the rest
-      var e=Math.min(1, beatEnergy*1.6);
-      var pv=$('imagePreview'); if(pv){
-        var move=$('beatMove').value; var scale=1, rot=0, ty=0;
-        if(move==='pulse'||move==='all') scale=1+e*0.28;
-        if(move==='twist'||move==='all'){ rot=Math.sin(t/140)*e*14; }
-        if(move==='bounce'||move==='all'){ ty=-Math.abs(Math.sin(t/260))*e*26; }
-        if(move==='spin'||move==='all'){ rot+=Math.sin(t/900)*e*10; }
-        pv.style.transform='translateY('+ty+'px) scale('+scale+') rotate('+rot+'deg)';
-        if($('beatBlink')&&$('beatBlink').checked){ pv.style.opacity=blinkOff?'0.08':'1'; }
-        else { pv.style.opacity='1'; }
-        pv.style.transition='transform 90ms linear';
-      }
-      beatRaf=requestAnimationFrame(frame);
-    }
-    beatRaf=requestAnimationFrame(frame);
-  }
-  function playLoop(track){
-    beatBPM=track.bpm||100;
-    beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; beatGain=beatCtx.createGain(); beatGain.gain.value=0.7; beatGain.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination);
-    var stepDur=60/track.bpm/4; var step=0;
-    function kick(t){ var o=beatCtx.createOscillator(), g=beatCtx.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+0.12); g.gain.setValueAtTime(0.9,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.connect(g); g.connect(beatGain); o.start(t); o.stop(t+0.16); }
-    function hat(t){ var len=0.05, buf=beatCtx.createBuffer(1, beatCtx.sampleRate*len, beatCtx.sampleRate), d=buf.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length); var s=beatCtx.createBufferSource(); s.buffer=buf; var g=beatCtx.createGain(); g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.001,t+len); var f=beatCtx.createBiquadFilter(); f.type='highpass'; f.frequency.value=6000; s.connect(f); f.connect(g); g.connect(beatGain); s.start(t); }
-    function bassNote(t){ var o=beatCtx.createOscillator(), g=beatCtx.createGain(); o.type='sawtooth'; o.frequency.value=track.bass; g.gain.setValueAtTime(0.22,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.22); var f=beatCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=400; o.connect(f); f.connect(g); g.connect(beatGain); o.start(t); o.stop(t+0.24); }
-    beatTimer=setInterval(function(){ var t=beatCtx.currentTime+0.05; if(track.pattern[step%16]) kick(t); if(step%2===0) hat(t); if(step%4===0) bassNote(t); step++; }, stepDur*1000);
-    danceLoop(); $('beatStatus').textContent='Playing '+$('beatTrack').value+' — image is dancing.';
-  }
-  $('beatPlayBtn').addEventListener('click', async function(){
-    try{ stopBeat();
-      if(beatFileUrl){ beatCtx=new (window.AudioContext||window.webkitAudioContext)(); beatAnalyser=beatCtx.createAnalyser(); beatAnalyser.fftSize=256; beatGain=beatCtx.createGain(); beatGain.gain.value=1; var el=new Audio(); el.src=beatFileUrl; el.crossOrigin='anonymous'; beatAudioEl=el; beatSrc=beatCtx.createMediaElementSource(el); beatSrc.connect(beatGain); beatGain.connect(beatAnalyser); beatAnalyser.connect(beatCtx.destination); await el.play(); danceLoop(); $('beatStatus').textContent='Playing your uploaded track — image is dancing.'; return; }
-      var track=TRACKS[$('beatTrack').value]||TRACKS.dance; playLoop(track);
-    }catch(e){ $('beatStatus').textContent='Beat maker failed: '+e.message+' (tap Play again — browsers need a tap to start audio).'; }
-  });
-  $('beatStopBtn').addEventListener('click', stopBeat);
-  $('beatFile').addEventListener('change', function(){
-    beatBPM=100; if(this.files&&this.files[0]){ if(beatFileUrl) URL.revokeObjectURL(beatFileUrl); beatFileUrl=URL.createObjectURL(this.files[0]); $('beatStatus').textContent='Your track is loaded. Press Play.'; } });
-  $('beatRecordBtn').addEventListener('click', async function(){
-    try{
-      var pv=$('imagePreview'); if(!pv||!pv.src||pv.classList.contains('hidden')){ $('beatStatus').textContent='Upload an image first to record it dancing.'; return; }
-      $('beatPlayBtn').click(); await new Promise(function(r){ setTimeout(r,500); });
-      var img=new Image(); img.src=pv.src; await (img.decode?img.decode():new Promise(function(res,rej){ img.onload=res; img.onerror=rej; }));
-      var canvas=document.createElement('canvas'); canvas.width=720; canvas.height=720; var cx=canvas.getContext('2d');
-      var aspect=img.naturalWidth/Math.max(1,img.naturalHeight), dw=aspect>=1?640:640*aspect, dh=aspect>=1?640/aspect:640;
-      var stream=canvas.captureStream(30);
-      var tracks=stream.getVideoTracks();
-      if(beatCtx&&beatGain){ var dest=beatCtx.createMediaStreamDestination(); beatGain.connect(dest); tracks=tracks.concat(dest.stream.getAudioTracks()); }
-      var mixed=new MediaStream(tracks);
-      var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(function(m){ return window.MediaRecorder&&MediaRecorder.isTypeSupported(m); });
-      beatRecorder=mime?new MediaRecorder(mixed,{mimeType:mime}):new MediaRecorder(mixed); beatChunks=[];
-      beatRecorder.ondataavailable=function(e){ if(e.data.size) beatChunks.push(e.data); };
-      beatRecorder.onstop=function(){ var type=(beatRecorder.mimeType||mime||'video/webm').split(';')[0]; var ext=type.includes('mp4')?'mp4':'webm'; var blob=new Blob(beatChunks,{type:type}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='dancing-image.'+ext; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); $('beatStatus').textContent='Dancing video downloaded (10s).'; stopBeat(); };
-      var start=performance.now();
-      (function draw(){ var elapsed=performance.now()-start; if(elapsed>10000){ if(beatRecorder&&beatRecorder.state!=='inactive') beatRecorder.stop(); return; } cx.fillStyle='#000'; cx.fillRect(0,0,720,720); var tr=pv.style.transform||''; var tyM=/translateY\(([-0-9.]+)px\)/.exec(tr); var ty=tyM?parseFloat(tyM[1]):0; var m=/scale\(([-0-9.]+)\)/.exec(tr); var s=m?parseFloat(m[1]):1; var r=/rotate\(([-0-9.]+)deg\)/.exec(tr); var rot=r?parseFloat(r[1])*Math.PI/180:0; var op=pv.style.opacity!==''?parseFloat(pv.style.opacity):1; cx.save(); cx.globalAlpha=isNaN(op)?1:op; cx.translate(360,360+ty); cx.rotate(rot); cx.scale(s,s); cx.drawImage(img,-dw/2,-dh/2,dw,dh); cx.restore(); requestAnimationFrame(draw); })();
-      beatRecorder.start(); $('beatStatus').textContent='Recording 10s dancing video…';
-    }catch(e){ $('beatStatus').textContent='Record failed: '+e.message; }
   });
 });
 })();
