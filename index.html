@@ -251,6 +251,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   .vtoolbar{overflow-x:auto;flex-wrap:nowrap}
 }
 </style>
+<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <header><div class="brand"><div class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z" fill="#E5A93C"/></svg></div><span>Vision <em>AI</em> Studio</span></div><div class="actions"><button class="btn" id="homeBtn" aria-label="Home">⌂</button><button class="btn" id="installBtn" hidden="">Install</button><button class="btn" id="shareBtn">Share</button></div></header>
@@ -259,7 +260,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <section id="homePage" class="home-page">
   <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Creative Workspace</h1><p class="home-sub">Choose a studio to start creating or resume a saved project.</p></div></div>
   <div class="home-quick-grid">
-    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b><small>AI scene placement, live Auto Enhance, cutout &amp; filters</small></span><span class="quick-arrow">›</span></button>
+    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b><small>AI person placement &amp; scene change, Auto Enhance, cutout &amp; filters</small></span><span class="quick-arrow">›</span></button>
     <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video Studio</b><small>Multi-track timeline, transitions, text, audio &amp; export</small></span><span class="quick-arrow">›</span></button>
   </div>
   <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
@@ -303,6 +304,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="panel" id="imageInspector">
   <div class="edit-types" id="editTypeList" role="tablist" aria-label="Image editing tools">
     <button data-edit="ai" type="button" class="active">✦ AI Assistant</button>
+    <button data-edit="place-person" type="button">🧍 Place Person</button>
     <button data-edit="enhance" type="button">⚡ Auto Enhance</button>
     <button data-edit="remove-bg" type="button">✂ Remove BG</button>
     <button data-edit="erase" type="button">✎ Erase</button>
@@ -317,7 +319,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <label class="chk" for="aiReplaceBg"><input type="checkbox" id="aiReplaceBg"> Replace background on current image (AI scene placement, pose &amp; scaling)</label>
 <div class="g2">
   <div class="field"><label>Workflow</label><select id="workflow"><option>Generate image</option><option>Replace background</option><option>Restyle image</option><option>Remove background</option><option>Remove an object</option><option>Enhance / restore</option><option>Expand image</option></select></div>
-  <div class="field"><label>AI model (Hugging Face)</label><select id="aiModel"><option value="auto">Auto (Best HF Model for Task)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (Person Placement &amp; Editing)</option><option value="Qwen/Qwen-Image-Edit">Qwen Image Edit (Pose, Scene &amp; Identity)</option><option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (Text-to-Image)</option><option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (Fast Text-to-Image)</option><option value="Qwen/Qwen-Image">Qwen Image (Text-to-Image)</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
+  <div class="field"><label>AI model (Hugging Face)</label><select id="aiModel"><option value="auto">Auto (Best HF Model for Task)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (Person Placement &amp; Editing)</option><option value="Qwen/Qwen-Image-Edit-2511">Qwen Image Edit 2511 (Pose, Scene &amp; Identity)</option><option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (Text-to-Image)</option><option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (Fast Text-to-Image)</option><option value="Qwen/Qwen-Image">Qwen Image (Text-to-Image)</option><option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL</option></select></div>
 </div>
 <div class="g2">
   <div class="field"><label>Inference Provider</label><select id="aiProvider"><option value="auto">Auto (Recommended)</option><option value="fal-ai">fal-ai</option><option value="replicate">Replicate</option><option value="wavespeed">WaveSpeedAI</option><option value="hf-inference">HF Inference</option></select></div>
@@ -327,6 +329,30 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="progress hidden" id="aiProgress"><i id="aiProgressBar"></i></div>
 <div class="notice">Powered by <b>Hugging Face Inference Providers</b> (<b>FLUX.1-Kontext-dev</b> &amp; <b>Qwen-Image-Edit</b> for placing/re-posing people to sit, stand, or lay on objects; <b>FLUX.1</b> &amp; <b>Qwen-Image</b> for text-to-image). Uses your free Hugging Face token with Inference Providers permission.</div>
 <div class="status" id="aiStatus" aria-live="polite"></div></div>
+  <div class="edit-panel hidden" id="panel-place-person">
+<h2>Place Person / Change Scene</h2>
+<p class="small">Move any person in your photo into a new location, pose, or background from your prompt. Uses <b>Puter.js</b> (free, no API key required) with <b>Hugging Face</b> as fallback.</p>
+<div class="field"><label>Describe the new place, pose, or background</label><textarea id="ppPrompt" placeholder="e.g. Sitting at an outdoor Parisian café table at golden hour, warm sunlight, shallow depth of field, natural shadows"></textarea></div>
+<div class="row auto" id="ppPresets" style="margin-top:6px;gap:6px">
+  <button class="btn sm" type="button" data-pp="Sitting at a sunlit Parisian street café, holding an espresso cup, warm golden hour light">☕ Paris Café</button>
+  <button class="btn sm" type="button" data-pp="Standing on a scenic coastal cliff overlooking Cape Town ocean at sunset, warm breeze, photorealistic">🌊 Sunset Cliff</button>
+  <button class="btn sm" type="button" data-pp="Walking through a neon-lit Tokyo street at night after rain, cinematic reflections">🌃 Neon Street</button>
+  <button class="btn sm" type="button" data-pp="Sitting on a classic red motorbike along a scenic mountain highway, realistic scale and lighting">🏍️ Motorbike</button>
+  <button class="btn sm" type="button" data-pp="Standing in a clean modern photography studio with soft key lighting and subtle backdrop">📸 Pro Studio</button>
+</div>
+<div class="g2">
+  <div class="field"><label>Pose / Position</label><select id="ppPose"><option value="auto">Auto (from prompt)</option><option value="standing naturally">Standing naturally</option><option value="sitting comfortably">Sitting / seated</option><option value="walking naturally in motion">Walking / in motion</option><option value="leaning relaxed">Leaning / relaxed</option><option value="dynamic action pose">Action / dynamic pose</option></select></div>
+  <div class="field"><label>Placement / Framing</label><select id="ppFraming"><option value="auto">Auto (natural fit)</option><option value="centered full-body shot">Centered full body</option><option value="waist-up portrait framing">Waist-up portrait</option><option value="wide environmental shot">Wide environmental shot</option><option value="positioned on the left side of the frame">Foreground left</option><option value="positioned on the right side of the frame">Foreground right</option></select></div>
+</div>
+<div class="g2">
+  <div class="field"><label>AI Provider</label><select id="ppProvider"><option value="auto">Auto (Free Puter.js → HF Fallback)</option><option value="puter">Puter.js (Free, No API Key)</option><option value="hf">Hugging Face (Free Token Fallback)</option></select></div>
+  <div class="field"><label>AI Model</label><select id="ppModel"><option value="auto">Auto (Best: Nano Banana 2.1 / FLUX.2 Pro)</option><option value="google/gemini-nano-banana-2.1">Nano Banana 2.1 (Puter — Best Identity)</option><option value="google/gemini-3-pro-image">Nano Banana Pro (Puter — Gemini 3 Pro)</option><option value="google/gemini-3.1-flash-image">Nano Banana 2 (Puter — Fast)</option><option value="black-forest-labs/flux-2-pro">FLUX.2 [pro] (Puter — Photorealistic)</option><option value="gpt-image-2.5-flare">GPT Image 2.5 Flare (Puter — Precise)</option><option value="ideogram-ai/ideogram-4-5-precise-edit">Ideogram 4.5 Precise Edit (Puter)</option><option value="black-forest-labs/FLUX.1-Kontext-dev">FLUX.1 Kontext Dev (HF Fallback)</option><option value="Qwen/Qwen-Image-Edit-2511">Qwen-Image-Edit-2511 (HF Fallback)</option></select></div>
+</div>
+<button class="btn gold" id="ppRunBtn" type="button" style="width:100%;margin-top:6px">✨ Place Person in New Scene</button>
+<div class="progress hidden" id="ppProgress"><i id="ppProgressBar"></i></div>
+<div class="notice"><b>Free &amp; No API Key:</b> Puter.js runs directly in your browser using your free Puter account (you may be prompted once to sign in). If Puter is unavailable, it automatically falls back to your Hugging Face token (<code>FLUX.1-Kontext-dev</code> / <code>Qwen-Image-Edit-2511</code>) or on-device cutout compositing.</div>
+<div class="status" id="ppStatus" aria-live="polite">Upload an image with a person, describe where to place them, and click Place Person in New Scene.</div>
+</div>
   <div class="edit-panel hidden" id="panel-enhance">
 <h3>Auto enhance</h3><p class="small">Live on-device Smart HDR: histogram auto-levels, white balance, S-curve contrast, skin-safe vibrance &amp; edge clarity. Adjust sliders to preview live.</p>
 <div class="field"><label>Look</label><select id="enhanceLook"><option value="auto">Auto</option><option value="portrait">Portrait - softer, warmer skin</option><option value="scene">Scene - punchier colour and contrast</option></select></div>
@@ -1405,7 +1431,7 @@ function getHfModelCandidates(taskKind){
   const sel=$('aiModel')?.value||'auto';
   if(sel!=='auto')return [sel];
   if(taskKind==='edit'){
-    return ['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit'];
+    return ['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit-2511'];
   }
   return ['black-forest-labs/FLUX.1-schnell','black-forest-labs/FLUX.1-dev','Qwen/Qwen-Image','stabilityai/stable-diffusion-xl-base-1.0'];
 }
@@ -1524,6 +1550,149 @@ async function replaceBackgroundWithAI(userPrompt,sourceBlob){
   }
 }
 
+
+function setPpBusy(on,pct,msg){
+  const prog=$('ppProgress'),bar=$('ppProgressBar'),btn=$('ppRunBtn'),st=$('ppStatus');
+  if(btn)btn.disabled=!!on;
+  if(prog){
+    prog.classList.toggle('hidden',!on);
+    prog.classList.toggle('indet',on&&pct==null);
+  }
+  if(bar&&pct!=null)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
+  if(msg!=null&&st)st.textContent=msg;
+}
+
+async function imageElToBlob(imgEl){
+  if(imgEl instanceof Blob)return imgEl;
+  const src=imgEl?.src||imgEl?.currentSrc;
+  if(!src)throw new Error('Puter returned no image.');
+  try{
+    const r=await fetch(src);
+    if(r.ok){
+      const b=await r.blob();
+      if(b&&b.size>1000)return b;
+    }
+  }catch(_){}
+  await new Promise((res,rej)=>{
+    if(imgEl.complete&&imgEl.naturalWidth>0)return res();
+    imgEl.onload=()=>res();
+    imgEl.onerror=()=>rej(new Error('Could not load generated image.'));
+  });
+  const c=document.createElement('canvas');
+  c.width=imgEl.naturalWidth||1024;c.height=imgEl.naturalHeight||1024;
+  c.getContext('2d').drawImage(imgEl,0,0);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Could not encode generated image.')),'image/png'));
+}
+
+async function runPuterImageEdit(promptText,inputBlob,modelChoice,statusCb){
+  if(!window.puter||!puter.ai||typeof puter.ai.txt2img!=='function'){
+    throw new Error('Puter.js SDK is not loaded (check your internet connection).');
+  }
+  const prep=await prepareInputImageBlob(inputBlob,1400);
+  const puterModels=(!modelChoice||modelChoice==='auto')
+    ?['google/gemini-nano-banana-2.1','black-forest-labs/flux-2-pro','gpt-image-2.5-flare']
+    :[modelChoice];
+  let lastErr=null;
+  for(const model of puterModels){
+    try{
+      if(statusCb)statusCb('Placing person with '+model.split('/').pop()+' (Puter.js free)…');
+      const opts={model,input_image:prep.blob};
+      if(!/gemini|nano-banana/i.test(model))opts.quality='high';
+      const imgEl=await withTimeout(puter.ai.txt2img(promptText,opts),120000,'Puter.js request timed out');
+      const blob=await imageElToBlob(imgEl);
+      if(blob&&blob.size>1500)return {blob,model:model+' (Puter.js)',source:'puter'};
+    }catch(e){
+      lastErr=e;
+      const msg=(e&&e.message)||String(e);
+      if(/cancel|closed|denied|abort/i.test(msg))throw new Error('Puter sign-in or request cancelled: '+msg);
+    }
+  }
+  throw lastErr||new Error('Puter.js image editing failed.');
+}
+
+function buildPlacePersonPrompt(rawPrompt,poseVal,framingVal){
+  const parts=[
+    'Keep the exact person/people from the input image with their faces, facial features, skin tone, hair, expression, and clothing faithfully preserved.',
+    'Place and integrate the person naturally into this new scene: '+rawPrompt.trim()+'.'
+  ];
+  if(poseVal&&poseVal!=='auto')parts.push('Adjust their body posture and limb placement so they are '+poseVal+' naturally in the environment.');
+  if(framingVal&&framingVal!=='auto')parts.push('Use a '+framingVal+' composition.');
+  parts.push('Match perspective, human-to-object scale, ambient lighting, color temperature, and realistic cast shadows so the person looks genuinely photographed in the new place.');
+  return parts.join(' ');
+}
+
+async function placePersonInScene(rawPrompt,sourceBlob,opts={}){
+  const clean=String(rawPrompt||'').trim();
+  if(!clean)throw new Error('Describe the new place, pose, or background first.');
+  const fullPrompt=buildPlacePersonPrompt(clean,opts.pose||'auto',opts.framing||'auto');
+  const provider=opts.provider||'auto';
+  const model=opts.model||'auto';
+  const statusCb=opts.statusCb||(()=>{});
+  const isHfModel=/^(black-forest-labs\/FLUX\.1-Kontext|Qwen\/Qwen-Image-Edit)/.test(model);
+
+  if(provider==='puter'||(provider==='auto'&&!isHfModel)){
+    try{
+      return await runPuterImageEdit(fullPrompt,sourceBlob,isHfModel?'auto':model,statusCb);
+    }catch(puterErr){
+      if(provider==='puter')throw puterErr;
+      const hasHfToken=!!($('hfTokenInput')?.value||'').trim();
+      if(!hasHfToken){
+        throw new Error('Puter.js unavailable ('+((puterErr&&puterErr.message)||puterErr)+'). Sign in to Puter when prompted, or paste a free Hugging Face token in AI Assistant for fallback.');
+      }
+      statusCb('Puter.js failed — falling back to Hugging Face ('+((puterErr&&puterErr.message)||'error')+')…');
+    }
+  }
+
+  // Hugging Face fallback (FLUX.1-Kontext-dev -> Qwen-Image-Edit-2511 -> local cutout composite)
+  const hfModels=isHfModel?[model]:['black-forest-labs/FLUX.1-Kontext-dev','Qwen/Qwen-Image-Edit-2511'];
+  const prep=await prepareInputImageBlob(sourceBlob,1400);
+  const aspect_ratio=await getDesiredAspect(sourceBlob);
+  try{
+    return await runHfImageToImage(fullPrompt,prep.blob,{models:hfModels,aspect_ratio});
+  }catch(hfErr){
+    // Last-resort fallback: on-device cutout + AI background if HF token exists
+    if(($('hfTokenInput')?.value||'').trim()){
+      return await replaceBackgroundWithAI(clean,sourceBlob);
+    }
+    throw hfErr;
+  }
+}
+
+document.querySelectorAll('#ppPresets button[data-pp]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const box=$('ppPrompt');
+    if(box){box.value=btn.dataset.pp;box.focus();}
+  });
+});
+
+$('ppRunBtn')?.addEventListener('click',async()=>{
+  const st=$('ppStatus');
+  if(!currentBlob){st.textContent='Upload or generate an image with a person first.';return;}
+  const raw=$('ppPrompt')?.value.trim()||'';
+  if(!raw){st.textContent='Describe the new place, pose, or background first.';$('ppPrompt')?.focus();return;}
+  setPpBusy(true,null,'Preparing person placement…');
+  try{
+    const res=await placePersonInScene(raw,currentBlob,{
+      pose:$('ppPose')?.value||'auto',
+      framing:$('ppFraming')?.value||'auto',
+      provider:$('ppProvider')?.value||'auto',
+      model:$('ppModel')?.value||'auto',
+      statusCb:msg=>setPpBusy(true,null,msg)
+    });
+    pushImageUndo();
+    window.setProcessedBlob(res.blob);
+    $('bgColor').value='';$('bgColor').dataset.prev='';
+    $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
+    setPreview(res.blob);
+    imageHistoryButtons();
+    st.textContent='Person placed in new scene using '+(res.model||'AI')+'. Use Undo to revert or Save / Download to keep it.';
+  }catch(e){
+    st.textContent='Placement failed: '+((e&&e.message)||e);
+  }finally{
+    setPpBusy(false);
+  }
+});
+
 $('generateBtn').onclick=async()=>{
   const s=$('aiStatus'),raw=$('prompt').value.trim(),p=raw.toLowerCase();
   const replaceTicked=!!$('aiReplaceBg')?.checked;
@@ -1566,16 +1735,20 @@ $('generateBtn').onclick=async()=>{
       if(processedBlob&&$('bgColor').value){s.textContent='Background colour already applied. Type a scene or pose instruction to generate with AI.';return}
       s.textContent='Type the new background or pose instruction (e.g. "couple sitting on a red motorbike along a coastal road").';return;
     }
-    setAiBusy(true,null,'Replacing background & positioning subject via Hugging Face…');
+    setAiBusy(true,null,'Replacing background & positioning subject (Puter.js → HF fallback)…');
     try{
-      const res=await replaceBackgroundWithAI(raw,currentBlob);
+      const res=await placePersonInScene(raw,currentBlob,{
+        provider:'auto',
+        model:'auto',
+        statusCb:msg=>setAiBusy(true,null,msg)
+      });
       pushImageUndo();
       window.setProcessedBlob(res.blob);
       $('bgColor').value='';$('bgColor').dataset.prev='';
       $('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
       setPreview(res.blob);
       imageHistoryButtons();
-      s.textContent='Background replaced & subject positioned ('+(res.model||'Hugging Face')+'). Use Undo to revert or Save / Download to keep it.';
+      s.textContent='Background replaced & subject positioned ('+(res.model||'AI')+'). Use Undo to revert or Save / Download to keep it.';
     }catch(e){s.textContent='Background replacement failed: '+((e&&e.message)||e)}
     finally{setAiBusy(false)}
     return;
@@ -2294,7 +2467,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
   // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['ai']=$('panel-ai'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat'); showEdit('ai');
+  panels['ai']=$('panel-ai'); panels['place-person']=$('panel-place-person'); panels['filters']=$('panel-filters'); panels['enhance']=$('panel-enhance'); panels['resize']=$('panel-resize'); panels['beat']=$('panel-beat'); showEdit('ai');
   if(filterField) filterField.classList.add('hidden');
   document.querySelectorAll('#editTypeList button').forEach(function(b){ b.addEventListener('click', function(){ showEdit(b.dataset.edit); }); });
   // ---- Colour filters ----
