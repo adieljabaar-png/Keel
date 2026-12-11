@@ -323,8 +323,22 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   display:flex;flex-direction:column;gap:14px;align-items:stretch;
 }
 #imageSection.capcut-img-layout > .panel{width:100%}
+#imagePreviewPanel{
+  position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:15;
+  background:var(--panel);padding:12px;
+}
+#imagePreviewPanel h2{display:none}
+#imageInspector *{scroll-margin-top:420px}
 #imageSection.capcut-img-layout .canvas{
-  position:relative;top:auto;height:min(50vh,480px);min-height:240px;
+  position:relative;top:auto;height:min(36vh,360px);min-height:180px;
+}
+@media(max-width:760px){
+  #imagePreviewPanel{padding:10px}
+  #imageSection.capcut-img-layout .canvas{
+    height:min(28vh,230px);min-height:150px;
+  }
+  .image-file-actions{margin-top:8px}
+  .image-history{margin-top:6px}
 }
 #imageSection.capcut-img-layout .edit-types{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
@@ -372,7 +386,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 
 <!-- ================= IMAGE ================= -->
 <section id="imageSection" class="capcut-img-layout">
-<div class="panel">
+<div class="panel" id="imagePreviewPanel">
   <h2>Preview</h2>
   <div class="canvas" id="imageCanvas">
     <button class="btn image-fullscreen-toggle" id="imageFullscreenBtn" type="button" aria-label="Enter image workspace full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
@@ -1700,6 +1714,10 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
           if (_tfMod.env) {
             _tfMod.env.allowLocalModels = false;
             _tfMod.env.useBrowserCache = true;
+            if (_tfMod.env.backends?.onnx?.wasm) {
+              _tfMod.env.backends.onnx.wasm.numThreads = 1;
+              _tfMod.env.backends.onnx.wasm.proxy = false;
+            }
           }
           return _tfMod;
         }
@@ -1736,19 +1754,17 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
 
   /* ---- 1. In-Browser Person Segmentation (Transformers.js RMBG / @imgly fallback) ---- */
   async function segmentPersonInBrowser(sourceBlob) {
-    const srcCanvas = await blobToCanvas(sourceBlob, 1400);
+    const segMax = isPhoneLike() ? 768 : 1024;
+    const srcCanvas = await blobToCanvas(sourceBlob, segMax);
     COMP.personSrcCanvas = srcCanvas;
 
-    // Try MediaPipe Pose Landmarker in parallel (best-effort, non-blocking)
-    detectPoseBestEffort(srcCanvas).catch(() => {});
-
-    // Path A: Transformers.js briaai/RMBG-1.4 (WebGPU / WASM)
+    // Path A: Transformers.js briaai/RMBG-1.4 (quantized q8, safe WASM on mobile)
     try {
-      setCompBusy(true, null, 'Loading in-browser AI segmentation (RMBG-1.4, cached locally)…');
+      setCompBusy(true, null, 'Loading AI segmentation…');
       const tf = await loadTransformers();
-      const device = await getDevice();
+      const device = isPhoneLike() ? 'wasm' : await getDevice();
       if (!_rmbgPipe) {
-        _rmbgPipe = await tf.pipeline('background-removal', 'briaai/RMBG-1.4', { device });
+        _rmbgPipe = await tf.pipeline('background-removal', 'briaai/RMBG-1.4', { device, dtype: 'q8' });
       }
       setCompBusy(true, null, 'Segmenting person (' + device.toUpperCase() + ')…');
       const dataUrl = srcCanvas.toDataURL('image/png');
@@ -1805,13 +1821,16 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
 
   /* ---- 2. In-Browser Depth Estimation (Depth Anything V2 via Transformers.js) ---- */
   async function runDepthAnythingOnBg() {
-    if (!COMP.bgCanvas) return;
-    setCompBusy(true, null, 'Loading Depth Anything V2 (WebGPU / WASM, cached once)…');
+    if (!COMP.bgCanvas) {
+      setCompBusy(false, 0, 'Select a scene or upload a background first.');
+      return;
+    }
+    setCompBusy(true, null, 'Loading Depth Anything V2…');
     try {
       const tf = await loadTransformers();
-      const device = await getDevice();
+      const device = isPhoneLike() ? 'wasm' : await getDevice();
       if (!_depthPipe) {
-        _depthPipe = await tf.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { device });
+        _depthPipe = await tf.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { device, dtype: 'q8' });
       }
       setCompBusy(true, null, 'Computing 3D depth map (' + device.toUpperCase() + ')…');
       const dataUrl = COMP.bgCanvas.toDataURL('image/jpeg', 0.92);
@@ -2089,16 +2108,19 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
     return { r: r / n, g: g / n, b: b / n, luma: luma / n };
   }
 
-  function renderCompositeCanvas() {
-    if (!COMP.bgCanvas || !COMP.personCutout) return null;
-    const W = COMP.bgCanvas.width, H = COMP.bgCanvas.height;
+  function renderCompositeCanvas(forPreview = false) {
+    if (!COMP.bgCanvas) return null;
+    const fullW = COMP.bgCanvas.width, fullH = COMP.bgCanvas.height;
+    const pvScale = forPreview ? Math.min(1, 640 / Math.max(fullW, fullH)) : 1;
+    const W = Math.max(1, Math.round(fullW * pvScale)), H = Math.max(1, Math.round(fullH * pvScale));
     const out = document.createElement('canvas'); out.width = W; out.height = H;
     const ctx = out.getContext('2d', { willReadFrequently: true });
 
     // 1. Draw target background / object
     ctx.drawImage(COMP.bgCanvas, 0, 0, W, H);
+    if (!COMP.personCutout) return out;
 
-    // 2. Prepare harmonized person layer on a full-size temp canvas
+    // 2. Prepare harmonized person layer
     const pLayer = document.createElement('canvas'); pLayer.width = W; pLayer.height = H;
     const pctx = pLayer.getContext('2d', { willReadFrequently: true });
 
@@ -2146,38 +2168,45 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
     pctx.restore();
 
     // 3. Apply Depth Occlusion + Manual Occlusion Brush Mask
-    if (COMP.depthData && COMP.depthW === W && COMP.depthH === H) {
+    if (COMP.depthData && COMP.depthW === fullW && COMP.depthH === fullH) {
       const pImg = pctx.getImageData(0, 0, W, H);
       const pd = pImg.data;
       const thr = Math.round(COMP.depthSlice * 255);
       const bm = COMP.brushMask;
       const depth = COMP.depthData;
-      for (let i = 0; i < W * H; i++) {
-        const a = pd[i * 4 + 3];
-        if (a === 0) continue;
-        const m = bm ? bm[i] : 0;
-        if (m === -1) continue; // force person front
-        if (m === 1 || (m === 0 && depth[i] > thr)) {
-          pd[i * 4 + 3] = 0; // object is closer -> occlude person pixel
+      for (let py = 0; py < H; py++) {
+        const sy = Math.min(fullH - 1, Math.round(py / pvScale));
+        const rowOff = sy * fullW;
+        for (let px = 0; px < W; px++) {
+          const pi = py * W + px;
+          if (pd[pi * 4 + 3] === 0) continue;
+          const si = rowOff + Math.min(fullW - 1, Math.round(px / pvScale));
+          const m = bm ? bm[si] : 0;
+          if (m === -1) continue;
+          if (m === 1 || (m === 0 && depth[si] > thr)) {
+            pd[pi * 4 + 3] = 0;
+          }
         }
       }
       pctx.putImageData(pImg, 0, 0);
     }
 
     ctx.drawImage(pLayer, 0, 0);
+    pLayer.width = 0; pLayer.height = 0;
     return out;
   }
 
   let _previewRaf = 0;
   function renderCompositeLive() {
-    if (!COMP.active || !COMP.bgCanvas || !COMP.personCutout) return;
+    if (!COMP.active || !COMP.bgCanvas) return;
     if (_previewRaf) cancelAnimationFrame(_previewRaf);
     _previewRaf = requestAnimationFrame(() => {
-      const c = renderCompositeCanvas();
+      const c = renderCompositeCanvas(true);
       if (!c) return;
       const img = $('imagePreview');
       if (img) {
         c.toBlob(b => {
+          c.width = 0; c.height = 0;
           if (!b) return;
           const u = URL.createObjectURL(b);
           const prev = img.dataset.compUrl;
@@ -2188,6 +2217,8 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
           $('imagePlaceholder')?.classList.add('hidden');
           $('imageCanvas')?.classList.remove('checker');
         }, 'image/png');
+      } else {
+        c.width = 0; c.height = 0;
       }
     });
   }
@@ -2214,7 +2245,7 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
 
   $('compUploadPersonBtn')?.addEventListener('click', () => $('compPersonFile')?.click());
   $('compPersonFile')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
     try {
       const cutout = await segmentPersonInBrowser(f);
       COMP.personCutout = cutout;
@@ -2255,7 +2286,7 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
 
   $('compUploadBgBtn')?.addEventListener('click', () => $('compBgFile')?.click());
   $('compBgFile')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
     COMP.bgCanvas = await blobToCanvas(f, 1400);
     COMP.depthData = null;
     COMP.brushMask = new Int8Array(COMP.bgCanvas.width * COMP.bgCanvas.height);
@@ -2424,6 +2455,8 @@ $('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number(
       const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(prompt) + '?width=1280&height=960&nologo=true&seed=' + seed;
       const resp = await withTimeout(fetch(url), 45000, 'AI background request timed out');
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const ctype = resp.headers.get('content-type') || '';
+      if (ctype && !ctype.startsWith('image/')) throw new Error('Service returned non-image response');
       const bgBlob = await resp.blob();
       COMP.bgCanvas = await blobToCanvas(bgBlob, 1400);
       COMP.depthData = null;
