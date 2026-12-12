@@ -341,7 +341,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   .image-history{margin-top:6px}
 }
 #imageSection.capcut-img-layout .edit-types{
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
   padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;
 }
 @media(max-width:760px){
@@ -416,23 +416,29 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 
 <div class="panel" id="imageInspector">
   <div class="edit-types" id="editTypeList" role="tablist" aria-label="Image editing tools">
-    <button class="active" data-edit="remove-bg" type="button">✦ Remove BG</button>
-    <button data-edit="erase" type="button">✎ Erase Object</button>
-    <button data-edit="filters" type="button">◐ Filters</button>
-    <button data-edit="resize" type="button">⤢ Crop &amp; Resize</button>
-    <button data-iedit-tab="rotate90" type="button">↻ Rotate 90°</button>
-    <button data-iedit-tab="flipH" type="button">⇄ Mirror</button>
+    <button class="active" data-edit="remove-bg" type="button" role="tab" aria-selected="true">✦ Remove BG</button>
+    <button data-edit="erase" type="button" role="tab" aria-selected="false">✎ Erase Object</button>
+    <button data-edit="filters" type="button" role="tab" aria-selected="false">◐ Filters</button>
+    <button data-edit="resize" type="button" role="tab" aria-selected="false">⤢ Crop &amp; Resize</button>
+    <button data-edit="transform" type="button" role="tab" aria-selected="false">↻ Transform</button>
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
-  <div class="edit-panel hidden" id="panel-remove-bg"><div class="row"><button class="btn gold" id="removeBgBtn">✦ Remove background</button><button class="btn" id="quickBgBtn" title="Instant, for plain backgrounds">Quick mode</button><button class="btn" id="downloadPngBtn" disabled="">Download transparent PNG</button></div><div class="row"><button class="btn" id="refineBgBtn" disabled="">Refine background edges</button><label class="small" for="edgeFeather">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled=""></label></div><div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div></div>
-  <div class="edit-panel hidden" id="panel-erase"><div class="row"><button class="btn" id="eraseObjectBtn">✎ Erase object</button><button class="btn" id="eraseApplyBtn" disabled="">Remove selection</button><button class="btn" id="eraseCancelBtn" disabled="">Cancel selection</button></div><div id="eraseTools" class="erase-tools hidden">
-  <div class="field"><label for="eraseAlgorithm">Removal method</label><select class="btn" id="eraseAlgorithm"><option value="lama-hq">Best quality — LaMa AI (about 208 MB, downloaded once)</option><option value="lama-light">Lighter — LaMa AI for phones (about 62 MB)</option><option value="telea">Quick fill — small objects (no AI)</option></select></div>
-  <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use quick fill instead</button></div></div>
-  <div class="row"><button class="btn sm gold" id="eraseBrushMode" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" aria-pressed="false">Tap region</button></div>
-  <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
-  <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
-  <div class="small" id="eraseStatus" aria-live="polite"></div>
-</div></div>
+  <div class="edit-panel hidden" id="panel-remove-bg">
+    <div class="row" style="margin-top:0"><button class="btn gold" id="removeBgBtn" type="button">✦ Remove Background (Fast AI · Free)</button><button class="btn" id="quickBgBtn" type="button" title="Instant, for plain backgrounds">⚡ Quick Cutout (Free)</button><button class="btn" id="downloadPngBtn" type="button" disabled="">⬇ Transparent PNG</button></div>
+    <div class="row"><button class="btn sm" id="refineBgBtn" type="button" disabled="">Refine edges</button><label class="small" for="edgeFeather" style="display:flex;align-items:center;gap:8px">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled="" style="width:120px"></label></div>
+    <div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
+  </div>
+  <div class="edit-panel hidden" id="panel-erase">
+    <div class="row" style="margin-top:0"><button class="btn gold" id="eraseApplyBtn" type="button" disabled="">✦ Erase Selection (Free)</button><button class="btn" id="eraseCancelBtn" type="button" disabled="">Clear selection</button><button class="btn sm hidden" id="eraseObjectBtn" type="button">Start painting</button></div>
+    <div id="eraseTools" class="erase-tools">
+      <div class="field" style="margin-top:4px"><label for="eraseAlgorithm">Removal engine (100% Free · Zero distortion outside selection)</label><select class="btn" id="eraseAlgorithm"><option value="migan-fast">Fast AI — MI-GAN (Free, ~28 MB, WebGPU accelerated)</option><option value="lama-light">HQ AI — LaMa Light (Free, ~62 MB)</option><option value="telea">Instant Smart Fill — Zero download (Free)</option></select></div>
+      <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use instant fill instead</button></div></div>
+      <div class="row"><button class="btn sm gold" id="eraseBrushMode" type="button" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" type="button" aria-pressed="false">Tap region</button></div>
+      <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
+      <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
+      <div class="small" id="eraseStatus" aria-live="polite">Paint over any object on the image, then tap Erase Selection.</div>
+    </div>
+  </div>
   <div class="edit-panel hidden" id="panel-filters">
 <h3>Filters</h3>
 <div class="filter-grid" id="filterGrid"><button class="btn" type="button">Original</button><button class="btn" type="button">Warm</button><button class="btn" type="button">Cool</button><button class="btn" type="button">Mono</button><button class="btn" type="button">Vivid</button><button class="btn" type="button">Vintage</button><button class="btn" type="button">Noir</button><button class="btn" type="button">Sepia</button><button class="btn" type="button">Fade</button><button class="btn" type="button">Sunset</button><button class="btn" type="button">Cold</button><button class="btn" type="button">Portrait</button></div>
@@ -466,36 +472,16 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div class="row"><button class="btn gold" id="resizeApplyBtn" type="button">Apply resize</button><button class="btn" id="resizeDownloadBtn" type="button">Download resized</button></div>
 <div class="status" id="resizeStatus" aria-live="polite"></div>
 </div>
+<div class="edit-panel hidden" id="panel-transform">
+  <h3>Rotate &amp; Mirror</h3>
+  <div class="row" style="margin-top:0">
+    <button class="btn gold" id="transformRotateBtn" type="button">↻ Rotate 90°</button>
+    <button class="btn" id="transformFlipBtn" type="button">⇄ Mirror Horizontal</button>
+  </div>
+  <p class="small" style="margin-top:10px">Changes apply directly to your image at full resolution. Use Undo anytime to revert.</p>
 </div>
 </div>
-
-<!-- CapCut Image Editor Bottom Slide Menu -->
-<nav class="vn-dock" id="imgBottomDock" aria-label="Image studio bottom slide menu">
-  <button class="vn-dock-btn active" data-iedit="remove-bg" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 5.4L20 10.5l-5.8 2.1L12 18l-2.2-5.4L4 10.5l5.8-2.1Z"/></svg>
-    <span>Remove BG</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="erase" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20H7L3 16l10-10 7 7-4 4"/></svg>
-    <span>Erase Object</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="filters" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><circle cx="8.5" cy="14.5" r="4"/><circle cx="15.5" cy="14.5" r="4"/></svg>
-    <span>Filters</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="resize" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
-    <span>Crop &amp; Resize</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="rotate90" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-    <span>Rotate 90°</span>
-  </button>
-  <button class="vn-dock-btn" data-iedit="flipH" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18"/><path d="M8 7l-5 5 5 5V7Z"/><path d="M16 7l5 5-5 5V7Z"/></svg>
-    <span>Mirror</span>
-  </button>
-</nav>
+</div>
 </section>
 
 <!-- ================= VIDEO ================= -->
@@ -1028,20 +1014,20 @@ $('undoImage').onclick=()=>{if(!imageUndo.length)return;imageRedo.push(imageSnap
 $('redoImage').onclick=()=>{if(!imageRedo.length)return;imageUndo.push(imageSnapshot());applyImageSnapshot(imageRedo.pop())};
 function updateImageFileActionButtons(){const hasImage=!!(currentBlob&&originalFile);$('resetBtn').disabled=!hasImage;$('deleteImageBtn').disabled=!hasImage;}
 $('uploadBtn').onclick=()=>input.click();
-input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();$('eraseTools')?.classList.add('hidden');bgStatus.textContent='Image loaded. Choose an edit.';input.value='';updateImageFileActionButtons();imageHistoryButtons()};
+input.onchange=()=>{const f=input.files[0];if(!f)return;pushImageUndo();originalFile=f;processedBlob=null;if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;$('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';setPreview(f);preview.className='';preview.style.filter='';clearEraseSelection();bgStatus.textContent='Image loaded. Choose an edit.';input.value='';updateImageFileActionButtons();imageHistoryButtons()};
 $('resetBtn').onclick=()=>{
   if(!originalFile)return;
   pushImageUndo();processedBlob=null;if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
   $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';
   setPreview(originalFile);preview.className='';preview.style.filter='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-  bgStatus.textContent='Preview reset to the original uploaded image. The image remains loaded.';clearEraseSelection();$('eraseTools')?.classList.add('hidden');updateImageFileActionButtons();imageHistoryButtons();
+  bgStatus.textContent='Preview reset to the original uploaded image. The image remains loaded.';clearEraseSelection();updateImageFileActionButtons();imageHistoryButtons();
 };
 $('deleteImageBtn').onclick=()=>{
   if(!originalFile&&!currentBlob)return;pushImageUndo();
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.removeAttribute('src');preview.classList.add('hidden');preview.style.filter='';ph.classList.remove('hidden');input.value='';
   originalFile=null;processedBlob=null;currentBlob=null;resetImageView();if(downloadPng)downloadPng.disabled=true;if($('refineBgBtn'))$('refineBgBtn').disabled=true;$('edgeFeather').disabled=true;
   $('filterSelect').value='none';$('filterSelect').dataset.prev='none';$('bgColor').value='';$('bgColor').dataset.prev='';$('imageCanvas').style.background='';$('imageCanvas').classList.remove('checker');
-  clearEraseSelection();$('eraseTools')?.classList.add('hidden');bgStatus.textContent='Image deleted from the workspace.';updateImageFileActionButtons();imageHistoryButtons();
+  clearEraseSelection();bgStatus.textContent='Image deleted from the workspace.';updateImageFileActionButtons();imageHistoryButtons();
 };
 updateImageFileActionButtons();
 $('filterSelect').onchange=e=>{
@@ -1143,27 +1129,35 @@ async function runBgRemoval(forceQuick){
   try{
     bgStatus.textContent='Preparing image…';
     await sleep(30);
-    const small=await shrinkImage(originalFile,forceQuick?2000:1280);
+    const small=await shrinkImage(originalFile,forceQuick?2000:1024);
     if(forceQuick){
       const out=quickRemoveCanvas(small.canvas);
       showBgDone(await new Promise(r=>out.toBlob(r,'image/png')),'Quick mode done. Works best on plain backgrounds — use Remove background for complex scenes.');
       return;
     }
     let result=null,why='';
+    const preferGpu=typeof navigator!=='undefined'&&!!navigator.gpu;
     try{
       bgProgress.classList.add('indet');
-      bgStatus.textContent='Loading the free background-removal engine…';
+      bgStatus.textContent='Starting free fast background removal'+(preferGpu?' (WebGPU)…':'…');
       const engine=await loadBgEngine();
       bgProgress.classList.remove('indet');bgBar.style.width='15%';
-      const out=await withTimeout(engine(small.blob,{
-        model:'isnet_quint8',device:'cpu',
-        output:{format:'image/png',quality:0.9},
+      const runWithDevice=async(dev)=>await withTimeout(engine(small.blob,{
+        model:'isnet_quint8',device:dev,
+        output:{format:'image/png',quality:0.92},
         progress:(key,cur,tot)=>{
           const f=tot?Math.min(1,cur/tot):0;
-          if(String(key).startsWith('fetch')){bgProgress.classList.remove('indet');bgBar.style.width=(15+f*55)+'%';bgStatus.textContent='Downloading AI model (first time only)… '+Math.round(f*100)+'%'}
-          else{bgBar.style.width='75%';bgProgress.classList.add('indet');bgStatus.textContent='Removing background… (this can take a little while)'}
+          if(String(key).startsWith('fetch')){bgProgress.classList.remove('indet');bgBar.style.width=(15+f*55)+'%';bgStatus.textContent='Caching free AI model (once)… '+Math.round(f*100)+'%'}
+          else{bgBar.style.width='78%';bgProgress.classList.add('indet');bgStatus.textContent='Removing background ('+(dev==='gpu'?'WebGPU fast mode':'CPU mode')+')…'}
         }
-      }),180000,'the AI engine took longer than 3 minutes');
+      }),120000,'the AI engine timed out');
+      let out;
+      if(preferGpu){
+        try{out=await runWithDevice('gpu');}
+        catch(_gpuErr){out=await runWithDevice('cpu');}
+      }else{
+        out=await runWithDevice('cpu');
+      }
       result=out&&out.blob?out.blob:out;
       if(!(result instanceof Blob))throw new Error('engine returned an unsupported result');
     }catch(e){why=(e&&e.message)||'unknown error'}
@@ -1257,12 +1251,12 @@ async function loadOpenCV(){
 const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
 const ERASE_MAX_PIXELS=16000000; // iOS Safari canvas limit is ~16.7M pixels
 const LAMA_MODELS={
-  'lama-hq':{url:'https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx',mb:208,name:'LaMa (best quality)'},
-  'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa (light)'}
+  'migan-fast':{url:'https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx',mirror:'https://huggingface.co/ravetools/watermark-remover/resolve/main/migan_pipeline_v2.onnx',mb:28,name:'MI-GAN Fast AI (Free)'},
+  'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa Light AI (Free)'}
 };
 const lamaSessions={};
 function isPhoneLike(){const ua=navigator.userAgent||'';return /iPhone|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)}
-$('eraseAlgorithm').value=isPhoneLike()?'lama-light':'lama-hq';
+$('eraseAlgorithm').value='migan-fast';
 let eraseProcessing=false;
 const modelUI={key:$('eraseAlgorithm').value,state:'none'};
 const lamaReady={};let lamaAbort=null;
@@ -1361,7 +1355,12 @@ async function fetchModelBytes(model,key){
   lamaAbort=new AbortController();
   let resp;
   try{resp=await fetch(model.url,{signal:lamaAbort.signal})}
-  catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('Could not reach the model server (huggingface.co). Check your internet connection and try again.')}
+  catch(e){
+    if(e&&e.name==='AbortError')throw e;
+    if(model.mirror){try{resp=await fetch(model.mirror,{signal:lamaAbort.signal})}catch(e2){if(e2&&e2.name==='AbortError')throw e2;throw new Error('Could not reach the model server. Check your internet connection and try again.')}}
+    else throw new Error('Could not reach the model server (huggingface.co). Check your internet connection and try again.');
+  }
+  if(!resp.ok&&model.mirror){try{resp=await fetch(model.mirror,{signal:lamaAbort.signal})}catch(_){}}
   if(!resp.ok)throw new Error('The model download was refused by the server (HTTP '+resp.status+').');
   const total=Number(resp.headers.get('content-length'))||model.mb*1048576,mbOf=n=>(n/1048576).toFixed(n<10485760?1:0);
   let bytes,last=0,t0=Date.now();
@@ -1387,8 +1386,14 @@ async function loadLamaSession(key){
     const bytes=await fetchModelBytes(model,key);
     if(modelUI.key===key)setModelPanel('starting',{pct:null,text:'Starting the AI engine. The first start can take up to a minute…'});
     await yieldToUI();
-    try{return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'})}
-    catch(e){throw new Error('The AI engine could not start ('+((e&&e.message)||e)+'). The device may be out of memory; try the Lighter model.')}
+    try{
+      if(typeof navigator!=='undefined'&&navigator.gpu){
+        try{return await ortLib.InferenceSession.create(bytes,{executionProviders:['webgpu','wasm'],graphOptimizationLevel:'all'})}
+        catch(_gpuErr){}
+      }
+      return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'})
+    }
+    catch(e){throw new Error('The AI engine could not start ('+((e&&e.message)||e)+'). Try Instant Smart Fill instead.')}
   })().then(sess=>{lamaReady[key]=true;if(modelUI.key===key)setModelPanel('ready',{text:'Saved on this device. It works offline from now on.'});return sess})
     .catch(e=>{delete lamaSessions[key];lamaAbort=null;
       if(e&&e.name==='AbortError'){if(modelUI.key===key)setModelPanel('none',{text:'Download cancelled.'})}
@@ -1449,6 +1454,41 @@ async function fillWithLama(job,key){
   const px=await runLama512(session,rgba,hole);
   const filled=mk(512,512);filled.getContext('2d').putImageData(new ImageData(px,512,512),0,0);
   const out=mk(win.w,win.h),ox2=out.getContext('2d',{willReadFrequently:true});ox2.imageSmoothingQuality='high';ox2.drawImage(filled,ox,oy,dw,dh,0,0,win.w,win.h);
+  return out;
+}
+async function fillWithMigan(job){
+  const session=await loadLamaSession('migan-fast');
+  eraseStatus('Preparing native-resolution crop…');
+  const {win,maskWin,full}=job;
+  const maxCrop=768,sc=Math.min(1,maxCrop/Math.max(win.w,win.h));
+  const cw=Math.max(64,Math.round(win.w*sc)&~7),ch=Math.max(64,Math.round(win.h*sc)&~7);
+  const c=mk(cw,ch),cx=c.getContext('2d',{willReadFrequently:true});
+  cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,0,0,cw,ch);
+  const rgba=cx.getImageData(0,0,cw,ch).data;
+  const mc=mk(cw,ch),mx=mc.getContext('2d',{willReadFrequently:true});
+  mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,win.w,win.h,0,0,cw,ch);
+  const md=mx.getImageData(0,0,cw,ch).data;
+  const plane=cw*ch,imgU8=new Uint8Array(3*plane),maskU8=new Uint8Array(plane);
+  for(let p=0;p<plane;p++){
+    const i=p*4;
+    imgU8[p]=rgba[i];imgU8[plane+p]=rgba[i+1];imgU8[2*plane+p]=rgba[i+2];
+    maskU8[p]=md[i+3]>8?0:255; // MI-GAN contract: 255 = keep, 0 = fill
+  }
+  eraseStatus('Erasing object with Fast AI (MI-GAN)…');await yieldToUI();
+  const names=session.inputNames,feeds={};
+  const mi=names.findIndex(n=>/mask/i.test(n));
+  const maskIdx=mi>=0?mi:1,imgIdx=maskIdx===0?1:0;
+  feeds[names[imgIdx]]=new ort.Tensor('uint8',imgU8,[1,3,ch,cw]);
+  feeds[names[maskIdx]]=new ort.Tensor('uint8',maskU8,[1,1,ch,cw]);
+  const res=await session.run(feeds),outData=res[session.outputNames[0]].data;
+  const px=new Uint8ClampedArray(plane*4);
+  for(let p=0;p<plane;p++){
+    const i=p*4;
+    px[i]=outData[p];px[i+1]=outData[plane+p];px[i+2]=outData[2*plane+p];px[i+3]=255;
+  }
+  const small=mk(cw,ch);small.getContext('2d').putImageData(new ImageData(px,cw,ch),0,0);
+  const out=mk(win.w,win.h),ox=out.getContext('2d',{willReadFrequently:true});
+  ox.imageSmoothingQuality='high';ox.drawImage(small,0,0,win.w,win.h);
   return out;
 }
 
@@ -1543,7 +1583,7 @@ async function selectedObjectInpaint(){
   const mode=$('eraseAlgorithm').value;
   eraseStatus('Preparing the selection at full resolution…');
   const job=await prepareEraseJob();
-  const filled=mode==='telea'?await fillWithTelea(job):await fillWithLama(job,mode);
+  const filled=mode==='telea'?await fillWithTelea(job):(mode==='migan-fast'?await fillWithMigan(job):await fillWithLama(job,mode));
   eraseStatus('Blending the result…');
   return await compositeEraseJob(job,filled);
 }
@@ -1555,7 +1595,7 @@ $('eraseApplyBtn').onclick=async()=>{
   try{
     const result=await selectedObjectInpaint();
     if(!result)throw new Error('Could not create the result');
-    pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();$('eraseTools')?.classList.add('hidden');
+    pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();
     const doneMsg=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';eraseStatus(doneMsg);bgStatus.textContent=doneMsg;
     imageHistoryButtons();
   }catch(e){
@@ -2190,15 +2230,7 @@ window.transformCurrentImage = async function transformCurrentImage(mode){
   bgStatus.textContent=rot?'Rotated image 90°.':'Mirrored image horizontally.';
 }
 
-document.querySelectorAll('#imgBottomDock .vn-dock-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const ed=btn.dataset.iedit;
-    document.querySelectorAll('#imgBottomDock .vn-dock-btn').forEach(b=>b.classList.toggle('active', b===btn));
-    if(ed==='rotate90' || ed==='flipH'){ transformCurrentImage(ed); return; }
-    if(typeof window.showEditPanel==='function')window.showEditPanel(ed);
-    $('imageInspector')?.scrollIntoView({behavior:'smooth', block:'nearest'});
-  });
-});
+
 
 
 
@@ -2375,10 +2407,27 @@ var panels={}, resizeAspect=1;
 function hideAll(){Object.keys(panels).forEach(function(k){if(panels[k])panels[k].classList.add('hidden')})}
 function showEdit(name){
   hideAll();
-  document.querySelectorAll('#editTypeList button').forEach(function(b){b.classList.toggle('active', b.dataset.edit===name)});
+  document.querySelectorAll('#editTypeList button').forEach(function(b){
+    var isAct=b.dataset.edit===name;
+    b.classList.toggle('active', isAct);
+    b.setAttribute('aria-selected', String(isAct));
+  });
   if(panels[name]) panels[name].classList.remove('hidden');
   var hint=$('editTypeHint'); if(hint) hint.textContent='Showing: '+name;
   var cropOv=$('cropOverlay'); if(cropOv) cropOv.classList.remove('active');
+  if(name==='erase'){
+    if(getBlob() && typeof setupEraseCanvas==='function'){
+      setupEraseCanvas().then(function(){
+        var ov=$('eraseOverlay'); if(ov) ov.classList.add('active');
+        eraseActive=true;
+        if(typeof refreshModelPanel==='function') refreshModelPanel(false);
+        if(typeof positionEraseOverlay==='function') positionEraseOverlay();
+      }).catch(function(){});
+    }
+  } else {
+    var ov=$('eraseOverlay'); if(ov) ov.classList.remove('active');
+    eraseActive=false;
+  }
   if(name==='resize' && getBlob()){ try{ var img=$('imagePreview'); if(img&&img.naturalWidth){ $('resizeW').value=img.naturalWidth; $('resizeH').value=img.naturalHeight; resizeAspect=img.naturalWidth/img.naturalHeight; } if(typeof window.__updateCropOverlay==='function') window.__updateCropOverlay(); }catch(e){} }
 }
 window.showEditPanel=showEdit;
@@ -2399,7 +2448,9 @@ document.addEventListener('DOMContentLoaded', function(){
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
   // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['filters']=$('panel-filters'); panels['resize']=$('panel-resize'); showEdit('remove-bg');
+  panels['filters']=$('panel-filters'); panels['resize']=$('panel-resize'); panels['transform']=$('panel-transform'); showEdit('remove-bg');
+  $('transformRotateBtn')?.addEventListener('click', function(){ if(typeof window.transformCurrentImage==='function') window.transformCurrentImage('rotate90'); });
+  $('transformFlipBtn')?.addEventListener('click', function(){ if(typeof window.transformCurrentImage==='function') window.transformCurrentImage('flipH'); });
   if(filterField) filterField.classList.add('hidden');
   document.querySelectorAll('#editTypeList button').forEach(function(b){
     b.addEventListener('click', function(){
