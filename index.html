@@ -1572,7 +1572,7 @@ async function runBgRemoval(forceQuick){
       return;
     }
     let result=null,why='';
-    const preferGpu=typeof navigator!=='undefined'&&!!navigator.gpu;
+    const preferGpu=!isPhoneLike()&&typeof navigator!=='undefined'&&!!navigator.gpu;
     try{
       bgProgress.classList.add('indet');
       bgStatus.textContent='Starting free fast background removal'+(preferGpu?' (WebGPU)…':'…');
@@ -1636,7 +1636,7 @@ $('saveImageBtn').onclick=async()=>{if(!currentBlob){studioToast('Upload an imag
 /* Free, on-device object selection and lightweight inpainting. No paid API or image upload. */
 const eraseOverlay=$('eraseOverlay');let eraseMaskCtx=null,eraseSourceCanvas=null,eraseMode='brush',eraseActive=false,erasePointer=null,eraseHasSelection=false;
 function clearEraseSelection(){if(eraseMaskCtx)eraseMaskCtx.clearRect(0,0,eraseOverlay.width,eraseOverlay.height);eraseHasSelection=false;$('eraseApplyBtn').disabled=true;$('eraseCancelBtn').disabled=true;if(eraseOverlay)eraseOverlay.classList.remove('active');eraseActive=false;erasePointer=null}
-async function setupEraseCanvas(){if(!currentBlob||!preview.naturalWidth||!preview.naturalHeight)return;const max=1024,scale=Math.min(1,max/Math.max(preview.naturalWidth,preview.naturalHeight));eraseOverlay.width=Math.max(1,Math.round(preview.naturalWidth*scale));eraseOverlay.height=Math.max(1,Math.round(preview.naturalHeight*scale));eraseMaskCtx=eraseOverlay.getContext('2d',{willReadFrequently:true});eraseMaskCtx.clearRect(0,0,eraseOverlay.width,eraseOverlay.height);const bmp=await createImageBitmap(currentBlob);eraseSourceCanvas=document.createElement('canvas');eraseSourceCanvas.width=eraseOverlay.width;eraseSourceCanvas.height=eraseOverlay.height;eraseSourceCanvas.getContext('2d',{willReadFrequently:true}).drawImage(bmp,0,0,eraseSourceCanvas.width,eraseSourceCanvas.height);bmp.close?.();positionEraseOverlay()}
+async function setupEraseCanvas(){if(!currentBlob||!preview.naturalWidth||!preview.naturalHeight)return;const max=isPhoneLike()?768:1024,scale=Math.min(1,max/Math.max(preview.naturalWidth,preview.naturalHeight));eraseOverlay.width=Math.max(1,Math.round(preview.naturalWidth*scale));eraseOverlay.height=Math.max(1,Math.round(preview.naturalHeight*scale));eraseMaskCtx=eraseOverlay.getContext('2d',{willReadFrequently:true});eraseMaskCtx.clearRect(0,0,eraseOverlay.width,eraseOverlay.height);const bmp=await createImageBitmap(currentBlob);eraseSourceCanvas=document.createElement('canvas');eraseSourceCanvas.width=eraseOverlay.width;eraseSourceCanvas.height=eraseOverlay.height;eraseSourceCanvas.getContext('2d',{willReadFrequently:true}).drawImage(bmp,0,0,eraseSourceCanvas.width,eraseSourceCanvas.height);bmp.close?.();positionEraseOverlay()}
 function positionEraseOverlay(){if(!preview.naturalWidth||preview.classList.contains('hidden'))return;const box=$('imageCanvas').getBoundingClientRect(),r=preview.getBoundingClientRect();eraseOverlay.style.left=(r.left-box.left)+'px';eraseOverlay.style.top=(r.top-box.top)+'px';eraseOverlay.style.width=r.width+'px';eraseOverlay.style.height=r.height+'px'}
 preview.addEventListener('load',()=>{setupEraseCanvas().catch(()=>{})});window.addEventListener('resize',positionEraseOverlay);
 function erasePoint(e){const r=preview.getBoundingClientRect();return {x:Math.max(0,Math.min(eraseOverlay.width-1,(e.clientX-r.left)*eraseOverlay.width/r.width)),y:Math.max(0,Math.min(eraseOverlay.height-1,(e.clientY-r.top)*eraseOverlay.height/r.height))}}
@@ -1685,14 +1685,14 @@ async function loadOpenCV(){
      (no downscaling) and the seam is feathered with plain pixel maths (works in Safari, which has no canvas blur).
    - LaMa is driven through its real interface (separate image + mask inputs, output already 0-255). */
 const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
-const ERASE_MAX_PIXELS=6000000; // Safe memory ceiling for mobile & browser tabs
+function isPhoneLike(){const ua=navigator.userAgent||'';return /iPhone|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)}
+const ERASE_MAX_PIXELS=isPhoneLike()?1500000:6000000; // Safe memory ceiling for mobile & browser tabs
 const LAMA_MODELS={
   'migan-fast':{url:'https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx',mirror:'https://huggingface.co/ravetools/watermark-remover/resolve/main/migan_pipeline_v2.onnx',mb:28,name:'MI-GAN Fast AI (Free)'},
   'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa Light AI (Free)'}
 };
 const lamaSessions={};
-function isPhoneLike(){const ua=navigator.userAgent||'';return /iPhone|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)}
-$('eraseAlgorithm').value='migan-fast';
+$('eraseAlgorithm').value=isPhoneLike()?'telea':'migan-fast';
 let eraseProcessing=false;
 const modelUI={key:$('eraseAlgorithm').value,state:'none'};
 const lamaReady={};let lamaAbort=null;
@@ -1784,7 +1784,7 @@ async function prepareEraseJob(){
 async function loadOrt(){
   if(ortReadyPromise)return ortReadyPromise;
   ortReadyPromise=(async()=>{
-    const useGpu=typeof navigator!=='undefined'&&!!navigator.gpu;
+    const useGpu=!isPhoneLike()&&typeof navigator!=='undefined'&&!!navigator.gpu;
     const url=useGpu?'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js':'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js';
     try{await loadScriptOnce(url,()=>!!window.ort);}
     catch(_){await loadScriptOnce('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js',()=>!!window.ort);}
@@ -1840,7 +1840,7 @@ async function loadLamaSession(key){
     if(modelUI.key===key)setModelPanel('starting',{pct:null,text:'Starting the AI engine. The first start can take up to a minute…'});
     await yieldToUI();
     try{
-      if(typeof navigator!=='undefined'&&navigator.gpu){
+      if(!isPhoneLike()&&typeof navigator!=='undefined'&&navigator.gpu){
         try{return await ortLib.InferenceSession.create(bytes,{executionProviders:['webgpu','wasm'],graphOptimizationLevel:'all'})}
         catch(_gpuErr){}
       }
@@ -2013,8 +2013,12 @@ async function fillWithTelea(job){
   const md=mx.getImageData(0,0,tw,th).data,mask=new Uint8ClampedArray(tw*th);for(let p=0;p<mask.length;p++)mask[p]=md[p*4+3]>8?255:0;
   let px;
   eraseStatus('Filling the area…');
-  try{px=await teleaInWorker(new Uint8ClampedArray(img),new Uint8ClampedArray(mask),tw,th,Math.max(3,Math.round(job.r*ts*1.5)))}
-  catch(e){eraseStatus('OpenCV is unavailable, using the built-in fill…');px=await pushPullFill(img,mask,tw,th)}
+  if(isPhoneLike()){
+    px=await pushPullFill(img,mask,tw,th);
+  }else{
+    try{px=await teleaInWorker(new Uint8ClampedArray(img),new Uint8ClampedArray(mask),tw,th,Math.max(3,Math.round(job.r*ts*1.5)))}
+    catch(e){eraseStatus('OpenCV is unavailable, using the built-in fill…');px=await pushPullFill(img,mask,tw,th)}
+  }
   const small=mk(tw,th);small.getContext('2d').putImageData(new ImageData(px,tw,th),0,0);
   const out=mk(win.w,win.h),ox=out.getContext('2d',{willReadFrequently:true});ox.imageSmoothingQuality='high';ox.drawImage(small,0,0,win.w,win.h);
   return out;
@@ -2029,7 +2033,9 @@ async function compositeEraseJob(job,filled){
   for(let k=0;k<2;k++){boxPass(a,b,win.w,win.h,fr,true);boxPass(b,a,win.w,win.h,fr,false);await yieldToUI()}
   for(let i=0;i<n;i++){const al=a[i];if(!al)continue;const j=i*4,t=al/255;od[j]=od[j]+(fd[j]-od[j])*t;od[j+1]=od[j+1]+(fd[j+1]-od[j+1])*t;od[j+2]=od[j+2]+(fd[j+2]-od[j+2])*t;od[j+3]=od[j+3]+(255-od[j+3])*t;if((i&1048575)===1048575)await yieldToUI()}
   fctx.putImageData(orig,win.x,win.y);
-  return await new Promise((resolve,reject)=>full.toBlob(bl=>bl?resolve(bl):reject(new Error('Could not encode the result.')),'image/png'));
+  const outBlob=await new Promise((resolve,reject)=>full.toBlob(bl=>bl?resolve(bl):reject(new Error('Could not encode the result.')),'image/png'));
+  full.width=0;full.height=0;filled.width=0;filled.height=0;
+  return outBlob;
 }
 async function selectedObjectInpaint(){
   if(!eraseHasSelection)throw new Error('Nothing is selected. Paint over the object first.');
