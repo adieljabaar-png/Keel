@@ -985,6 +985,8 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button class="btn sm" id="addOverlayBtn">＋ Overlay</button>
     <button class="btn sm" id="splitBtn" title="Split the clip at the red playhead">✂ Split</button>
     <button class="btn sm" id="coverBtn" title="Capture current frame as cover/freeze">✎ Cover</button>
+    <button class="btn sm" id="smartCoverBtn" type="button" title="Apply Smart Cover style">✦ Smart cover</button>
+    <input type="file" id="covDirectInput" accept="image/*" hidden="">
     <label class="zoom-control" for="zoom" style="margin-left:auto">Zoom</label>
     <input type="range" id="zoom" min="0.1" max="300" step="0.1" value="60" style="width:clamp(60px,14vw,120px)">
     <button class="btn sm" id="fitTimeline" type="button">Fit</button>
@@ -3960,7 +3962,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const t = btn.dataset.imgtool;
       document.querySelectorAll('#ccImgCarousel .cc-img-slide-tab').forEach(x=>x.classList.toggle('active', x===btn));
       if(t==='aigenerator') openM('ccAiGenModal');
-      else if(t==='covermaker'){ if(window.currentBlob) loadCoverBlob(window.currentBlob); openM('ccCoverModal'); }
+      else if(t==='covermaker'){ if(window.currentBlob){ launchCoverInVideoEditor(window.currentBlob); }else{ $id('covDirectInput').click(); } }
       else if(t==='v2carousel') openM('ccV2CModal');
       else if(t==='collage') openM('ccCollageModal');
       else if(t==='batchedit') openM('ccBatchModal');
@@ -3975,7 +3977,58 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   });
 
-  // ---- COVER MAKER ----
+  // ---- COVER MAKER (CapCut Route: opens image directly in Video Editor) ----
+  const SMART_COVER_STYLES = [
+    {style:'yellow', anim:'zoom', size:7.5, x:50, y:50, label:'Bold Impact'},
+    {style:'gold', anim:'fade', size:6.5, x:50, y:78, label:'Gold Editorial'},
+    {style:'neon', anim:'rise', size:7, x:50, y:50, label:'Neon Glow'},
+    {style:'lowerthird', anim:'slide', size:5.5, x:50, y:82, label:'Lower Third'},
+    {style:'big', anim:'zoom', size:7, x:50, y:50, label:'Cinema Big'}
+  ];
+  let smartCoverIdx = 0;
+  async function launchCoverInVideoEditor(blob){
+    try{
+      openEditor('video');
+      const f = blob instanceof File ? blob : new File([blob], 'cover-image.png', {type: blob.type || 'image/png'});
+      const dt = new DataTransfer(); dt.items.add(f);
+      $id('clipInput').files = dt.files;
+      $id('clipInput').dispatchEvent(new Event('change'));
+      setTimeout(()=>{
+        if(!V.texts.length){
+          const preset = SMART_COVER_STYLES[0];
+          const tx = {id: Date.now(), text:'YOUR COVER TITLE', start:0, end:3, style:preset.style, anim:preset.anim, size:preset.size, x:preset.x, y:preset.y};
+          V.texts.push(tx); V.selText = tx.id;
+        }else{
+          V.selText = V.texts[0].id;
+        }
+        renderTL(); refreshPanels(); drawFrame();
+        openVDrawer('text', 'Cover Maker — Text & Style');
+        $id('videoStatus').textContent = 'Cover opened in Video Editor. Edit text, add stickers/overlays, or tap ＋ Video / image.';
+      }, 350);
+    }catch(e){ studioToast('Could not open cover in Video Editor: ' + e.message); }
+  }
+  $id('covDirectInput')?.addEventListener('change', ()=>{
+    const f = $id('covDirectInput').files[0];
+    $id('covDirectInput').value = '';
+    if(f) launchCoverInVideoEditor(f);
+  });
+  $id('smartCoverBtn')?.addEventListener('click', ()=>{
+    if(!V.clips.length){ studioToast('Add an image or video first.'); return; }
+    smartCoverIdx = (smartCoverIdx + 1) % SMART_COVER_STYLES.length;
+    const preset = SMART_COVER_STYLES[smartCoverIdx];
+    let tx = V.texts.find(t=>t.id===V.selText) || V.texts[0];
+    if(!tx){
+      tx = {id: Date.now(), text:'YOUR COVER TITLE', start:0, end:Math.max(2, V.total||3), style:preset.style, anim:preset.anim, size:preset.size, x:preset.x, y:preset.y};
+      V.texts.push(tx);
+    }else{
+      tx.style = preset.style; tx.anim = preset.anim; tx.size = preset.size; tx.x = preset.x; tx.y = preset.y;
+    }
+    V.selText = tx.id;
+    renderTL(); refreshPanels(); drawFrame();
+    studioToast('Smart Cover: ' + preset.label);
+  });
+
+  // ---- COVER MAKER (Legacy modal fallback) ----
   let covBmp = null;
   function drawCover(){
     const cv = $id('covCanvas'); if(!cv) return;
