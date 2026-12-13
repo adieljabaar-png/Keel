@@ -364,6 +364,166 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   .edit-types button{font-size:11.5px;padding:7px 8px}
   .vtoolbar{overflow-x:auto;flex-wrap:nowrap}
 }
+
+/* ---- CapCut-style Free & Unlimited Home Screen ---- */
+.home-page{max-width:540px;margin:0 auto;padding:0 0 84px}
+@media(min-width:860px){.home-page{max-width:760px}}
+.cc-hero{
+  position:relative;border-radius:20px;overflow:hidden;min-height:190px;
+  background:radial-gradient(circle at 75% 25%,rgba(59,130,246,.38),transparent 55%),
+             radial-gradient(circle at 20% 80%,rgba(229,169,60,.26),transparent 50%),
+             linear-gradient(145deg,#172033 0%,#0E131F 60%,#121826 100%);
+  border:1px solid var(--line);padding:14px 16px 18px;margin-bottom:14px;
+  display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;
+  box-shadow:0 14px 34px rgba(0,0,0,.38);
+}
+.cc-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2}
+.cc-free-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(15,23,42,.72);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.4);
+  color:#E0F2FE;font-size:12px;font-weight:650;
+}
+.cc-free-pill i{color:#38BDF8;font-style:normal}
+.cc-search-btn{
+  width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(15,23,42,.68);color:#fff;display:grid;place-items:center;cursor:pointer;
+}
+.cc-search-btn:hover{background:rgba(59,130,246,.35)}
+.cc-hero-body{margin-top:34px;z-index:2}
+.cc-hero-sub{font-size:13px;color:#CBD5E1;font-weight:500;margin-bottom:4px}
+.cc-hero-title{
+  display:flex;align-items:center;gap:8px;font-size:clamp(20px,3.6vw,26px);
+  font-weight:800;letter-spacing:-.02em;color:#fff;margin:0;
+}
+.cc-hero-arrow{
+  display:inline-grid;place-items:center;width:24px;height:24px;border-radius:999px;
+  background:rgba(255,255,255,.2);font-size:15px;line-height:1;
+}
+
+.cc-primary-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-bottom:14px}
+.cc-primary-card{
+  position:relative;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  color:var(--text);padding:20px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  cursor:pointer;font:inherit;transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.cc-primary-card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.cc-primary-card.main{background:linear-gradient(155deg,#1E293B,#151821);border-color:rgba(59,130,246,.4)}
+.cc-primary-icon{
+  width:38px;height:38px;border-radius:11px;background:var(--text);color:#0D0F14;
+  display:grid;place-items:center;font-size:20px;font-weight:800;
+}
+.cc-primary-card:not(.main) .cc-primary-icon{background:var(--panel3);color:var(--text);border:1px solid var(--line)}
+.cc-primary-card b{font-size:14px;font-weight:700}
+.cc-card-badge{
+  position:absolute;top:8px;right:8px;padding:2px 8px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid rgba(59,130,246,.4);color:#93C5FD;font-size:10.5px;font-weight:700;
+}
+
+.cc-recent-wrap{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.cc-recent-strip{
+  display:flex;gap:8px;overflow-x:auto;flex:1;padding:2px 0;scrollbar-width:none;
+}
+.cc-recent-strip::-webkit-scrollbar{display:none}
+.cc-recent-item{
+  position:relative;flex:0 0 74px;height:74px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:#0B0D12;cursor:pointer;padding:0;
+}
+.cc-recent-item img,.cc-recent-item video{width:100%;height:100%;object-fit:cover;display:block}
+.cc-recent-label{
+  position:absolute;left:4px;right:4px;bottom:4px;font-size:9.5px;font-weight:600;color:#fff;
+  background:rgba(0,0,0,.62);border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cc-recent-empty{
+  flex:1;border:1px dashed var(--line);border-radius:12px;padding:14px 12px;
+  font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.cc-recent-more{
+  flex:0 0 46px;height:74px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text);font-size:20px;cursor:pointer;display:grid;place-items:center;
+}
+.cc-recent-more:hover{border-color:var(--accent);background:var(--panel3)}
+
+.cc-tool-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 10px;
+}
+.cc-tool-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
+  background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 4px;
+  color:var(--text);font:inherit;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;
+}
+.cc-tool-btn:hover{background:var(--panel2);border-color:var(--line)}
+.cc-tool-btn:active{transform:scale(.96)}
+.cc-tool-ico{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);
+}
+.cc-tool-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cc-tool-btn span{font-size:12px;font-weight:550;color:var(--text);text-align:center;line-height:1.25}
+
+.cc-bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
+  background:rgba(13,15,20,.95);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.cc-nav-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:transparent;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;
+  padding:4px 2px;cursor:pointer;
+}
+.cc-nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cc-nav-btn.active{color:#fff}
+.cc-nav-btn.active svg{color:var(--accent)}
+
+/* CapCut Tool Modals */
+.cc-modal-backdrop{
+  position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+}
+.cc-modal{
+  background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.65);
+}
+.cc-modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.cc-modal-head h3{margin:0;font-size:16px;font-weight:700;color:var(--text)}
+.cc-preview-box{
+  border:1px solid var(--line);border-radius:12px;background:#090B0F;min-height:180px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;margin:10px 0;
+}
+.cc-preview-box img,.cc-preview-box video,.cc-preview-box canvas{max-width:100%;max-height:300px;object-fit:contain;display:block}
+.cc-chip-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cc-chip{
+  border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+  padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+}
+.cc-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Teleprompter Stage */
+.tp-stage{
+  position:relative;height:240px;border:1px solid var(--line);border-radius:14px;background:#05070B;
+  overflow:hidden;margin:10px 0;
+}
+.tp-guide{
+  position:absolute;left:0;right:0;top:42%;height:2px;background:rgba(229,169,60,.45);pointer-events:none;z-index:2;
+}
+.tp-scroll{
+  position:absolute;inset:0;overflow-y:auto;padding:90px 18px 180px;color:#F8FAFC;
+  font-weight:650;line-height:1.45;text-align:center;white-space:pre-wrap;
+}
+.tp-scroll.mirrored{transform:scaleX(-1)}
+.tp-cam{width:100%;max-height:180px;border-radius:12px;background:#000;object-fit:cover;margin-top:8px}
+
+/* Image Studio 6-tab support */
+#imageSection.capcut-img-layout .edit-types{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:760px){
+  #imageSection.capcut-img-layout .edit-types{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -371,15 +531,119 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <main>
 <!-- HOME PAGE: VN-inspired project hub -->
 <section id="homePage" class="home-page">
-  <div class="home-top"><div><div class="eyebrow">VISION AI STUDIO</div><h1>Studio</h1></div></div>
-  <div class="home-quick-grid">
-    <button class="quick-card image-card" id="homeImage"><span class="quick-icon">✦</span><span><b>Image Studio</b></span><span class="quick-arrow">›</span></button>
-    <button class="quick-card" id="homeVideo"><span class="quick-icon">▶</span><span><b>Video Studio</b></span><span class="quick-arrow">›</span></button>
+  <div class="cc-hero" id="ccHeroBanner" role="button" tabindex="0" aria-label="Animate photos in AI Lab">
+    <div class="cc-hero-top">
+      <span class="cc-free-pill"><i>✦</i> Free &amp; Unlimited AI</span>
+      <button class="cc-search-btn" id="ccSearchBtn" type="button" aria-label="Search tools and projects" title="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+    </div>
+    <div class="cc-hero-body">
+      <div class="cc-hero-sub">Free online &amp; on-device AI · No limits</div>
+      <h1 class="cc-hero-title">Animate photos in AI Lab <span class="cc-hero-arrow">›</span></h1>
+    </div>
   </div>
-  <div class="home-section-head"><h2>Video editor projects</h2><button class="text-btn" id="homeNewVideo">＋ New</button></div>
-  <div id="homeVideoProjects" class="home-project-grid"><div class="home-empty">No saved video projects yet. Save a finished project to see it here.</div></div>
-  <div class="home-section-head" style="margin-top:24px"><h2>Image studio projects</h2><button class="text-btn" id="homeNewImage">＋ New</button></div>
-  <div id="homeImageProjects" class="home-project-grid"><div class="home-empty">No saved image projects yet. Save a finished project to see it here.</div></div>
+
+  <div class="cc-primary-grid">
+    <button class="cc-primary-card main" id="homeVideo" type="button">
+      <span class="cc-primary-icon">＋</span>
+      <b>New video</b>
+    </button>
+    <button class="cc-primary-card" id="homeImage" type="button">
+      <span class="cc-card-badge">Free AI</span>
+      <span class="cc-primary-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>
+      </span>
+      <b>Edit photo</b>
+    </button>
+  </div>
+
+  <div class="cc-recent-wrap">
+    <div class="cc-recent-strip" id="ccRecentStrip">
+      <div class="cc-recent-empty"><span>No saved projects yet — tap <b>New video</b> or <b>Edit photo</b>.</span></div>
+    </div>
+    <button class="cc-recent-more" id="ccRecentMore" type="button" title="All projects" aria-label="Open Library">›</button>
+  </div>
+
+  <div class="cc-tool-grid" id="ccHomeToolGrid" aria-label="CapCut Home Screen tools">
+    <button class="cc-tool-btn" data-cctool="autocut" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="12" rx="2"/><path d="m10 9 4 2-4 2V9z"/><path d="m19 13-2 4h3l-2 4"/></svg></span>
+      <span>AutoCut</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="retouch" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="M12 4a6 6 0 0 0-6 6v3a6 6 0 0 0 12 0v-3a6 6 0 0 0-6-6Z"/><path d="M9 12h.01M15 12h.01M10 15.5c1.2.8 2.8.8 4 0"/><path d="M18 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span>
+      <span>Retouch</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="aigenerator" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M19 13v6M16 16h6"/><path d="M7 8h6M7 12h4"/></svg></span>
+      <span>AI generator</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="phototools" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="13" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m18 14-4-4-5 5"/><circle cx="18" cy="17" r="3"/></svg></span>
+      <span>Photo tools</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="teleprompter" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8h10M7 12h7M9 20h6M12 17v3"/></svg></span>
+      <span>Teleprompter</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="autoenhance" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="m4 20 11-11"/><path d="m14 6 4 4"/><path d="M19 3v3M21 5h-3M10 3v2M11 4H9"/></svg></span>
+      <span>Auto enhance</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="space" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.5 10a3.5 3.5 0 0 1 .5 6.96H7z"/></svg></span>
+      <span>Space</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="autocaptions" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M10.5 10a2 2 0 1 0 0 4M15.5 10a2 2 0 1 0 0 4"/></svg></span>
+      <span>Auto captions</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="audiotools" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span>
+      <span>Audio tools</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="aiportrait" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M4 19a6 6 0 0 1 12 0"/><path d="M18 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></span>
+      <span>AI portrait</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="imagequality" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="15" height="14" rx="2"/><path d="m7 14 3-3 3 3 2-2 3 3"/><path d="M19 3l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg></span>
+      <span>Image quality</span>
+    </button>
+    <button class="cc-tool-btn" data-cctool="productphoto" type="button">
+      <span class="cc-tool-ico"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M17 15l3 2-3 2v-4z"/></svg></span>
+      <span>Product photo</span>
+    </button>
+  </div>
+
+  <!-- Hidden legacy containers kept for compatibility -->
+  <div id="homeVideoProjects" class="hidden"></div>
+  <div id="homeImageProjects" class="hidden"></div>
+  <button id="homeNewVideo" class="hidden" type="button"></button>
+  <button id="homeNewImage" class="hidden" type="button"></button>
+
+  <nav class="cc-bottom-nav" id="ccBottomNav" aria-label="Home navigation">
+    <button class="cc-nav-btn active" data-ccnav="edit" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
+      <span>Edit</span>
+    </button>
+    <button class="cc-nav-btn" data-ccnav="templates" type="button">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="14" rx="2"/><path d="M9 18v2a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg>
+      <span>Templates</span>
+    </button>
+    <button class="cc-nav-btn" data-ccnav="ailab" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(25 12 12)"/></svg>
+      <span>AI Lab</span>
+    </button>
+    <button class="cc-nav-btn" data-ccnav="library" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6"/></svg>
+      <span>Library</span>
+    </button>
+    <button class="cc-nav-btn" data-ccnav="me" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span>Me</span>
+    </button>
+  </nav>
 </section>
 <div id="editorPage" class="editor-page hidden">
 <div class="studio-bar"><div class="tabs"><button class="tab active" data-tab="image">✦ Image Studio</button><button class="tab" data-tab="video">▶ Video Studio</button><button class="tab" data-tab="projects">▣ Projects</button></div></div>
@@ -421,6 +685,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button data-edit="filters" type="button" role="tab" aria-selected="false">◐ Filters</button>
     <button data-edit="resize" type="button" role="tab" aria-selected="false">⤢ Crop &amp; Resize</button>
     <button data-edit="transform" type="button" role="tab" aria-selected="false">↻ Transform</button>
+    <button data-edit="retouch" type="button" role="tab" aria-selected="false">☺ Retouch</button>
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
   <div class="edit-panel hidden" id="panel-remove-bg">
@@ -479,6 +744,18 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
     <button class="btn" id="transformFlipBtn" type="button">⇄ Mirror Horizontal</button>
   </div>
   <p class="small" style="margin-top:10px">Changes apply directly to your image at full resolution. Use Undo anytime to revert.</p>
+</div>
+<div class="edit-panel hidden" id="panel-retouch">
+  <h3>Portrait &amp; Skin Retouch (Free)</h3>
+  <div class="field"><label>Smooth Skin / Soft Glow <span id="retSmoothLbl">0%</span></label><input type="range" id="retSmooth" min="0" max="100" value="0"></div>
+  <div class="field"><label>Brighten <span id="retBrightLbl">0%</span></label><input type="range" id="retBright" min="-30" max="50" value="0"></div>
+  <div class="field"><label>Warm Glow <span id="retWarmLbl">0%</span></label><input type="range" id="retWarm" min="0" max="60" value="0"></div>
+  <div class="field"><label>Clarity / Sharpen <span id="retSharpLbl">0%</span></label><input type="range" id="retSharp" min="0" max="100" value="0"></div>
+  <div class="row">
+    <button class="btn gold" id="retouchApplyBtn" type="button">✦ Apply Retouch</button>
+    <button class="btn" id="retouchResetBtn" type="button">Reset</button>
+  </div>
+  <div class="status" id="retouchStatus" aria-live="polite">Adjust sliders to retouch your photo, or use Erase Object for spot removal.</div>
 </div>
 </div>
 </div>
@@ -2465,7 +2742,7 @@ document.addEventListener('DOMContentLoaded', function(){
   if(eraseRow){ panelErase.appendChild(eraseRow); if(eraseTools) panelErase.appendChild(eraseTools); }
   // panels already placed in #imageInspector
   panels['remove-bg']=panelRemove; panels['erase']=panelErase;
-  panels['filters']=$('panel-filters'); panels['resize']=$('panel-resize'); panels['transform']=$('panel-transform'); showEdit('remove-bg');
+  panels['filters']=$('panel-filters'); panels['resize']=$('panel-resize'); panels['transform']=$('panel-transform'); panels['retouch']=$('panel-retouch'); showEdit('remove-bg');
   $('transformRotateBtn')?.addEventListener('click', function(){ if(typeof window.transformCurrentImage==='function') window.transformCurrentImage('rotate90'); });
   $('transformFlipBtn')?.addEventListener('click', function(){ if(typeof window.transformCurrentImage==='function') window.transformCurrentImage('flipH'); });
   if(filterField) filterField.classList.add('hidden');
@@ -2638,4 +2915,667 @@ document.addEventListener('DOMContentLoaded', function(){
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><div id="studioToast" class="hidden" role="status" aria-live="polite"></div>
 <div id="studioConfirmModal" class="studio-modal-backdrop hidden" role="dialog" aria-modal="true"><div class="studio-modal"><p id="studioConfirmMsg"></p><div class="row"><button class="btn" id="studioConfirmNo" type="button">Cancel</button><button class="btn danger" id="studioConfirmYes" type="button">Confirm</button></div></div></div>
+
+<!-- ================= CAPCUT HOME FEATURE MODALS ================= -->
+<div id="ccAiGenModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Image Generator">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>✦ AI Generator (Free · Unlimited Online AI)</h3><button class="btn sm" data-ccclose="ccAiGenModal" type="button">✕</button></div>
+    <div class="field" style="margin-top:0"><label>Prompt</label><textarea id="aiGenPrompt" placeholder="Describe the image you want to create (e.g., golden retriever wearing sunglasses on a sunny beach, cinematic lighting)…"></textarea></div>
+    <div class="g2">
+      <div class="field"><label>Style</label><select id="aiGenStyle"><option value="">Natural / Auto</option><option value="photorealistic, 8k, studio lighting">Photorealistic</option><option value="cinematic film still, dramatic lighting">Cinematic</option><option value="anime illustration, vibrant colors">Anime</option><option value="3d render, octane, pixar style">3D Render</option><option value="oil painting, textured canvas">Oil Painting</option><option value="cyberpunk neon aesthetic">Cyberpunk</option></select></div>
+      <div class="field"><label>Aspect Ratio</label><select id="aiGenAspect"><option value="1024x1024">1:1 Square</option><option value="1280x720">16:9 Landscape</option><option value="720x1280">9:16 Portrait</option><option value="1024x1280">4:5 Social</option></select></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn gold" id="aiGenRunBtn" type="button">✦ Generate Image (Free)</button></div>
+    <div class="status" id="aiGenStatus">Uses free unlimited online AI (Pollinations). No account or credits needed.</div>
+    <div class="cc-preview-box hidden" id="aiGenPreviewBox"><img id="aiGenImg" alt="AI generated result"></div>
+    <div class="row hidden" id="aiGenActions">
+      <button class="btn sm gold" id="aiGenEditBtn" type="button">Edit in Photo Studio</button>
+      <button class="btn sm" id="aiGenVideoBtn" type="button">Add to Video</button>
+      <button class="btn sm" id="aiGenSaveBtn" type="button">💾 Save</button>
+      <button class="btn sm" id="aiGenDlBtn" type="button">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccAnimateModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Animate Photo in AI Lab">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>✦ Animate Photo in AI Lab</h3><button class="btn sm" data-ccclose="ccAnimateModal" type="button">✕</button></div>
+    <p class="small">Turn any still photo into a smooth animated video clip (zoom, pan, or pulse) — 100% free &amp; unlimited.</p>
+    <div class="row"><button class="btn gold" id="animPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="animUseCurBtn" type="button">Use Current Photo</button></div>
+    <input type="file" id="animFileInput" accept="image/*" hidden="">
+    <div class="g2">
+      <div class="field"><label>Motion Style</label><select id="animStyle"><option value="zoom-in">Smooth Zoom In</option><option value="zoom-out">Smooth Zoom Out</option><option value="pan-right">Cinematic Pan Right</option><option value="pan-left">Cinematic Pan Left</option><option value="ken-burns">Ken Burns Drift</option></select></div>
+      <div class="field"><label>Duration (s)</label><select id="animDur"><option value="3">3 seconds</option><option value="5" selected="">5 seconds</option><option value="8">8 seconds</option></select></div>
+    </div>
+    <div class="cc-preview-box"><canvas id="animCanvas" width="720" height="720"></canvas></div>
+    <div class="status" id="animStatus">Pick a photo to preview and animate.</div>
+    <div class="row">
+      <button class="btn gold" id="animPreviewBtn" type="button" disabled="">▶ Preview Motion</button>
+      <button class="btn primary" id="animSendVideoBtn" type="button" disabled="">＋ Send to Video Studio</button>
+      <button class="btn" id="animExportBtn" type="button" disabled="">⬇ Export Video</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccAutoCutModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="AutoCut">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>⚡ AutoCut — Smart Montage</h3><button class="btn sm" data-ccclose="ccAutoCutModal" type="button">✕</button></div>
+    <p class="small">Select multiple photos or video clips and AutoCut automatically builds a paced timeline with transitions.</p>
+    <div class="row"><button class="btn gold" id="acPickBtn" type="button">＋ Select Videos / Photos</button></div>
+    <input type="file" id="acInput" accept="video/*,image/*" multiple="" hidden="">
+    <div class="status" id="acFilesLbl">No media selected yet.</div>
+    <div class="g2">
+      <div class="field"><label>Pacing / Style</label><select id="acStyle"><option value="dynamic">Dynamic (1.8s / clip)</option><option value="beat">Beat Sync (1.2s / clip)</option><option value="story">Storyteller (2.8s / clip)</option><option value="chill">Slow Chill (3.8s / clip)</option></select></div>
+      <div class="field"><label>Transitions</label><select id="acFx"><option value="auto">Auto Mix (Zoom, Fade, Slide)</option><option value="fade">Smooth Fade</option><option value="zoom-in">Zoom In</option><option value="slide-left">Slide</option><option value="blur">Blur Dissolve</option></select></div>
+    </div>
+    <div class="row"><button class="btn primary" id="acBuildBtn" type="button" disabled="">⚡ Create AutoCut Timeline</button></div>
+  </div>
+</div>
+
+<div id="ccTeleprompterModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Teleprompter">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>📺 Teleprompter</h3><button class="btn sm" data-ccclose="ccTeleprompterModal" type="button">✕</button></div>
+    <div class="field" style="margin-top:0"><label>Your Script</label><textarea id="tpText" rows="4">Welcome back to Vision AI Studio! Today we are creating crisp, high-impact videos using completely free tools with zero limits.</textarea></div>
+    <div class="tp-stage"><div class="tp-guide"></div><div class="tp-scroll" id="tpScroll"></div></div>
+    <div class="g2">
+      <div class="field"><label>Scroll Speed <span id="tpSpeedLbl">36 px/s</span></label><input type="range" id="tpSpeed" min="10" max="120" value="36"></div>
+      <div class="field"><label>Font Size <span id="tpSizeLbl">24 px</span></label><input type="range" id="tpSize" min="16" max="44" value="24"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="tpPlayBtn" type="button">▶ Start Scroll</button>
+      <button class="btn" id="tpResetBtn" type="button">↺ Top</button>
+      <button class="btn" id="tpMirrorBtn" type="button">⇄ Mirror</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="tpCamBtn" type="button">● Record with Camera</button>
+      <button class="btn danger hidden" id="tpCamStopBtn" type="button">■ Stop &amp; Send to Video</button>
+    </div>
+    <video id="tpCamPreview" class="tp-cam hidden" autoplay="" muted="" playsinline=""></video>
+    <div class="status" id="tpStatus">Edit your script above, then tap Start Scroll.</div>
+  </div>
+</div>
+
+<div id="ccEnhanceModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Auto Enhance">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>✨ Auto Enhance</h3><button class="btn sm" data-ccclose="ccEnhanceModal" type="button">✕</button></div>
+    <p class="small">Automatically balances exposure, contrast, and color vibrance in one tap.</p>
+    <div class="row"><button class="btn gold" id="enhPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="enhCurBtn" type="button">Use Current Photo</button></div>
+    <input type="file" id="enhInput" accept="image/*" hidden="">
+    <div class="cc-preview-box hidden" id="enhPreviewBox"><img id="enhImg" alt="Enhanced preview"></div>
+    <div class="status" id="enhStatus">Choose a photo to auto-enhance.</div>
+    <div class="row hidden" id="enhActions">
+      <button class="btn gold" id="enhOpenBtn" type="button">Open in Image Studio</button>
+      <button class="btn" id="enhDlBtn" type="button">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccQualityModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Image Quality Upscaler">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>💎 Image Quality &amp; Upscale (Free)</h3><button class="btn sm" data-ccclose="ccQualityModal" type="button">✕</button></div>
+    <p class="small">Upscale resolution 2× and sharpen fine details locally at full quality.</p>
+    <div class="row"><button class="btn gold" id="iqPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="iqCurBtn" type="button">Use Current Photo</button></div>
+    <input type="file" id="iqInput" accept="image/*" hidden="">
+    <div class="field"><label>Enhancement Mode</label><select id="iqMode"><option value="2x">2× HD Upscale + Crisp Sharpen</option><option value="1x">Original Size + Detail Sharpen</option></select></div>
+    <div class="cc-preview-box hidden" id="iqPreviewBox"><img id="iqImg" alt="Upscaled preview"></div>
+    <div class="status" id="iqStatus">Pick a photo to upscale and sharpen.</div>
+    <div class="row hidden" id="iqActions">
+      <button class="btn gold" id="iqOpenBtn" type="button">Open in Image Studio</button>
+      <button class="btn" id="iqDlBtn" type="button">⬇ Download HD</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccProductModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Product Photo Studio">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>🛍 Product Photo Studio</h3><button class="btn sm" data-ccclose="ccProductModal" type="button">✕</button></div>
+    <p class="small">Remove background and place your product on a clean studio backdrop.</p>
+    <div class="row"><button class="btn gold" id="prodPickBtn" type="button">＋ Choose Product Photo</button><button class="btn" id="prodCurBtn" type="button">Use Current Photo</button></div>
+    <input type="file" id="prodInput" accept="image/*" hidden="">
+    <div class="field"><label>Studio Backdrop</label><select id="prodBg"><option value="#ffffff">Pure White Studio</option><option value="#f1f5f9">Soft Light Gray</option><option value="#fef3c7">Warm Cream</option><option value="grad-sunset">Warm Sunset Gradient</option><option value="grad-dark">Luxury Dark Studio</option><option value="#0f172a">Midnight Navy</option></select></div>
+    <div class="cc-preview-box hidden" id="prodPreviewBox"><img id="prodImg" alt="Product studio preview"></div>
+    <div class="status" id="prodStatus">Choose a product photo to generate a studio shot.</div>
+    <div class="row hidden" id="prodActions">
+      <button class="btn gold" id="prodOpenBtn" type="button">Open in Image Studio</button>
+      <button class="btn" id="prodDlBtn" type="button">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccTemplatesModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Templates">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>▣ Templates &amp; Formats</h3><button class="btn sm" data-ccclose="ccTemplatesModal" type="button">✕</button></div>
+    <p class="small">Start a project with an instant format preset.</p>
+    <div class="g2">
+      <button class="btn" data-tpl="9:16" type="button">📱 TikTok / Reels (9:16)</button>
+      <button class="btn" data-tpl="16:9" type="button">🎬 YouTube Wide (16:9)</button>
+      <button class="btn" data-tpl="1:1" type="button">⬛ Square Feed (1:1)</button>
+      <button class="btn" data-tpl="4:5" type="button">🖼 Instagram Post (4:5)</button>
+      <button class="btn" data-tpl="21:9" type="button">🎞 Cinema Scope (21:9)</button>
+      <button class="btn gold" id="tplAutoCutBtn" type="button">⚡ AutoCut Montage</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccAiLabModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Lab">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>⚛ AI Lab — 100% Free &amp; Unlimited</h3><button class="btn sm" data-ccclose="ccAiLabModal" type="button">✕</button></div>
+    <div class="g2">
+      <button class="btn gold" data-ailab="aigenerator" type="button">✦ AI Image Generator</button>
+      <button class="btn" data-ailab="animate" type="button">▶ Animate Photo</button>
+      <button class="btn" data-ailab="autocut" type="button">⚡ AutoCut Montage</button>
+      <button class="btn" data-ailab="aiportrait" type="button">✂ Remove Background</button>
+      <button class="btn" data-ailab="erase" type="button">✎ Erase Object</button>
+      <button class="btn" data-ailab="imagequality" type="button">💎 Image Quality 2×</button>
+      <button class="btn" data-ailab="autoenhance" type="button">✨ Auto Enhance</button>
+      <button class="btn" data-ailab="productphoto" type="button">🛍 Product Studio</button>
+    </div>
+  </div>
+</div>
+
+<div id="ccSearchModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Search Tools">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>🔍 Search Tools &amp; Features</h3><button class="btn sm" data-ccclose="ccSearchModal" type="button">✕</button></div>
+    <div class="field" style="margin-top:0"><input type="text" id="ccSearchInput" placeholder="Search AutoCut, Retouch, AI generator, Teleprompter…"></div>
+    <div id="ccSearchResults" class="cc-chip-row"></div>
+  </div>
+</div>
+
+<div id="ccMeModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Workspace Profile">
+  <div class="cc-modal">
+    <div class="cc-modal-head"><h3>👤 Vision AI Studio</h3><button class="btn sm" data-ccclose="ccMeModal" type="button">✕</button></div>
+    <div class="notice" style="margin-top:0"><b>Plan:</b> Free &amp; Unlimited Forever · No watermarks, no credits, no limits.</div>
+    <div class="status" id="meStorageInfo" style="margin-top:12px">Checking device storage…</div>
+    <div class="row">
+      <button class="btn gold" id="meOpenSpaceBtn" type="button">☁ Open Space / Projects</button>
+      <button class="btn" id="meInstallBtn" type="button">⬇ Install App</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $id = id => document.getElementById(id);
+  function openModal(id){ $id(id)?.classList.remove('hidden'); }
+  function closeModal(id){ $id(id)?.classList.add('hidden'); }
+  document.querySelectorAll('[data-ccclose]').forEach(b=>b.addEventListener('click', ()=>closeModal(b.dataset.ccclose)));
+  document.querySelectorAll('.cc-modal-backdrop').forEach(m=>m.addEventListener('click', e=>{ if(e.target===m) m.classList.add('hidden'); }));
+
+  function loadBlobIntoImageStudio(blob, name){
+    const f = blob instanceof File ? blob : new File([blob], name || ('image-' + Date.now() + '.png'), {type: blob.type || 'image/png'});
+    const dt = new DataTransfer(); dt.items.add(f);
+    $id('imageInput').files = dt.files;
+    $id('imageInput').dispatchEvent(new Event('change'));
+    openEditor('image');
+  }
+
+  // Update recent media strip on Home Screen
+  const origRenderHome = window.renderHomeProjects;
+  window.renderHomeProjects = async function(){
+    if(typeof origRenderHome === 'function') await origRenderHome();
+    const strip = $id('ccRecentStrip'); if(!strip) return;
+    try{
+      const items = (await listProjects()).sort((a,b)=>new Date(b.created)-new Date(a.created));
+      if(!items.length){
+        strip.innerHTML = '<div class="cc-recent-empty"><span>No saved projects yet — tap <b>New video</b> or <b>Edit photo</b>.</span></div>';
+        return;
+      }
+      strip.innerHTML = '';
+      items.slice(0, 10).forEach(p=>{
+        const btn = document.createElement('button');
+        btn.className = 'cc-recent-item'; btn.type = 'button';
+        const url = URL.createObjectURL(p.blob);
+        btn.innerHTML = (p.type.startsWith('video')
+          ? '<video src="'+url+'" muted playsinline preload="metadata"></video>'
+          : '<img src="'+url+'" alt="">') + '<span class="cc-recent-label">'+esc(p.name)+'</span>';
+        btn.onclick = ()=>{
+          if(p.type.startsWith('video')){ openEditor('video'); $id('videoStatus').textContent='Viewing saved export: '+p.name; }
+          else loadBlobIntoImageStudio(p.blob, p.name);
+        };
+        strip.appendChild(btn);
+      });
+    }catch(_){}
+  };
+  setTimeout(()=>{ if(typeof window.renderHomeProjects==='function') window.renderHomeProjects(); }, 60);
+
+  $id('ccRecentMore')?.addEventListener('click', ()=>openEditor('projects'));
+  $id('ccHeroBanner')?.addEventListener('click', e=>{ if(!e.target.closest('#ccSearchBtn')) openModal('ccAnimateModal'); });
+
+  // Home Screen 12-Tool Grid Dispatcher
+  function runHomeTool(tool){
+    switch(tool){
+      case 'autocut': openModal('ccAutoCutModal'); break;
+      case 'retouch': openEditor('image'); window.showEditPanel?.('retouch'); break;
+      case 'aigenerator': openModal('ccAiGenModal'); break;
+      case 'phototools': openEditor('image'); break;
+      case 'teleprompter': initTeleprompter(); openModal('ccTeleprompterModal'); break;
+      case 'autoenhance': openModal('ccEnhanceModal'); break;
+      case 'space': openEditor('projects'); break;
+      case 'autocaptions': openEditor('video'); openVDrawer('text', 'Text & Auto Captions'); break;
+      case 'audiotools': openEditor('video'); openVDrawer('audio', 'Audio Tools & Voiceover'); break;
+      case 'aiportrait': openEditor('image'); window.showEditPanel?.('remove-bg'); break;
+      case 'imagequality': openModal('ccQualityModal'); break;
+      case 'productphoto': openModal('ccProductModal'); break;
+      case 'animate': openModal('ccAnimateModal'); break;
+      case 'erase': openEditor('image'); window.showEditPanel?.('erase'); break;
+    }
+  }
+  document.querySelectorAll('#ccHomeToolGrid .cc-tool-btn').forEach(b=>b.addEventListener('click', ()=>runHomeTool(b.dataset.cctool)));
+
+  // Bottom Navigation Bar
+  document.querySelectorAll('#ccBottomNav .cc-nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const nav = btn.dataset.ccnav;
+      document.querySelectorAll('#ccBottomNav .cc-nav-btn').forEach(x=>x.classList.toggle('active', x===btn));
+      if(nav==='edit'){ /* already on Home Edit */ }
+      else if(nav==='templates'){ openModal('ccTemplatesModal'); }
+      else if(nav==='ailab'){ openModal('ccAiLabModal'); }
+      else if(nav==='library'){ openEditor('projects'); }
+      else if(nav==='me'){
+        openModal('ccMeModal');
+        if(navigator.storage?.estimate){
+          navigator.storage.estimate().then(est=>{
+            const used = ((est.usage||0)/1048576).toFixed(1);
+            $id('meStorageInfo').textContent = 'Device workspace used: ' + used + ' MB · Projects stored locally on your device.';
+          }).catch(()=>{$id('meStorageInfo').textContent='Projects stored locally on your device.';});
+        }
+      }
+    });
+  });
+
+  // AI Lab modal buttons
+  document.querySelectorAll('[data-ailab]').forEach(b=>b.addEventListener('click', ()=>{ closeModal('ccAiLabModal'); runHomeTool(b.dataset.ailab); }));
+  $id('meOpenSpaceBtn')?.addEventListener('click', ()=>{ closeModal('ccMeModal'); openEditor('projects'); });
+  $id('meInstallBtn')?.addEventListener('click', ()=>{ closeModal('ccMeModal'); if(!$id('installBtn').hidden) $id('installBtn').click(); else studioToast('Use your browser menu → Add to Home Screen to install.'); });
+
+  // Templates modal
+  document.querySelectorAll('[data-tpl]').forEach(b=>b.addEventListener('click', ()=>{
+    closeModal('ccTemplatesModal');
+    openEditor('video');
+    if(typeof setVnRatio==='function') setVnRatio(b.dataset.tpl);
+    studioToast('Template ' + b.dataset.tpl + ' ready — add your clips!');
+  }));
+  $id('tplAutoCutBtn')?.addEventListener('click', ()=>{ closeModal('ccTemplatesModal'); openModal('ccAutoCutModal'); });
+
+  // Search modal
+  const SEARCH_TOOLS = [
+    ['AutoCut','autocut'],['Retouch','retouch'],['AI generator','aigenerator'],
+    ['Photo tools','phototools'],['Teleprompter','teleprompter'],['Auto enhance','autoenhance'],
+    ['Space / Projects','space'],['Auto captions','autocaptions'],['Audio tools','audiotools'],
+    ['AI portrait / Cutout','aiportrait'],['Image quality / Upscale','imagequality'],
+    ['Product photo','productphoto'],['Animate photo','animate'],['Erase object','erase']
+  ];
+  function renderSearch(q){
+    const host = $id('ccSearchResults'); host.innerHTML = '';
+    const term = (q||'').toLowerCase().trim();
+    SEARCH_TOOLS.filter(([label])=>!term || label.toLowerCase().includes(term)).forEach(([label, key])=>{
+      const c = document.createElement('button'); c.type='button'; c.className='cc-chip'; c.textContent=label;
+      c.onclick = ()=>{ closeModal('ccSearchModal'); runHomeTool(key); };
+      host.appendChild(c);
+    });
+  }
+  $id('ccSearchBtn')?.addEventListener('click', ()=>{ renderSearch(''); openModal('ccSearchModal'); setTimeout(()=>$id('ccSearchInput')?.focus(), 50); });
+  $id('ccSearchInput')?.addEventListener('input', e=>renderSearch(e.target.value));
+
+  // ---- 1. AI GENERATOR (Free Unlimited Online AI via Pollinations + Offline Fallback) ----
+  let aiGenBlob = null;
+  $id('aiGenRunBtn')?.addEventListener('click', async ()=>{
+    const raw = ($id('aiGenPrompt').value||'').trim();
+    if(!raw){ studioToast('Enter a prompt first.'); return; }
+    const style = $id('aiGenStyle').value;
+    const [w, h] = ($id('aiGenAspect').value||'1024x1024').split('x').map(Number);
+    const fullPrompt = style ? (raw + ', ' + style) : raw;
+    const seed = Math.floor(Math.random()*1e7);
+    const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullPrompt) + '?width=' + w + '&height=' + h + '&seed=' + seed + '&nologo=true';
+    const btn = $id('aiGenRunBtn'), st = $id('aiGenStatus');
+    btn.disabled = true; st.textContent = 'Generating image with free online AI…';
+    try{
+      const resp = await withTimeout(fetch(url), 45000, 'Online AI timed out');
+      if(!resp.ok) throw new Error('HTTP ' + resp.status);
+      const blob = await resp.blob();
+      if(!blob.type.startsWith('image/')) throw new Error('Unexpected response');
+      aiGenBlob = blob;
+      $id('aiGenImg').src = URL.createObjectURL(blob);
+      $id('aiGenPreviewBox').classList.remove('hidden');
+      $id('aiGenActions').classList.remove('hidden');
+      st.textContent = 'Generated! Free & unlimited — edit, save, or generate another.';
+    }catch(err){
+      st.textContent = 'Online AI unreachable (' + err.message + '). Generating local artistic gradient fallback…';
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0,0,w,h);
+      g.addColorStop(0,'#1e3a8a'); g.addColorStop(0.5,'#7c3aed'); g.addColorStop(1,'#e5a93c');
+      ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = 'bold 34px Inter,sans-serif'; ctx.textAlign='center';
+      ctx.fillText(raw.slice(0,36), w/2, h/2);
+      aiGenBlob = await new Promise(r=>c.toBlob(r,'image/png'));
+      $id('aiGenImg').src = URL.createObjectURL(aiGenBlob);
+      $id('aiGenPreviewBox').classList.remove('hidden');
+      $id('aiGenActions').classList.remove('hidden');
+    }finally{ btn.disabled = false; }
+  });
+  $id('aiGenEditBtn')?.addEventListener('click', ()=>{ if(!aiGenBlob)return; closeModal('ccAiGenModal'); loadBlobIntoImageStudio(aiGenBlob, 'ai-generated.png'); });
+  $id('aiGenDlBtn')?.addEventListener('click', ()=>{ if(!aiGenBlob)return; const a=document.createElement('a'); a.href=URL.createObjectURL(aiGenBlob); a.download='vision-ai-generated.png'; a.click(); });
+  $id('aiGenSaveBtn')?.addEventListener('click', async ()=>{ if(!aiGenBlob)return; await saveProject('ai-gen-'+Date.now()+'.png','image/png',aiGenBlob); studioToast('Saved to Projects!'); });
+  $id('aiGenVideoBtn')?.addEventListener('click', async ()=>{
+    if(!aiGenBlob)return;
+    closeModal('ccAiGenModal'); openEditor('video');
+    const f = new File([aiGenBlob], 'ai-generated.png', {type: aiGenBlob.type||'image/png'});
+    const dt = new DataTransfer(); dt.items.add(f);
+    $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
+  });
+
+  // ---- 2. RETOUCH PANEL (Image Studio) ----
+  ['retSmooth','retBright','retWarm','retSharp'].forEach(id=>{
+    $id(id)?.addEventListener('input', ()=>{
+      $id(id+'Lbl').textContent = $id(id).value + '%';
+    });
+  });
+  $id('retouchResetBtn')?.addEventListener('click', ()=>{
+    $id('retSmooth').value=0; $id('retBright').value=0; $id('retWarm').value=0; $id('retSharp').value=0;
+    ['retSmooth','retBright','retWarm','retSharp'].forEach(id=>$id(id+'Lbl').textContent='0%');
+    $id('retouchStatus').textContent='Sliders reset.';
+  });
+  $id('retouchApplyBtn')?.addEventListener('click', async ()=>{
+    const blob = window.currentBlob; if(!blob){ $id('retouchStatus').textContent='Upload an image first.'; return; }
+    const smooth = +$id('retSmooth').value, bright = +$id('retBright').value, warm = +$id('retWarm').value, sharp = +$id('retSharp').value;
+    if(!smooth && !bright && !warm && !sharp){ $id('retouchStatus').textContent='Move at least one slider first.'; return; }
+    $id('retouchStatus').textContent='Applying portrait retouch…';
+    const bmp = await createImageBitmap(blob);
+    const w = bmp.width, h = bmp.height;
+    const c = document.createElement('canvas'); c.width=w; c.height=h;
+    const ctx = c.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(bmp, 0, 0);
+    if(smooth > 0){
+      const tmp = document.createElement('canvas'); tmp.width=w; tmp.height=h;
+      const tctx = tmp.getContext('2d');
+      tctx.filter = 'blur(' + (1 + smooth/25).toFixed(1) + 'px)';
+      tctx.drawImage(bmp, 0, 0);
+      ctx.save(); ctx.globalAlpha = Math.min(0.65, smooth/135); ctx.drawImage(tmp, 0, 0); ctx.restore();
+    }
+    bmp.close?.();
+    const im = ctx.getImageData(0,0,w,h), d = im.data;
+    const bMul = 1 + bright/100, wAdd = warm * 0.45;
+    for(let i=0; i<d.length; i+=4){
+      d[i] = Math.min(255, Math.max(0, d[i]*bMul + wAdd));
+      d[i+1] = Math.min(255, Math.max(0, d[i+1]*bMul + wAdd*0.35));
+      d[i+2] = Math.min(255, Math.max(0, d[i+2]*bMul - wAdd*0.3));
+    }
+    if(sharp > 0){
+      const src = new Uint8ClampedArray(d), amt = sharp/120;
+      for(let y=1; y<h-1; y++){
+        for(let x=1; x<w-1; x++){
+          const i = (y*w+x)*4;
+          for(let ch=0; ch<3; ch++){
+            const lap = 5*src[i+ch] - src[i-4+ch] - src[i+4+ch] - src[i-w*4+ch] - src[i+w*4+ch];
+            d[i+ch] = Math.min(255, Math.max(0, src[i+ch]*(1-amt) + lap*amt));
+          }
+        }
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+    const out = await new Promise(r=>c.toBlob(r,'image/png'));
+    window.pushImageUndo?.(); window.setProcessedBlob?.(out); window.setPreview?.(out);
+    $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
+  });
+
+  // ---- 3. ANIMATE PHOTO IN AI LAB ----
+  let animImg = null, animRaf = 0;
+  function drawAnimFrame(p){
+    if(!animImg) return;
+    const cv = $id('animCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const style = $id('animStyle').value;
+    let sc = 1, dx = 0, dy = 0;
+    if(style==='zoom-in'){ sc = 1 + 0.25*p; }
+    else if(style==='zoom-out'){ sc = 1.25 - 0.25*p; }
+    else if(style==='pan-right'){ sc = 1.2; dx = -W*0.08 + W*0.16*p; }
+    else if(style==='pan-left'){ sc = 1.2; dx = W*0.08 - W*0.16*p; }
+    else { sc = 1.05 + 0.18*p; dx = -W*0.04 + W*0.08*p; dy = -H*0.03 + H*0.06*p; }
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+    const s = Math.max(W/animImg.width, H/animImg.height) * sc;
+    const dw = animImg.width*s, dh = animImg.height*s;
+    ctx.drawImage(animImg, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
+  }
+  async function loadAnimBlob(blob){
+    const bmp = await createImageBitmap(blob);
+    animImg = bmp;
+    $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = false;
+    drawAnimFrame(0);
+    $id('animStatus').textContent = 'Photo ready. Tap Preview Motion or Export Video.';
+  }
+  $id('animPickBtn')?.addEventListener('click', ()=>$id('animFileInput').click());
+  $id('animFileInput')?.addEventListener('change', ()=>{ const f=$id('animFileInput').files[0]; if(f) loadAnimBlob(f); });
+  $id('animUseCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) loadAnimBlob(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
+  $id('animPreviewBtn')?.addEventListener('click', ()=>{
+    if(!animImg) return; cancelAnimationFrame(animRaf);
+    const dur = (+$id('animDur').value||5)*1000, t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
+      if(p < 1) animRaf = requestAnimationFrame(tick);
+    };
+    animRaf = requestAnimationFrame(tick);
+  });
+  async function recordAnimVideo(){
+    if(!animImg || !window.MediaRecorder) throw new Error('MediaRecorder unavailable');
+    const cv = $id('animCanvas'), dur = (+$id('animDur').value||5)*1000;
+    const stream = cv.captureStream(30), rec = new MediaRecorder(stream), chunks=[];
+    rec.ondataavailable = e=>{ if(e.data?.size) chunks.push(e.data); };
+    const stopped = new Promise(r=>rec.onstop=r);
+    rec.start(200);
+    const t0 = performance.now();
+    await new Promise(res=>{
+      const step = now => {
+        const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
+        if(p < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+    rec.stop(); await stopped;
+    return new Blob(chunks, {type: rec.mimeType || 'video/webm'});
+  }
+  $id('animExportBtn')?.addEventListener('click', async ()=>{
+    $id('animExportBtn').disabled = true; $id('animStatus').textContent = 'Rendering animated video…';
+    try{
+      const b = await recordAnimVideo();
+      const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='animated-photo.webm'; a.click();
+      $id('animStatus').textContent = 'Animated video exported!';
+    }catch(e){ $id('animStatus').textContent = 'Export failed: ' + e.message; }
+    finally{ $id('animExportBtn').disabled = false; }
+  });
+  $id('animSendVideoBtn')?.addEventListener('click', async ()=>{
+    $id('animSendVideoBtn').disabled = true; $id('animStatus').textContent = 'Preparing clip for Video Studio…';
+    try{
+      const b = await recordAnimVideo();
+      closeModal('ccAnimateModal'); openEditor('video');
+      const f = new File([b], 'animated-photo.webm', {type: b.type || 'video/webm'});
+      const dt = new DataTransfer(); dt.items.add(f);
+      $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
+    }catch(e){ $id('animStatus').textContent = 'Failed: ' + e.message; }
+    finally{ $id('animSendVideoBtn').disabled = false; }
+  });
+
+  // ---- 4. AUTOCUT (Smart Montage) ----
+  let acFiles = [];
+  $id('acPickBtn')?.addEventListener('click', ()=>$id('acInput').click());
+  $id('acInput')?.addEventListener('change', ()=>{
+    acFiles = [...$id('acInput').files];
+    $id('acFilesLbl').textContent = acFiles.length ? acFiles.length + ' file(s) selected for AutoCut.' : 'No media selected yet.';
+    $id('acBuildBtn').disabled = !acFiles.length;
+  });
+  $id('acBuildBtn')?.addEventListener('click', async ()=>{
+    if(!acFiles.length) return;
+    $id('acBuildBtn').disabled = true;
+    const style = $id('acStyle').value, fxChoice = $id('acFx').value;
+    const durMap = {dynamic:1.8, beat:1.2, story:2.8, chill:3.8};
+    const clipLen = durMap[style] || 2.0;
+    const mixFx = ['zoom-in','fade','slide-left','blur','zoom-out'];
+    closeModal('ccAutoCutModal'); openEditor('video');
+    const dt = new DataTransfer(); acFiles.forEach(f=>dt.items.add(f));
+    $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
+    setTimeout(()=>{
+      V.clips.forEach((c, idx)=>{
+        if(c.kind==='image') c.dur = clipLen;
+        else if(c.srcOut - c.srcIn > clipLen * 1.5) c.srcOut = c.srcIn + clipLen;
+        const fx = fxChoice === 'auto' ? mixFx[idx % mixFx.length] : fxChoice;
+        c.inFx = {type: fx, dur: Math.min(0.6, clipLen/3)};
+      });
+      layout(); renderTL(); refreshPanels();
+      $id('videoStatus').textContent = 'AutoCut assembled ' + V.clips.length + ' clips with transitions!';
+      $id('acBuildBtn').disabled = false;
+    }, 900);
+  });
+
+  // ---- 5. TELEPROMPTER (+ Camera Record) ----
+  let tpTimer = 0, tpMirrored = false, tpRec = null, tpStream = null, tpChunks = [];
+  function initTeleprompter(){
+    $id('tpScroll').textContent = $id('tpText').value;
+    $id('tpScroll').style.fontSize = $id('tpSize').value + 'px';
+  }
+  $id('tpText')?.addEventListener('input', initTeleprompter);
+  $id('tpSpeed')?.addEventListener('input', e=>$id('tpSpeedLbl').textContent = e.target.value + ' px/s');
+  $id('tpSize')?.addEventListener('input', e=>{ $id('tpSizeLbl').textContent = e.target.value + ' px'; $id('tpScroll').style.fontSize = e.target.value + 'px'; });
+  $id('tpMirrorBtn')?.addEventListener('click', ()=>{ tpMirrored = !tpMirrored; $id('tpScroll').classList.toggle('mirrored', tpMirrored); });
+  $id('tpResetBtn')?.addEventListener('click', ()=>{ $id('tpScroll').scrollTop = 0; });
+  $id('tpPlayBtn')?.addEventListener('click', ()=>{
+    if(tpTimer){ clearInterval(tpTimer); tpTimer=0; $id('tpPlayBtn').textContent='▶ Start Scroll'; return; }
+    $id('tpPlayBtn').textContent='❚❚ Pause';
+    tpTimer = setInterval(()=>{
+      const el = $id('tpScroll');
+      el.scrollTop += (+$id('tpSpeed').value||36)/30;
+      if(el.scrollTop + el.clientHeight >= el.scrollHeight - 2){ clearInterval(tpTimer); tpTimer=0; $id('tpPlayBtn').textContent='▶ Start Scroll'; }
+    }, 33);
+  });
+  $id('tpCamBtn')?.addEventListener('click', async ()=>{
+    try{
+      tpStream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+      $id('tpCamPreview').srcObject = tpStream; $id('tpCamPreview').classList.remove('hidden');
+      tpChunks = []; tpRec = new MediaRecorder(tpStream);
+      tpRec.ondataavailable = e=>{ if(e.data?.size) tpChunks.push(e.data); };
+      tpRec.onstop = ()=>{
+        const b = new Blob(tpChunks, {type: tpRec.mimeType || 'video/webm'});
+        tpStream?.getTracks().forEach(t=>t.stop()); tpStream = null;
+        $id('tpCamPreview').classList.add('hidden');
+        closeModal('ccTeleprompterModal'); openEditor('video');
+        const f = new File([b], 'teleprompter-take.webm', {type: b.type||'video/webm'});
+        const dt = new DataTransfer(); dt.items.add(f);
+        $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
+      };
+      tpRec.start();
+      $id('tpCamBtn').classList.add('hidden'); $id('tpCamStopBtn').classList.remove('hidden');
+      if(!tpTimer) $id('tpPlayBtn').click();
+      $id('tpStatus').textContent = 'Recording camera + scrolling script…';
+    }catch(e){ $id('tpStatus').textContent = 'Camera unavailable: ' + e.message; }
+  });
+  $id('tpCamStopBtn')?.addEventListener('click', ()=>{
+    if(tpTimer) $id('tpPlayBtn').click();
+    if(tpRec && tpRec.state!=='inactive') tpRec.stop();
+    $id('tpCamBtn').classList.remove('hidden'); $id('tpCamStopBtn').classList.add('hidden');
+  });
+
+  // ---- 6. AUTO ENHANCE ----
+  let enhBlob = null;
+  async function runAutoEnhance(blob){
+    $id('enhStatus').textContent = 'Analyzing histogram and enhancing…';
+    const bmp = await createImageBitmap(blob);
+    const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
+    const ctx = c.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(bmp,0,0); bmp.close?.();
+    const im = ctx.getImageData(0,0,c.width,c.height), d = im.data;
+    const hist = new Uint32Array(256);
+    for(let i=0; i<d.length; i+=16){
+      const lum = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2])|0;
+      hist[lum]++;
+    }
+    const total = hist.reduce((a,b)=>a+b,0);
+    let lo=0, hi=255, acc=0;
+    for(let i=0;i<256;i++){ acc+=hist[i]; if(acc>=total*0.02){ lo=i; break; } }
+    acc=0;
+    for(let i=255;i>=0;i--){ acc+=hist[i]; if(acc>=total*0.02){ hi=i; break; } }
+    const span = Math.max(20, hi - lo);
+    for(let i=0; i<d.length; i+=4){
+      for(let ch=0;ch<3;ch++) d[i+ch] = Math.min(255, Math.max(0, (d[i+ch]-lo)*255/span));
+      const l = 0.2126*d[i] + 0.7152*d[i+1] + 0.0722*d[i+2];
+      for(let ch=0;ch<3;ch++) d[i+ch] = Math.min(255, Math.max(0, l + (d[i+ch]-l)*1.16));
+    }
+    ctx.putImageData(im,0,0);
+    enhBlob = await new Promise(r=>c.toBlob(r,'image/png'));
+    $id('enhImg').src = URL.createObjectURL(enhBlob);
+    $id('enhPreviewBox').classList.remove('hidden'); $id('enhActions').classList.remove('hidden');
+    $id('enhStatus').textContent = 'Auto enhanced (levels, contrast & vibrance balanced).';
+  }
+  $id('enhPickBtn')?.addEventListener('click', ()=>$id('enhInput').click());
+  $id('enhInput')?.addEventListener('change', ()=>{ const f=$id('enhInput').files[0]; if(f) runAutoEnhance(f); });
+  $id('enhCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) runAutoEnhance(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
+  $id('enhOpenBtn')?.addEventListener('click', ()=>{ if(!enhBlob)return; closeModal('ccEnhanceModal'); loadBlobIntoImageStudio(enhBlob,'auto-enhanced.png'); });
+  $id('enhDlBtn')?.addEventListener('click', ()=>{ if(!enhBlob)return; const a=document.createElement('a'); a.href=URL.createObjectURL(enhBlob); a.download='auto-enhanced.png'; a.click(); });
+
+  // ---- 7. IMAGE QUALITY / UPSCALER ----
+  let iqBlob = null;
+  async function runQualityUpscale(blob){
+    $id('iqStatus').textContent = 'Upscaling & sharpening…';
+    const bmp = await createImageBitmap(blob);
+    const scale = $id('iqMode').value === '2x' ? 2 : 1;
+    const w = Math.min(4096, bmp.width*scale), h = Math.min(4096, bmp.height*scale);
+    const c = document.createElement('canvas'); c.width=w; c.height=h;
+    const ctx = c.getContext('2d', {willReadFrequently:true});
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, w, h); bmp.close?.();
+    const im = ctx.getImageData(0,0,w,h), d = im.data, src = new Uint8ClampedArray(d), amt = 0.35;
+    for(let y=1; y<h-1; y++){
+      for(let x=1; x<w-1; x++){
+        const i = (y*w+x)*4;
+        for(let ch=0; ch<3; ch++){
+          const lap = 5*src[i+ch] - src[i-4+ch] - src[i+4+ch] - src[i-w*4+ch] - src[i+w*4+ch];
+          d[i+ch] = Math.min(255, Math.max(0, src[i+ch]*(1-amt) + lap*amt));
+        }
+      }
+    }
+    ctx.putImageData(im,0,0);
+    iqBlob = await new Promise(r=>c.toBlob(r,'image/png'));
+    $id('iqImg').src = URL.createObjectURL(iqBlob);
+    $id('iqPreviewBox').classList.remove('hidden'); $id('iqActions').classList.remove('hidden');
+    $id('iqStatus').textContent = 'Enhanced to ' + w + ' × ' + h + ' px.';
+  }
+  $id('iqPickBtn')?.addEventListener('click', ()=>$id('iqInput').click());
+  $id('iqInput')?.addEventListener('change', ()=>{ const f=$id('iqInput').files[0]; if(f) runQualityUpscale(f); });
+  $id('iqCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) runQualityUpscale(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
+  $id('iqOpenBtn')?.addEventListener('click', ()=>{ if(!iqBlob)return; closeModal('ccQualityModal'); loadBlobIntoImageStudio(iqBlob,'upscaled-hd.png'); });
+  $id('iqDlBtn')?.addEventListener('click', ()=>{ if(!iqBlob)return; const a=document.createElement('a'); a.href=URL.createObjectURL(iqBlob); a.download='hd-upscaled.png'; a.click(); });
+
+  // ---- 8. PRODUCT PHOTO STUDIO ----
+  let prodCutoutCanvas = null, prodBlob = null;
+  function renderProductBackdrop(){
+    if(!prodCutoutCanvas) return;
+    const w = prodCutoutCanvas.width, h = prodCutoutCanvas.height;
+    const c = document.createElement('canvas'); c.width=w; c.height=h;
+    const ctx = c.getContext('2d'), bg = $id('prodBg').value;
+    if(bg==='grad-sunset'){
+      const g = ctx.createLinearGradient(0,0,w,h); g.addColorStop(0,'#fde68a'); g.addColorStop(1,'#fca5a5'); ctx.fillStyle=g;
+    }else if(bg==='grad-dark'){
+      const g = ctx.createRadialGradient(w/2,h*0.45,w*0.05,w/2,h/2,w*0.7); g.addColorStop(0,'#334155'); g.addColorStop(1,'#090B0F'); ctx.fillStyle=g;
+    }else{ ctx.fillStyle = bg; }
+    ctx.fillRect(0,0,w,h);
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=28; ctx.shadowOffsetY=16;
+    ctx.drawImage(prodCutoutCanvas, 0, 0); ctx.restore();
+    c.toBlob(b=>{
+      prodBlob = b; $id('prodImg').src = URL.createObjectURL(b);
+      $id('prodPreviewBox').classList.remove('hidden'); $id('prodActions').classList.remove('hidden');
+      $id('prodStatus').textContent = 'Product studio shot ready!';
+    }, 'image/png');
+  }
+  async function runProductStudio(blob){
+    $id('prodStatus').textContent = 'Cutting out product…';
+    const small = await shrinkImage(blob, 1024);
+    prodCutoutCanvas = quickRemoveCanvas(small.canvas);
+    renderProductBackdrop();
+  }
+  $id('prodPickBtn')?.addEventListener('click', ()=>$id('prodInput').click());
+  $id('prodInput')?.addEventListener('change', ()=>{ const f=$id('prodInput').files[0]; if(f) runProductStudio(f); });
+  $id('prodCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) runProductStudio(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
+  $id('prodBg')?.addEventListener('change', renderProductBackdrop);
+  $id('prodOpenBtn')?.addEventListener('click', ()=>{ if(!prodBlob)return; closeModal('ccProductModal'); loadBlobIntoImageStudio(prodBlob,'product-studio.png'); });
+  $id('prodDlBtn')?.addEventListener('click', ()=>{ if(!prodBlob)return; const a=document.createElement('a'); a.href=URL.createObjectURL(prodBlob); a.download='product-studio.png'; a.click(); });
+})();
+</script>
+
 </body></html>
