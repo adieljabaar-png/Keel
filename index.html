@@ -3136,7 +3136,7 @@ document.addEventListener('DOMContentLoaded', function(){
     </div>
     <div class="field" id="animMotionField" style="margin-top:4px"><label>Camera Motion Overlay</label><select id="animStyle"><option value="none">Static Camera (Face Motion Only)</option><option value="zoom-in">Smooth Zoom In</option><option value="zoom-out">Smooth Zoom Out</option><option value="pan-right">Cinematic Pan Right</option><option value="pan-left">Cinematic Pan Left</option><option value="ken-burns">Ken Burns Drift</option></select></div>
     <div class="row" style="margin-top:6px"><button class="btn primary" id="animAiRunBtn" type="button" disabled="">✦ Animate Face (Free · No Limits)</button></div>
-    <div class="cc-preview-box"><canvas id="animCanvas" width="720" height="720"></canvas></div>
+    <div class="cc-preview-box"><canvas id="animCanvas" width="720" height="720"></canvas><video id="animVideo" class="hidden" playsinline="" webkit-playsinline="" autoplay="" loop="" muted="" controls="" style="width:100%;max-height:320px;border-radius:12px;background:#000"></video></div>
     <div class="status" id="animStatus">Pick a photo to animate face expressions or camera motion.</div>
     <div id="animHfTokenWrap" class="hidden" style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)">
       <div class="small" style="margin-bottom:6px">Optional: Paste a free <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">Hugging Face Read Token</a> to also unlock Cloud LivePortrait rendering:</div>
@@ -3523,12 +3523,15 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
   });
 
-  // ---- 3. ANIMATE PHOTO IN AI LAB (Real Neural LivePortrait ONNX In-Browser + Cloud Fallback) ----
+  // ---- 3. ANIMATE PHOTO IN AI LAB (100% Online Non-ZeroGPU SadTalker + LivePortrait AI) ----
   let animImg = null, animSrcBlob = null, animRaf = 0;
-  let animTimeline = []; // Rendered neural keyframes [{ t, bmp }]
-  let lpAvatar = null, lpAvatarInitPromise = null, lpLiveActive = false;
-  const LP_DISTILL_CDN = 'https://cdn.jsdelivr.net/gh/stephenperez/lp-distilled-js@main/lp-distill.js';
+  let animTimeline = [], animVideoBlob = null, animVideoUrl = '';
+  const ONLINE_SADTALKER_SPACES = [
+    { name: 'SadTalker AI (Unlimited)', base: 'https://john6666-sadtalker.hf.space' },
+    { name: 'SadTalker Mirror (Unlimited)', base: 'https://kevinwang676-sadtalker.hf.space' }
+  ];
   const LIVEPORTRAIT_SPACES = [
+    { name: 'AdvancedLivePortrait', base: 'https://jhj0517-advancedliveportrait-webui.hf.space' },
     { name: 'Expression Editor Official', base: 'https://fffiloni-expression-editor.hf.space' },
     { name: 'Expression Editor Mirror', base: 'https://mtalenttime-expression-editor.hf.space' }
   ];
@@ -3550,104 +3553,224 @@ document.addEventListener('DOMContentLoaded', function(){
     return h;
   }
 
-  function getOrCreateLpSourceCanvas(){
-    let sc = $id('animLpSourceCanvas');
-    if(!sc){
-      sc = document.createElement('canvas');
-      sc.id = 'animLpSourceCanvas';
-      sc.width = 512; sc.height = 512;
-      sc.style.display = 'none';
-      document.body.appendChild(sc);
-    }
-    return sc;
+  function createSilentWavBlob(seconds){
+    const sr = 8000, numSamples = Math.max(8000, Math.round(sr * (seconds || 3)));
+    const buf = new ArrayBuffer(44 + numSamples * 2);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + numSamples * 2, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, 'data'); v.setUint32(40, numSamples * 2, true);
+    return new Blob([buf], { type: 'audio/wav' });
   }
 
-  async function ensureLpDistillAvatar(onStatus){
-    if(lpAvatar) return lpAvatar;
-    if(lpAvatarInitPromise) return lpAvatarInitPromise;
-    lpAvatarInitPromise = (async()=>{
-      const mod = await import(LP_DISTILL_CDN);
-      const LPDistillAvatar = mod.LPDistillAvatar || mod.default;
-      if(!LPDistillAvatar) throw new Error('LPDistillAvatar module did not export LPDistillAvatar');
-      const avatar = new LPDistillAvatar({
-        sourceCanvas: getOrCreateLpSourceCanvas(),
-        outputCanvas: $id('animCanvas'),
-        outputMode: 'original'
-      });
-      avatar.addEventListener('status', (ev)=>{
-        const txt = ev?.detail?.text || ev?.detail?.step;
-        if(txt && typeof onStatus === 'function') onStatus(txt);
-      });
-      avatar.addEventListener('init:error', (ev)=>{
-        if(typeof onStatus === 'function') onStatus('Neural model init error: ' + (ev?.detail?.message || 'WebGPU/ONNX error'));
-      });
-      await withTimeout(avatar.init(), 90000, 'LivePortrait ONNX model download timed out');
-      lpAvatar = avatar;
-      return avatar;
-    })();
-    try{
-      return await lpAvatarInitPromise;
-    }catch(e){
-      lpAvatarInitPromise = null;
-      throw e;
-    }
+  async function prepPortraitBlobForAI(blob){
+    const bmp = await createImageBitmap(blob);
+    const maxDim = 512;
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    const w = Math.max(64, Math.round(bmp.width * scale));
+    const h = Math.max(64, Math.round(bmp.height * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    bmp.close?.();
+    return await new Promise((res, rej)=> c.toBlob(b => b ? res(b) : rej(new Error('Failed to encode portrait')), 'image/jpeg', 0.9));
   }
 
-  function applyLpAvatarPreset(avatar, preset){
-    const wantHead = ['head-turn', 'turn-left', 'turn-right', 'nod-smile', 'smile-blink'].includes(preset);
-    const wantEyes = ['smile-blink', 'blink', 'wink-smile', 'head-turn', 'custom'].includes(preset);
-    const wantSmile = ['smile-blink', 'smile', 'wink-smile', 'nod-smile'].includes(preset)
-      || (preset === 'custom' && (+$id('afSmile')?.value || 0) > 0.25);
-    avatar.setIdleHeadEnabled?.(wantHead);
-    avatar.setEyeMovementEnabled?.(wantEyes);
-    avatar.setMood?.(wantSmile ? 'happy' : 'none');
-    if(preset === 'custom' && (+$id('afSmile')?.value || 0) < -0.1){
-      avatar.setMood?.('sad');
-    }
+  async function uploadGradioFile(base, prefix, blob, filename){
+    const fd = new FormData();
+    fd.append('files', blob, filename);
+    const r = await withTimeout(fetch(base + prefix + '/upload', {
+      method: 'POST', headers: lpHeaders(), body: fd
+    }), 25000, 'Upload timed out');
+    if(!r.ok) throw new Error('Upload HTTP ' + r.status);
+    const paths = await r.json();
+    if(!Array.isArray(paths) || !paths[0]) throw new Error('Invalid upload response');
+    return {
+      path: paths[0],
+      url: base + prefix + '/file=' + encodeURI(paths[0]),
+      orig_name: filename,
+      meta: { _type: 'gradio.FileData' }
+    };
   }
 
-  async function tryCloudLivePortrait(blob, preset, onStatus){
-    const tok = getAnimHfToken();
-    const headersFn = tok ? lpHeaders : (x => Object.assign({}, x || {}));
-    for(const sp of LIVEPORTRAIT_SPACES){
-      try{
-        onStatus?.('Connecting to ' + sp.name + '…');
-        const r = await withTimeout(fetch(sp.base + '/gradio_api/info', { headers: headersFn() }), 10000, 'Info timeout');
-        if(!r.ok) continue;
-        const fd = new FormData(); fd.append('files', blob, 'portrait.jpg');
-        const up = await withTimeout(fetch(sp.base + '/gradio_api/upload', { method:'POST', headers: headersFn(), body: fd }), 20000, 'Upload timeout');
-        if(!up.ok) continue;
-        const paths = await up.json();
-        const fileData = { path: paths[0], url: sp.base + '/gradio_api/file=' + encodeURI(paths[0]), orig_name:'portrait.jpg', meta:{_type:'gradio.FileData'} };
-        const sm = preset.includes('smile') ? 0.9 : 0;
-        const bl = preset.includes('blink') ? -16 : 0;
-        const yw = preset.includes('turn') ? 14 : 0;
-        const call = async (sVal, bVal, yVal) => {
-          const payload = [fileData, 0, yVal, 0, bVal, 0, preset==='wink-smile'?20:0, 0, 0, sVal>0?8:0, 0, 0, sVal, 1, 1, yVal?'All':'OnlyExpression', 1.7];
-          const j = await fetch(sp.base + '/gradio_api/call/edit_expression', { method:'POST', headers: headersFn({'Content-Type':'application/json'}), body: JSON.stringify({ data: payload }) });
-          if(!j.ok) throw new Error('Cloud error ' + j.status);
-          const { event_id } = await j.json();
-          const sse = await (await fetch(sp.base + '/gradio_api/call/edit_expression/' + encodeURIComponent(event_id), { headers: headersFn() })).text();
-          let ev = '', data = null, errMsg = '';
-          for(const l of sse.split(/\r?\n/)){
-            if(l.startsWith('event:')) ev = l.slice(6).trim();
-            else if(l.startsWith('data:')){
-              if(ev === 'error') errMsg = l.slice(5).trim();
-              else if(ev === 'complete') data = JSON.parse(l.slice(5).trim());
+  async function runGradioCall(base, prefix, ep, payload, timeoutMs){
+    const url = base + prefix + '/call' + ep;
+    const jr = await withTimeout(fetch(url, {
+      method: 'POST',
+      headers: lpHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ data: payload })
+    }), 25000, 'Queue join timed out');
+    if(!jr.ok) throw new Error('HTTP ' + jr.status);
+    const { event_id } = await jr.json();
+    if(!event_id) throw new Error('Missing event_id');
+    const sr = await withTimeout(fetch(url + '/' + encodeURIComponent(event_id), { headers: lpHeaders() }), timeoutMs || 90000, 'AI render timed out');
+    if(!sr.ok) throw new Error('Stream HTTP ' + sr.status);
+    const txt = await sr.text();
+    let ev = '', data = null, errMsg = '';
+    for(const raw of txt.split(/\r?\n/)){
+      const l = raw.trim();
+      if(l.startsWith('event:')) ev = l.slice(6).trim();
+      else if(l.startsWith('data:')){
+        const ds = l.slice(5).trim();
+        if(ev === 'error') errMsg = ds;
+        else if(ev === 'complete'){ try{ data = JSON.parse(ds); }catch(_){} }
+      }
+    }
+    if(errMsg) throw new Error(errMsg);
+    return data;
+  }
+
+  async function trySadTalkerOnline(blob, preset, durSec, onStatus){
+    const wantSmile = preset.includes('smile');
+    const wantBlink = preset.includes('blink') || preset.includes('smile') || preset.includes('head');
+    const wantHead = preset.includes('turn') || preset.includes('head') || preset.includes('nod');
+    for(const sp of ONLINE_SADTALKER_SPACES){
+      for(const prefix of ['/gradio_api', '']){
+        try{
+          onStatus?.('Connecting to ' + sp.name + '…');
+          const ir = await withTimeout(fetch(sp.base + prefix + '/info', { headers: lpHeaders() }), 10000, 'Info timeout');
+          if(!ir.ok) continue;
+          const info = await ir.json();
+          const eps = info?.named_endpoints || {};
+          let ep = null, params = null;
+          for(const [k, v] of Object.entries(eps)){
+            const ps = v?.parameters;
+            if(!Array.isArray(ps) || ps.length < 4) continue;
+            const joined = ps.map(p => String(p.parameter_name || p.label || '').toLowerCase()).join(' ');
+            if(joined.includes('source') || joined.includes('image') || joined.includes('preprocess') || joined.includes('blink')){
+              ep = k.startsWith('/') ? k : '/' + k;
+              params = ps;
+              break;
             }
           }
-          if(errMsg) throw new Error(errMsg);
-          const imgRes = await fetch(data[0].url, { headers: headersFn() });
-          return await createImageBitmap(await imgRes.blob());
-        };
-        onStatus?.('Rendering Cloud LivePortrait expression…');
-        const k0 = await call(sm, bl, yw);
-        return [{ t:0, bmp:animImg }, { t:0.35, bmp:k0 }, { t:0.75, bmp:k0 }, { t:1, bmp:animImg }];
-      }catch(e){
-        if(/quota|zerogpu|exceeded|429/i.test(String(e?.message||e))) throw e;
+          if(!ep || !params) continue;
+
+          onStatus?.('Uploading portrait to ' + sp.name + '…');
+          const imgData = await uploadGradioFile(sp.base, prefix, blob, 'portrait.jpg');
+          const wavData = await uploadGradioFile(sp.base, prefix, createSilentWavBlob(durSec), 'idle.wav');
+
+          let imgUsed = false, audUsed = false;
+          const payload = params.map(p => {
+            const key = String(p.parameter_name || p.label || '').toLowerCase();
+            const comp = String(p.component || '').toLowerCase();
+            if(!imgUsed && (comp.includes('image') || key.includes('image') || key.includes('source_image'))){
+              imgUsed = true; return imgData;
+            }
+            if(!audUsed && (comp.includes('audio') || key.includes('audio'))){
+              audUsed = true; return wavData;
+            }
+            if(key.includes('preprocess')) return 'crop';
+            if(key.includes('still')) return !wantHead;
+            if(key.includes('enhancer')) return false;
+            if(key.includes('batch')) return 1;
+            if(key.includes('size')) return 256;
+            if(key.includes('pose')) return wantHead ? 15 : 0;
+            if(key.includes('exp_scale') || key.includes('expression')) return wantSmile ? 1.35 : 1.0;
+            if(key.includes('idle')) return true;
+            if(key.includes('length')) return Math.min(8, Math.max(3, durSec || 4));
+            if(key.includes('blink')) return wantBlink;
+            return p.parameter_default !== undefined ? p.parameter_default : null;
+          });
+
+          onStatus?.('Rendering realistic AI video on ' + sp.name + '…');
+          const out = await runGradioCall(sp.base, prefix, ep, payload, 110000);
+          const item = Array.isArray(out) ? out.find(x => x && (x.video?.url || x.url || x.path)) : null;
+          const vUrl = item?.video?.url || item?.url || (item?.path ? sp.base + prefix + '/file=' + encodeURI(item.path) : '');
+          if(!vUrl) continue;
+
+          const vr = await withTimeout(fetch(vUrl, { headers: lpHeaders() }), 45000, 'Video download timed out');
+          if(!vr.ok) continue;
+          return { space: sp.name, blob: await vr.blob() };
+        }catch(e){
+          if(/quota|zerogpu|exceeded|429/i.test(String(e?.message||e))) break;
+        }
       }
     }
     return null;
+  }
+
+  async function tryCloudLivePortrait(blob, preset, onStatus){
+    for(const sp of LIVEPORTRAIT_SPACES){
+      for(const prefix of ['/gradio_api', '']){
+        try{
+          onStatus?.('Connecting to ' + sp.name + '…');
+          const ir = await withTimeout(fetch(sp.base + prefix + '/info', { headers: lpHeaders() }), 10000, 'Info timeout');
+          if(!ir.ok) continue;
+          const info = await ir.json();
+          const eps = info?.named_endpoints || {};
+          let ep = eps['/edit_expression'] ? '/edit_expression' : null;
+          let params = eps['/edit_expression']?.parameters || null;
+          if(!ep){
+            for(const [k, v] of Object.entries(eps)){
+              const ps = v?.parameters;
+              if(!Array.isArray(ps) || ps.length < 8) continue;
+              const nm = ps.map(p => String(p.parameter_name || p.label || '').toLowerCase()).join(' ');
+              if(nm.includes('smile') || nm.includes('blink') || nm.includes('yaw')){
+                ep = k.startsWith('/') ? k : '/' + k; params = ps; break;
+              }
+            }
+          }
+          if(!ep || !params) continue;
+          const fileData = await uploadGradioFile(sp.base, prefix, blob, 'portrait.jpg');
+          const sm = preset.includes('smile') ? 0.9 : 0;
+          const bl = preset.includes('blink') ? -16 : 0;
+          const yw = preset.includes('turn') ? 14 : 0;
+          let imgUsed = false;
+          const payload = params.map(p => {
+            const key = String(p.parameter_name || p.label || '').toLowerCase();
+            const comp = String(p.component || '').toLowerCase();
+            if(!imgUsed && (comp.includes('image') || key.includes('image'))){ imgUsed = true; return fileData; }
+            if(key.includes('pitch')) return 0;
+            if(key.includes('yaw')) return yw;
+            if(key.includes('roll')) return 0;
+            if(key.includes('blink')) return bl;
+            if(key.includes('wink')) return preset === 'wink-smile' ? 20 : 0;
+            if(key === 'aaa') return sm > 0 ? 8 : 0;
+            if(key.includes('smile')) return sm;
+            if(key.includes('sample_parts')) return yw ? 'All' : 'OnlyExpression';
+            if(key.includes('crop_factor')) return 1.7;
+            return p.parameter_default !== undefined ? p.parameter_default : 0;
+          });
+          onStatus?.('Rendering LivePortrait AI on ' + sp.name + '…');
+          const out = await runGradioCall(sp.base, prefix, ep, payload, 70000);
+          const item = Array.isArray(out) ? out[0] : null;
+          const iUrl = item?.url || (item?.path ? sp.base + prefix + '/file=' + encodeURI(item.path) : '');
+          if(!iUrl) continue;
+          const res = await fetch(iUrl, { headers: lpHeaders() });
+          const bmp = await createImageBitmap(await res.blob());
+          return { space: sp.name, timeline: [{ t:0, bmp:animImg }, { t:0.35, bmp }, { t:0.75, bmp }, { t:1, bmp:animImg }] };
+        }catch(e){
+          if(/quota|zerogpu|exceeded|429/i.test(String(e?.message||e))) throw e;
+        }
+      }
+    }
+    return null;
+  }
+
+  function showAnimVideoMode(blob){
+    if(animVideoUrl) URL.revokeObjectURL(animVideoUrl);
+    animVideoBlob = blob;
+    animVideoUrl = URL.createObjectURL(blob);
+    const v = $id('animVideo'), cv = $id('animCanvas');
+    if(v && cv){
+      v.src = animVideoUrl;
+      v.classList.remove('hidden');
+      cv.classList.add('hidden');
+      v.play?.().catch(()=>{});
+    }
+  }
+
+  function showAnimCanvasMode(){
+    if(animVideoUrl){ URL.revokeObjectURL(animVideoUrl); animVideoUrl = ''; }
+    animVideoBlob = null;
+    const v = $id('animVideo'), cv = $id('animCanvas');
+    if(v && cv){
+      v.pause?.(); v.removeAttribute('src');
+      v.classList.add('hidden');
+      cv.classList.remove('hidden');
+    }
   }
 
   function sampleAnimTimeline(p){
@@ -3666,7 +3789,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function drawAnimFrame(p){
-    if(!animImg || lpLiveActive) return;
+    if(!animImg || animVideoBlob) return;
     const cv = $id('animCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     const style = $id('animStyle').value;
     let sc = 1, dx = 0, dy = 0;
@@ -3685,7 +3808,6 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.drawImage(bmp, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
       ctx.restore();
     };
-
     if(animTimeline.length){
       const { a, b, alpha } = sampleAnimTimeline(p);
       drawCover(a, 1);
@@ -3693,13 +3815,6 @@ document.addEventListener('DOMContentLoaded', function(){
     }else{
       drawCover(animImg, 1);
     }
-  }
-
-  function stopLpLive(){
-    if(lpAvatar){
-      try{ lpAvatar.setIdleHeadEnabled?.(false); lpAvatar.setEyeMovementEnabled?.(false); }catch(_){}
-    }
-    lpLiveActive = false;
   }
 
   function clearAnimTimeline(){
@@ -3714,13 +3829,13 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   async function loadAnimBlob(blob){
-    stopLpLive();
+    showAnimCanvasMode();
     clearAnimTimeline();
     const bmp = await createImageBitmap(blob);
     animImg = bmp; animSrcBlob = blob;
     $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = $id('animAiRunBtn').disabled = false;
     drawAnimFrame(0);
-    $id('animStatus').textContent = 'Photo ready. Tap Animate Face to run Neural LivePortrait ONNX (free · no quota limits).';
+    $id('animStatus').textContent = 'Photo ready. Tap Animate Face to render realistic online AI animation (0 device load).';
   }
 
   $id('animFacePreset')?.addEventListener('change', ()=>{
@@ -3728,10 +3843,8 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('animCustomFace')?.classList.toggle('hidden', v !== 'custom');
     $id('animAiRunBtn')?.classList.toggle('hidden', v === 'motion-only');
     if(v === 'motion-only'){
-      stopLpLive(); clearAnimTimeline();
+      showAnimCanvasMode(); clearAnimTimeline();
       if($id('animStyle').value === 'none') $id('animStyle').value = 'zoom-in';
-    }else if(lpLiveActive && lpAvatar){
-      applyLpAvatarPreset(lpAvatar, v);
     }
   });
   [['afSmile','afSmileLbl'],['afBlink','afBlinkLbl'],['afYaw','afYawLbl'],['afPitch','afPitchLbl'],['afRoll','afRollLbl'],['afWink','afWinkLbl']].forEach(([i,l])=>{
@@ -3747,42 +3860,38 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!animImg || !animSrcBlob) return;
     const btn = $id('animAiRunBtn'), st = $id('animStatus');
     btn.disabled = true;
-    stopLpLive();
+    showAnimCanvasMode();
     clearAnimTimeline();
     const preset = $id('animFacePreset').value;
+    const durSec = +$id('animDur').value || 5;
     try{
-      // 1. Primary: Real Neural LivePortrait Distilled ONNX in-browser (0 quota limits!)
-      st.textContent = 'Loading Neural LivePortrait ONNX model (free · no quota limits)…';
-      const avatar = await ensureLpDistillAvatar(msg => { st.textContent = 'Neural AI: ' + msg; });
-      await avatar.loadImage(animSrcBlob);
-      applyLpAvatarPreset(avatar, preset);
-      lpLiveActive = true;
-      avatar.render?.();
-      $id('animHfTokenWrap')?.classList.add('hidden');
-      st.textContent = 'Neural LivePortrait ONNX active (0 limits)! Live preview running.';
-    }catch(onnxErr){
-      // 2. Fallback: Cloud LivePortrait (fffiloni/expression-editor)
-      try{
-        const cloudTl = await tryCloudLivePortrait(animSrcBlob, preset, msg => { st.textContent = msg; });
-        if(cloudTl){
-          animTimeline = cloudTl;
-          $id('animHfTokenWrap')?.classList.add('hidden');
-          st.textContent = 'Cloud LivePortrait AI ready! Playing preview…';
-          $id('animPreviewBtn').click();
-          return;
-        }
-        throw onnxErr;
-      }catch(cloudErr){
-        const msg = String(cloudErr?.message || onnxErr?.message || 'Unavailable');
-        if(/quota|zerogpu|exceeded|429|unauthorized|token/i.test(msg)){
-          $id('animHfTokenWrap')?.classList.remove('hidden');
-          if($id('animHfToken')) $id('animHfToken').value = getAnimHfToken();
-          st.textContent = 'In-browser Neural ONNX requires WebGPU (' + (onnxErr?.message || 'not supported') + '), and shared Cloud ZeroGPU is busy. Paste a free HF token below to use Cloud LivePortrait.';
-        }else{
-          $id('animHfTokenWrap')?.classList.remove('hidden');
-          st.textContent = 'Neural AI unavailable on this browser (' + msg + '). Paste a free Hugging Face token below for Cloud LivePortrait.';
-        }
+      st.textContent = 'Preparing portrait for online AI rendering…';
+      const prepped = await prepPortraitBlobForAI(animSrcBlob);
+
+      // 1. Primary: Non-ZeroGPU Online SadTalker AI servers (unlimited, runs on server!)
+      const stRes = await trySadTalkerOnline(prepped, preset, durSec, msg => { st.textContent = msg; });
+      if(stRes && stRes.blob){
+        showAnimVideoMode(stRes.blob);
+        $id('animHfTokenWrap')?.classList.add('hidden');
+        st.textContent = 'Realistic AI video ready (' + stRes.space + ')!';
+        return;
       }
+
+      // 2. Fallback: Online LivePortrait / Expression Editor Spaces
+      const lpRes = await tryCloudLivePortrait(prepped, preset, msg => { st.textContent = msg; });
+      if(lpRes && lpRes.timeline){
+        animTimeline = lpRes.timeline;
+        $id('animHfTokenWrap')?.classList.add('hidden');
+        st.textContent = 'Realistic LivePortrait AI ready (' + lpRes.space + ')! Playing preview…';
+        $id('animPreviewBtn').click();
+        return;
+      }
+      throw new Error('Online AI queues are temporarily busy');
+    }catch(err){
+      const msg = String(err?.message || err || 'Unavailable');
+      $id('animHfTokenWrap')?.classList.remove('hidden');
+      if($id('animHfToken')) $id('animHfToken').value = getAnimHfToken();
+      st.textContent = 'Online AI servers are currently busy (' + msg + '). Paste a free Hugging Face token below or retry.';
     }finally{
       btn.disabled = false;
     }
@@ -3791,9 +3900,8 @@ document.addEventListener('DOMContentLoaded', function(){
   $id('animFileInput')?.addEventListener('change', ()=>{ const f=$id('animFileInput').files[0]; if(f) loadAnimBlob(f); });
   $id('animUseCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) loadAnimBlob(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
   $id('animPreviewBtn')?.addEventListener('click', ()=>{
-    if(!animImg) return;
-    if(lpLiveActive && lpAvatar){ lpAvatar.render?.(); return; }
-    cancelAnimationFrame(animRaf);
+    if(animVideoBlob){ const v=$id('animVideo'); if(v){ v.currentTime=0; v.play?.().catch(()=>{}); } return; }
+    if(!animImg) return; cancelAnimationFrame(animRaf);
     const dur = (+$id('animDur').value||5)*1000, t0 = performance.now();
     const tick = now => {
       const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
@@ -3802,6 +3910,7 @@ document.addEventListener('DOMContentLoaded', function(){
     animRaf = requestAnimationFrame(tick);
   });
   async function recordAnimVideo(){
+    if(animVideoBlob) return animVideoBlob;
     if(!animImg || !window.MediaRecorder) throw new Error('MediaRecorder unavailable');
     const cv = $id('animCanvas'), dur = (+$id('animDur').value||5)*1000;
     const stream = cv.captureStream(30), rec = new MediaRecorder(stream), chunks=[];
@@ -3811,8 +3920,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const t0 = performance.now();
     await new Promise(res=>{
       const step = now => {
-        const p = Math.min(1, (now-t0)/dur);
-        if(!lpLiveActive) drawAnimFrame(p);
+        const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
         if(p < 1) requestAnimationFrame(step); else res();
       };
       requestAnimationFrame(step);
@@ -3821,10 +3929,11 @@ document.addEventListener('DOMContentLoaded', function(){
     return new Blob(chunks, {type: rec.mimeType || 'video/webm'});
   }
   $id('animExportBtn')?.addEventListener('click', async ()=>{
-    $id('animExportBtn').disabled = true; $id('animStatus').textContent = 'Rendering animated video…';
+    $id('animExportBtn').disabled = true; $id('animStatus').textContent = 'Exporting animated video…';
     try{
       const b = await recordAnimVideo();
-      const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='animated-photo.webm'; a.click();
+      const ext = (b.type || '').includes('mp4') ? 'mp4' : 'webm';
+      const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='animated-photo.' + ext; a.click();
       $id('animStatus').textContent = 'Animated video exported!';
     }catch(e){ $id('animStatus').textContent = 'Export failed: ' + e.message; }
     finally{ $id('animExportBtn').disabled = false; }
@@ -3833,10 +3942,10 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('animSendVideoBtn').disabled = true; $id('animStatus').textContent = 'Preparing clip for Video Studio…';
     try{
       const b = await recordAnimVideo();
+      const ext = (b.type || '').includes('mp4') ? 'mp4' : 'webm';
       closeModal('ccAnimateModal'); openEditor('video');
-      const f = new File([b], 'animated-photo.webm', {type: b.type || 'video/webm'});
-      const dt = new DataTransfer(); dt.items.add(f);
-      $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
+      const f = new File([b], 'animated-photo.' + ext, {type: b.type || 'video/' + ext});
+      if(typeof window.importVideoStudioFiles === 'function') await window.importVideoStudioFiles([f]);
     }catch(e){ $id('animStatus').textContent = 'Failed: ' + e.message; }
     finally{ $id('animSendVideoBtn').disabled = false; }
   });
