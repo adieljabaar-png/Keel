@@ -2082,16 +2082,126 @@ function setStageSize(natW,natH){
   W&=~1;H&=~1;V.W=W;V.H=H;stage.width=W;stage.height=H;
 }
 
-/* ----- media loading ----- */
+/* ----- media loading (with iPhone Live Photo, Android Motion Photo & Animated Image support) ----- */
 function makeVideoEl(url){const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.src=url;return v}
-function loadVideoClip(file){
+function isVideoFile(f){return (f.type&&f.type.startsWith('video/'))||/\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name||'')}
+function isImageFile(f){return !isVideoFile(f)&&((f.type&&f.type.startsWith('image/'))||/\.(png|jpe?g|webp|gif|heic|heif|bmp|avif|dng)$/i.test(f.name||''))}
+function guessImageMime(name){
+  const ext=(String(name||'').split('.').pop()||'').toLowerCase();
+  if(ext==='gif')return 'image/gif';
+  if(ext==='webp')return 'image/webp';
+  if(ext==='png'||ext==='apng')return 'image/png';
+  if(ext==='avif')return 'image/avif';
+  if(ext==='heic'||ext==='heif')return 'image/heic';
+  if(ext==='jpg'||ext==='jpeg')return 'image/jpeg';
+  return '';
+}
+function dedupeLivePhotoPairs(files){
+  const list=[...(files||[])];
+  const baseOf=n=>String(n||'').replace(/\.[^.]+$/,'').toLowerCase();
+  const videoBases=new Set();
+  for(const f of list){if(isVideoFile(f))videoBases.add(baseOf(f.name));}
+  const paired=new WeakSet();
+  const out=[];
+  for(const f of list){
+    const b=baseOf(f.name);
+    if(isImageFile(f)&&videoBases.has(b))continue;
+    if(isVideoFile(f)&&list.some(o=>o!==f&&isImageFile(o)&&baseOf(o.name)===b))paired.add(f);
+    out.push(f);
+  }
+  return {files:out,paired};
+}
+function findEmbeddedMp4Offset(bytes){
+  if(!bytes||bytes.length<32)return -1;
+  const isMp4FtypAt=(pos)=>{
+    if(pos<8||pos+16>bytes.length)return false;
+    const boxSize=((bytes[pos]<<24)|(bytes[pos+1]<<16)|(bytes[pos+2]<<8)|bytes[pos+3])>>>0;
+    if(bytes[pos+4]!==0x66||bytes[pos+5]!==0x74||bytes[pos+6]!==0x79||bytes[pos+7]!==0x70)return false;
+    if(boxSize<16||boxSize>256||pos+boxSize>bytes.length)return false;
+    const brand=String.fromCharCode(bytes[pos+8],bytes[pos+9],bytes[pos+10],bytes[pos+11]);
+    if(!/^(mp41|mp42|isom|iso2|iso5|iso6|avc1|M4V |qt  |3gp4|3gp5|3gp6|f4v |mp4 )$/i.test(brand))return false;
+    if(pos+boxSize+8<=bytes.length){
+      const next=String.fromCharCode(bytes[pos+boxSize+4],bytes[pos+boxSize+5],bytes[pos+boxSize+6],bytes[pos+boxSize+7]);
+      if(!/^(moov|mdat|free|wide|skip|uuid|meta|udta|prft|styp|sidx|moof)$/i.test(next))return false;
+    }
+    return true;
+  };
+  // 1. Check XMP MicroVideoOffset & Samsung MotionPhoto_Data in header/tail
+  const headLen=Math.min(bytes.length,262144);
+  let headStr='';
+  for(let i=0;i<headLen;i++)headStr+=String.fromCharCode(bytes[i]);
+  const xmpMatch=headStr.match(/MicroVideoOffset=["'](\d+)["']/i);
+  if(xmpMatch){
+    const cand=bytes.length-parseInt(xmpMatch[1],10);
+    if(isMp4FtypAt(cand))return cand;
+  }
+  // 2. Scan for Samsung MotionPhoto_Data marker anywhere
+  const marker=[0x4d,0x6f,0x74,0x69,0x6f,0x6e,0x50,0x68,0x6f,0x74,0x6f,0x5f,0x44,0x61,0x74,0x61];
+  for(let i=0;i<=bytes.length-marker.length-16;i++){
+    if(bytes[i]===0x4d&&bytes[i+1]===0x6f){
+      let ok=true;for(let j=2;j<marker.length;j++){if(bytes[i+j]!==marker[j]){ok=false;break}}
+      if(ok){
+        for(let p=i+marker.length;p<=Math.min(bytes.length-16,i+marker.length+64);p++){
+          if(isMp4FtypAt(p))return p;
+        }
+      }
+    }
+  }
+  // 3. Scan for appended MP4 ftyp box (Google Pixel PXL_*.MP.jpg, MVIMG_*.jpg, Xiaomi, etc.)
+  for(let i=12;i<=bytes.length-12;i++){
+    if(bytes[i]===0x66&&bytes[i+1]===0x74&&bytes[i+2]===0x79&&bytes[i+3]===0x70){
+      if(isMp4FtypAt(i-4))return i-4;
+    }
+  }
+  return -1;
+}
+async function extractEmbeddedMotionVideo(file){
+  try{
+    if(!isImageFile(file)||file.size<1024)return null;
+    const buf=await file.arrayBuffer();
+    const bytes=new Uint8Array(buf);
+    const offset=findEmbeddedMp4Offset(bytes);
+    if(offset<0)return null;
+    const mp4Bytes=bytes.slice(offset);
+    const base=String(file.name||'motion_photo').replace(/\.[^.]+$/,'');
+    return new File([mp4Bytes],base+'.mp4',{type:'video/mp4',lastModified:file.lastModified||Date.now()});
+  }catch(_){return null}
+}
+async function decodeAnimatedFrames(file){
+  if(!('ImageDecoder' in window))return null;
+  const type=file.type||guessImageMime(file.name);
+  if(!type)return null;
+  try{
+    const supported=await ImageDecoder.isTypeSupported(type);
+    if(!supported)return null;
+    const decoder=new ImageDecoder({data:await file.arrayBuffer(),type});
+    await decoder.tracks.ready;
+    const track=decoder.tracks.selectedTrack;
+    if(!track||track.frameCount<=1){decoder.close();return null}
+    const count=Math.min(track.frameCount,300);
+    const frames=[];let totalDur=0;
+    for(let i=0;i<count;i++){
+      const res=await decoder.decode({frameIndex:i});
+      const durSec=Math.max(0.02,(res.image.duration||100000)/1e6);
+      const bmp=await createImageBitmap(res.image);
+      res.image.close();
+      frames.push({bmp,start:totalDur,end:totalDur+durSec});
+      totalDur+=durSec;
+    }
+    decoder.close();
+    if(frames.length<=1)return null;
+    return {frames,loopDur:totalDur};
+  }catch(_){return null}
+}
+function loadVideoClip(file,displayName){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file),v=makeVideoEl(url);
-    const to=setTimeout(()=>rej(new Error('Could not read '+file.name)),20000);
+    const name=displayName||file.name;
+    const to=setTimeout(()=>rej(new Error('Could not read '+name)),20000);
     v.onloadedmetadata=()=>{clearTimeout(to);
       const dur=isFinite(v.duration)?v.duration:0;
-      res(newClip({kind:'video',name:file.name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}))};
-    v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot play '+file.name))};
+      res(newClip({kind:'video',name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}))};
+    v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot play '+name))};
   });
 }
 function loadImageClip(file){
@@ -2102,6 +2212,34 @@ function loadImageClip(file){
     im.src=url;
   });
 }
+async function loadSmartMediaClip(file,isPairedLive){
+  if(isVideoFile(file)){
+    const c=await loadVideoClip(file);
+    if(isPairedLive)c.livePhoto=true;
+    return c;
+  }
+  // Android Motion Photos & embedded MP4 in JPEG/HEIC
+  const mp4=await extractEmbeddedMotionVideo(file);
+  if(mp4){
+    try{
+      const c=await loadVideoClip(mp4,file.name);
+      c.livePhoto=true;
+      return c;
+    }catch(_){}
+  }
+  // Animated GIF / WebP / APNG / HEIC via ImageDecoder
+  const anim=await decodeAnimatedFrames(file);
+  if(anim){
+    const baseClip=await loadImageClip(file).catch(()=>newClip({kind:'image',name:file.name,url:URL.createObjectURL(file),el:anim.frames[0].bmp,natW:anim.frames[0].bmp.width,natH:anim.frames[0].bmp.height,dur:3,file}));
+    baseClip.isAnim=true;
+    baseClip.frames=anim.frames;
+    baseClip.loopDur=anim.loopDur;
+    baseClip.frameOffset=0;
+    baseClip.dur=Math.max(3,Math.ceil(anim.loopDur));
+    return baseClip;
+  }
+  return loadImageClip(file);
+}
 function newClip(o){return Object.assign({id:uid++,speed:1,mute:false,filter:'none',reverse:false,inFx:{type:'none',dur:.6},outFx:{type:'none',dur:.6},node:null,gain:null,start:0,d:0},o)}
 
 function splitClipAt(c,local){ // returns the new second half
@@ -2110,7 +2248,7 @@ function splitClipAt(c,local){ // returns the new second half
   if(c.kind==='video'){
     const cut=c.srcIn+sourceTimeAt(c,local);
     c2.el=makeVideoEl(c.url);c2.srcIn=cut;c2.srcOut=c.srcOut;c.srcOut=cut;
-  }else{c2.el=c.el;c2.dur=c.dur-local;c.dur=local}
+  }else{c2.el=c.el;c2.dur=c.dur-local;c.dur=local;if(c.isAnim&&c.frames){c2.isAnim=true;c2.frames=c.frames;c2.loopDur=c.loopDur;c2.frameOffset=((c.frameOffset||0)+local)%Math.max(.05,c.loopDur||1)}}
   c2.outFx=c.outFx;c.outFx={type:'none',dur:.6};
   c2.inFx={type:'none',dur:.6};
   V.clips.splice(i+1,0,c2);
@@ -2137,13 +2275,13 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
   const added=[];
   setGlobalBusy(true,'Loading media','Preparing clips — please wait…',null);
   try{
+    const {files:cleanFiles,paired}=dedupeLivePhotoPairs(files);
     let idx=insertIndexAtPlayhead();let last=null;
-    for(let i=0;i<files.length;i++){
-      const f=files[i];
-      const msg='Loading '+(i+1)+'/'+files.length+': '+f.name+'…';
-      st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/files.length)*100);
-      const isImg=(f.type&&f.type.startsWith('image/'))||/\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(f.name||'');
-      const c=isImg?await loadImageClip(f):await loadVideoClip(f);
+    for(let i=0;i<cleanFiles.length;i++){
+      const f=cleanFiles[i];
+      const msg='Loading '+(i+1)+'/'+cleanFiles.length+': '+f.name+'…';
+      st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/cleanFiles.length)*100);
+      const c=await loadSmartMediaClip(f,paired.has(f));
       if(typeof onEachClip==='function') onEachClip(c, i);
       if(!V.clips.length){setStageSize(c.natW,c.natH)}
       V.clips.splice(idx++,0,c);if(V.ac)connectClip(c);last=c;added.push(c);
@@ -2151,7 +2289,8 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
     if(last){
       layout();V.sel=last.id;V.selText=null;V.selMusic=false;
       V.t=added[0].start;
-      st.textContent='Added '+added.length+' clip'+(added.length>1?'s':'')+'. Total length '+fmtT(V.total)+'.';
+      const liveCount=added.filter(x=>x.livePhoto||x.isAnim).length;
+      st.textContent='Added '+added.length+' clip'+(added.length>1?'s':'')+(liveCount?' ('+liveCount+' live/motion)':'')+'. Total length '+fmtT(V.total)+'.';
       renderTL();refreshPanels();
     }
     return added;
@@ -2164,7 +2303,7 @@ $('clipInput').onchange=async()=>{
   try{ await window.importVideoStudioFiles(files); }catch(_){}
 };
 $('addOverlayBtn').onclick=()=>$('overlayInput').click();
-$('overlayInput').onchange=async()=>{const files=[...$('overlayInput').files];$('overlayInput').value='';if(!files.length)return;pauseV();pushHistory();try{for(const f of files){const c=f.type.startsWith('image/')?await loadImageClip(f):await loadVideoClip(f);c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
+$('overlayInput').onchange=async()=>{const raw=[...$('overlayInput').files];$('overlayInput').value='';if(!raw.length)return;pauseV();pushHistory();try{const {files,paired}=dedupeLivePhotoPairs(raw);for(const f of files){const c=await loadSmartMediaClip(f,paired.has(f));c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
 
 // Overlay controls and supplemental editor workflows
 const selOverlay=()=>V.overlays.find(o=>o.id===V.selOverlay);
@@ -2350,7 +2489,14 @@ function drawClip(ctx,c,local){
   const ind=Math.min(c.inFx.dur,d/2),outd=Math.min(c.outFx.dur,d/2);
   if(c.inFx.type!=='none'&&ind>0&&local<ind){p=ease(local/ind);type=c.inFx.type}
   else if(c.outFx.type!=='none'&&outd>0&&d-local<outd){p=ease(clamp((d-local)/outd,0,1));type=c.outFx.type}
-  const el=c.el;
+  let el=c.el;
+  if(c.frames&&c.frames.length>1&&c.loopDur>0){
+    let t=((c.frameOffset||0)+local)*(c.speed||1);
+    t=((t%c.loopDur)+c.loopDur)%c.loopDur;
+    if(c.reverse)t=Math.max(0,c.loopDur-t);
+    const fr=c.frames.find(f=>t>=f.start&&t<f.end)||c.frames[c.frames.length-1];
+    if(fr&&fr.bmp)el=fr.bmp;
+  }
   if(c.kind==='video'&&el.readyState<2)return;
   const w=c.natW||el.videoWidth||W,h=c.natH||el.videoHeight||H;if(!w||!h)return;
   const s=Math.min(W/w,H/h),dw=w*s,dh=h*s;
@@ -2465,7 +2611,7 @@ function renderTL(){
   for(const c of V.clips){
     const fi=c.inFx.type!=='none'?`<span class="fx in" style="width:${Math.min(c.inFx.dur,c.d/2)*pps}px"></span>`:'';
     const fo=c.outFx.type!=='none'?`<span class="fx out" style="width:${Math.min(c.outFx.dur,c.d/2)*pps}px"></span>`:'';
-    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${c.kind==='image'?'🖼 ':'🎞 '}${esc(c.name)}</div>`;
+    h+=`<div class="blk ${c.kind} ${V.sel===c.id?'sel':''}" data-clip="${c.id}" style="left:${c.start*pps}px;width:${Math.max(6,c.d*pps)}px" title="${esc(c.name)}">${fi}${fo}${(c.kind==='image'&&!c.isAnim)?'🖼 ':'🎞 '}${esc(c.name)}</div>`;
   }
   h+='</div><div class="trk" data-name="Voiceover" id="trkVoice">';for(const vt of V.voiceTracks||[])h+=`<div class="blk music" style="left:${vt.startAt*pps}px;width:${Math.max(8,vt.dur*pps)}px">🎙 ${esc(vt.name)}</div>`;
   h+='</div><div class="playhead" id="playhead"></div>';
@@ -2695,7 +2841,7 @@ function refreshPanels(){
   const c=selClip();
   $('clipNone').classList.toggle('hidden',!!c);$('clipEdit').classList.toggle('hidden',!c);
   if(c){
-    $('clipName').textContent=(c.kind==='image'?'Image: ':'Video: ')+c.name+' • '+c.d.toFixed(1)+'s';
+    $('clipName').textContent=(c.livePhoto?'Live Photo: ':c.isAnim?'Animated Image: ':c.kind==='image'?'Image: ':'Video: ')+c.name+' • '+c.d.toFixed(1)+'s';
     $('inType').value=c.inFx.type;$('inDur').value=c.inFx.dur;$('outType').value=c.outFx.type;$('outDur').value=c.outFx.dur;
     const isV=c.kind==='video';
     $('speedF').classList.toggle('hidden',!isV);$('trimF').classList.toggle('hidden',!isV);$('muteF').classList.toggle('hidden',!isV);$('imgDurF').classList.toggle('hidden',isV);
@@ -2821,13 +2967,13 @@ window.addEventListener('resize',()=>{if(!$('videoSection').classList.contains('
 /* Settings modal handles appearance & app preferences */
 /* ---- Crash/close recovery: lightweight project state + source blobs in IndexedDB ---- */
 let autosaveTimer=0,autosaveBusy=false,autosavePending=false,lastAutosaveAt=0;
-function serialClip(c){return {...c,url:null,el:null,node:null,gain:null,file:c.file||null};}
+function serialClip(c){return {...c,url:null,el:null,frames:null,node:null,gain:null,file:c.file||null};}
 function makeRecoverySnapshot(){
   return {schema:1,savedAt:Date.now(),video:{clips:V.clips.map(serialClip),overlays:V.overlays.map(serialClip),texts:V.texts.map(t=>({...t,keys:(t.keys||[]).map(k=>({...k}))})),beats:[...(V.beats||[])],beatFx:(V.beatFx||[]).map(x=>({...x})),voiceTracks:(V.voiceTracks||[]).map(v=>({...v,url:null,el:null,node:null,gain:null,blob:v.blob||null})),music:V.music?({...V.music,url:null,el:null,node:null,gain:null,file:V.music.file||null}):null,t:V.t,sel:V.sel,selText:V.selText,selMusic:V.selMusic,selOverlay:V.selOverlay,aspect:V.aspect,origVol:V.origVol,muteAll:V.muteAll,pps:V.pps},image:null,activeTab:document.querySelector('.tab.active')?.dataset.tab||'video',editorVisible:!$('editorPage').classList.contains('hidden'),activePane:document.querySelector('.stab.active')?.dataset.p||'clip',timelineScroll:$('tl')?.scrollLeft||0};
 }
 async function persistRecoveryNow(){if(autosaveBusy){autosavePending=true;return}autosaveBusy=true;try{await openDB();const record={id:'active-project',snapshot:makeRecoverySnapshot()};await new Promise((resolve,reject)=>{const tx=db.transaction('autosaves','readwrite');tx.objectStore('autosaves').put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});lastAutosaveAt=Date.now()}catch(e){console.warn('Autosave unavailable',e)}finally{autosaveBusy=false;if(autosavePending){autosavePending=false;persistRecoveryNow()}}}
 function scheduleRecovery(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>persistRecoveryNow(),900)}
-async function restoreRecovery(){try{await openDB();const rec=await new Promise((resolve,reject)=>{const r=db.transaction('autosaves','readonly').objectStore('autosaves').get('active-project');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});if(!rec?.snapshot)return;const s=rec.snapshot;const restoreMedia=async(c)=>{if(!c.file&&c.kind==='video')return c;if(c.kind==='video'){c.url=URL.createObjectURL(c.file);c.el=makeVideoEl(c.url);await new Promise(r=>{if(c.el.readyState>=1)return r();c.el.onloadedmetadata=r;c.el.onerror=r})}else if(c.kind==='image'){c.url=URL.createObjectURL(c.file||c.url);c.el=new Image();await new Promise(r=>{c.el.onload=r;c.el.onerror=r;c.el.src=c.url})}return c};
+async function restoreRecovery(){try{await openDB();const rec=await new Promise((resolve,reject)=>{const r=db.transaction('autosaves','readonly').objectStore('autosaves').get('active-project');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)});if(!rec?.snapshot)return;const s=rec.snapshot;const restoreMedia=async(c)=>{if(!c.file&&c.kind==='video')return c;if(c.kind==='video'){c.url=URL.createObjectURL(c.file);c.el=makeVideoEl(c.url);await new Promise(r=>{if(c.el.readyState>=1)return r();c.el.onloadedmetadata=r;c.el.onerror=r})}else if(c.kind==='image'){c.url=URL.createObjectURL(c.file||c.url);c.el=new Image();await new Promise(r=>{c.el.onload=r;c.el.onerror=r;c.el.src=c.url});if(c.isAnim&&c.file){const anim=await decodeAnimatedFrames(c.file);if(anim){c.frames=anim.frames;c.loopDur=anim.loopDur}}}return c};
   const v=s.video||{};V.clips=[];for(const c of v.clips||[])V.clips.push(await restoreMedia({...c}));V.overlays=[];for(const c of v.overlays||[])V.overlays.push(await restoreMedia({...c}));V.texts=v.texts||[];V.beats=v.beats||[];V.beatFx=v.beatFx||[];V.voiceTracks=[];for(const t of v.voiceTracks||[]){const url=URL.createObjectURL(t.blob);const el=new Audio(url);el.preload='auto';V.voiceTracks.push({...t,url,el,node:null,gain:null})}if(v.music?.file){const url=URL.createObjectURL(v.music.file),el=new Audio(url);el.preload='auto';V.music={...v.music,url,el,node:null,gain:null}}V.t=v.t||0;V.sel=v.sel;V.selText=v.selText;V.selMusic=v.selMusic;V.selOverlay=v.selOverlay;V.aspect=v.aspect||'auto';V.origVol=v.origVol??1;V.muteAll=!!v.muteAll;V.pps=v.pps||60;layout();V.t=clamp(V.t,0,V.total);if(V.clips.length)setStageSize(V.clips[0].natW,V.clips[0].natH);renderTL();refreshPanels();drawFrame();if(s.editorVisible&&V.clips.length){openEditor('video');switchPane(s.activePane||'clip');requestAnimationFrame(()=>{$('tl').scrollLeft=s.timelineScroll||0})}
   if(V.clips.length)$('videoStatus').textContent='Recovered your in-progress project from the last saved session.';
 }catch(e){console.warn('Recovery restore skipped',e)}}
