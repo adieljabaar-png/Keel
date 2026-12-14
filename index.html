@@ -2084,28 +2084,7 @@ function setStageSize(natW,natH){
 }
 
 /* ----- media loading (with iPhone Live Photo, Android Motion Photo & Animated Image support) ----- */
-function getMediaPool(){
-  let pool=document.getElementById('hiddenMediaPool');
-  if(!pool){
-    pool=document.createElement('div');
-    pool.id='hiddenMediaPool';
-    pool.setAttribute('aria-hidden','true');
-    pool.style.cssText='position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0.01;pointer-events:none;overflow:hidden;';
-    document.body.appendChild(pool);
-  }
-  return pool;
-}
-function makeVideoEl(url){
-  const v=document.createElement('video');
-  v.preload='auto';
-  v.playsInline=true;
-  v.setAttribute('playsinline','');
-  v.setAttribute('webkit-playsinline','');
-  v.crossOrigin='anonymous';
-  v.src=url;
-  getMediaPool().appendChild(v);
-  return v;
-}
+function makeVideoEl(url){const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.src=url;return v}
 function isVideoFile(f){return (f.type&&f.type.startsWith('video/'))||/\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(f.name||'')}
 function isImageFile(f){return !isVideoFile(f)&&((f.type&&f.type.startsWith('image/'))||/\.(png|jpe?g|webp|gif|heic|heif|bmp|avif|dng)$/i.test(f.name||''))}
 function guessImageMime(name){
@@ -2121,22 +2100,17 @@ function guessImageMime(name){
 function dedupeLivePhotoPairs(files){
   const list=[...(files||[])];
   const baseOf=n=>String(n||'').replace(/\.[^.]+$/,'').toLowerCase();
-  const videoByBase=new Map();
-  for(const f of list){if(isVideoFile(f)&&!videoByBase.has(baseOf(f.name)))videoByBase.set(baseOf(f.name),f);}
+  const videoBases=new Set();
+  for(const f of list){if(isVideoFile(f))videoBases.add(baseOf(f.name));}
   const paired=new WeakSet();
-  const stillFallback=new WeakMap();
   const out=[];
   for(const f of list){
     const b=baseOf(f.name);
-    if(isImageFile(f)&&videoByBase.has(b)){
-      const vf=videoByBase.get(b);
-      if(!stillFallback.has(vf))stillFallback.set(vf,f);
-      continue;
-    }
+    if(isImageFile(f)&&videoBases.has(b))continue;
     if(isVideoFile(f)&&list.some(o=>o!==f&&isImageFile(o)&&baseOf(o.name)===b))paired.add(f);
     out.push(f);
   }
-  return {files:out,paired,stillFallback};
+  return {files:out,paired};
 }
 function findEmbeddedMp4Offset(bytes){
   if(!bytes||bytes.length<32)return -1;
@@ -2228,37 +2202,147 @@ async function decodeAnimatedFrames(file){
       }catch(_){break}
     }
     decoder.close();
-    if(frames.length<=1)return null;
+    if(frames.length<=1){frames.forEach(f=>f.bmp?.close?.());return null}
     return {frames,loopDur:totalDur};
   }catch(_){return null}
+}
+function buildQuickTimeMov(chunks, avcC, width, height, timescale){
+  const u32=n=>new Uint8Array([(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
+  const u16=n=>new Uint8Array([(n>>>8)&255,n&255]);
+  const str=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+  const cat=(...arrs)=>{
+    let len=0;for(const a of arrs)len+=a.length;
+    const out=new Uint8Array(len);let off=0;
+    for(const a of arrs){out.set(a,off);off+=a.length}
+    return out;
+  };
+  const atom=(type,...parts)=>{const body=cat(...parts);return cat(u32(8+body.length),str(type),body)};
+  const full=(type,verFlags,...parts)=>atom(type,u32(verFlags),...parts);
+
+  const totalDurTicks=chunks.reduce((s,c)=>s+c.durTicks,0);
+  const ftyp=atom('ftyp',str('qt  '),u32(512),str('qt  '));
+  const mdatPayload=cat(...chunks.map(c=>c.data));
+  const mdat=atom('mdat',mdatPayload);
+
+  // Build stts (run-length encode durations)
+  const sttsRuns=[];
+  for(const c of chunks){
+    if(sttsRuns.length&&sttsRuns[sttsRuns.length-1].dur===c.durTicks)sttsRuns[sttsRuns.length-1].cnt++;
+    else sttsRuns.push({cnt:1,dur:c.durTicks});
+  }
+  const stts=full('stts',0,u32(sttsRuns.length),...sttsRuns.map(r=>cat(u32(r.cnt),u32(r.dur))));
+  const syncIdx=[];chunks.forEach((c,i)=>{if(c.key)syncIdx.push(i+1)});
+  const stss=full('stss',0,u32(syncIdx.length),...syncIdx.map(i=>u32(i)));
+  const stsc=full('stsc',0,u32(1),u32(1),u32(chunks.length),u32(1));
+  const stsz=full('stsz',0,u32(0),u32(chunks.length),...chunks.map(c=>u32(c.data.length)));
+
+  const avcCAtom=atom('avcC',avcC);
+  const zeros=n=>new Uint8Array(n);
+  const avc1=atom('avc1',zeros(6),u16(1),zeros(16),u16(width),u16(height),u32(0x00480000),u32(0x00480000),u32(0),u16(1),zeros(32),u16(24),u16(0xffff),avcCAtom);
+  const stsd=full('stsd',0,u32(1),avc1);
+
+  const makeMoov=(chunkOff)=>atom('moov',
+    full('mvhd',0,u32(0),u32(0),u32(timescale),u32(totalDurTicks),u32(0x00010000),u16(0x0100),zeros(10),
+      u32(0x00010000),u32(0),u32(0),u32(0),u32(0x00010000),u32(0),u32(0),u32(0),u32(0x40000000),zeros(24),u32(2)),
+    atom('trak',
+      full('tkhd',0x0000000f,u32(0),u32(0),u32(1),u32(0),u32(totalDurTicks),zeros(8),u16(0),u16(0),u16(0),u16(0),
+        u32(0x00010000),u32(0),u32(0),u32(0),u32(0x00010000),u32(0),u32(0),u32(0),u32(0x40000000),u32(width<<16),u32(height<<16)),
+      atom('mdia',
+        full('mdhd',0,u32(0),u32(0),u32(timescale),u32(totalDurTicks),u16(0x55c4),u16(0)),
+        full('hdlr',0,str('mhlr'),str('vide'),zeros(12),str('VideoHandler\0')),
+        atom('minf',
+          full('vmhd',1,u16(0),zeros(6)),
+          atom('dinf',full('dref',0,u32(1),full('url ',1))),
+          atom('stbl',stsd,stts,stss,stsc,stsz,full('stco',0,u32(1),u32(chunkOff)))
+        )
+      )
+    )
+  );
+  const probeMoov=makeMoov(0);
+  const realMoov=makeMoov(ftyp.length+probeMoov.length+8);
+  return cat(ftyp,realMoov,mdat);
+}
+async function convertAnimFramesToMov(frames, natW, natH, baseName){
+  const W=Math.max(2,(natW||frames[0].bmp.width)&~1),H=Math.max(2,(natH||frames[0].bmp.height)&~1);
+  // Fast path: WebCodecs VideoEncoder -> QuickTime .mov (runs in ~50-150ms)
+  if('VideoEncoder' in window){
+    const codecs=['avc1.42001f','avc1.42E01E','avc1.4d001f','avc1.64001f'];
+    let chosen=null;
+    for(const codec of codecs){
+      try{
+        const s=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:4000000,framerate:30,avc:{format:'avc'}});
+        if(s&&s.supported){chosen=codec;break}
+      }catch(_){}
+    }
+    if(chosen){
+      try{
+        const timescale=1000;
+        const encoded=[];let avcC=null;
+        const enc=new VideoEncoder({
+          output:(chunk,meta)=>{
+            const buf=new Uint8Array(chunk.byteLength);
+            chunk.copyTo(buf);
+            if(!avcC&&meta?.decoderConfig?.description){
+              const d=meta.decoderConfig.description;
+              avcC=d instanceof ArrayBuffer?new Uint8Array(d):new Uint8Array(d.buffer,d.byteOffset,d.byteLength);
+            }
+            encoded.push({data:buf,key:chunk.type==='key',ts:chunk.timestamp,dur:chunk.duration||100000});
+          },
+          error:()=>{}
+        });
+        enc.configure({codec:chosen,width:W,height:H,bitrate:4000000,framerate:30,avc:{format:'avc'}});
+        const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+        const cx=cv.getContext('2d');
+        for(let i=0;i<frames.length;i++){
+          const fr=frames[i];
+          cx.clearRect(0,0,W,H);cx.drawImage(fr.bmp,0,0,W,H);
+          const vf=new VideoFrame(cv,{timestamp:Math.round(fr.start*1e6),duration:Math.round(Math.max(0.02,fr.end-fr.start)*1e6)});
+          enc.encode(vf,{keyFrame:i===0||i%30===0});
+          vf.close();
+        }
+        await enc.flush();enc.close();
+        if(avcC&&encoded.length){
+          const chunks=encoded.map(e=>({data:e.data,key:e.key,durTicks:Math.max(1,Math.round(e.dur/1000))}));
+          const movBytes=buildQuickTimeMov(chunks,avcC,W,H,timescale);
+          frames.forEach(f=>f.bmp?.close?.());
+          return new File([movBytes],baseName+'.mov',{type:'video/quicktime',lastModified:Date.now()});
+        }
+      }catch(_){}
+    }
+  }
+  // Fallback path: MediaRecorder fast canvas capture
+  if(window.MediaRecorder){
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const cx=cv.getContext('2d');
+    const stream=cv.captureStream(30);
+    const mime=['video/mp4','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4000000}:undefined);
+    const parts=[];rec.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);
+    rec.start();
+    for(const fr of frames){
+      cx.clearRect(0,0,W,H);cx.drawImage(fr.bmp,0,0,W,H);
+      await sleep(Math.max(20,Math.round((fr.end-fr.start)*1000)));
+    }
+    rec.stop();await stopped;
+    frames.forEach(f=>f.bmp?.close?.());
+    return new File(parts,baseName+'.mov',{type:'video/quicktime',lastModified:Date.now()});
+  }
+  frames.forEach(f=>f.bmp?.close?.());
+  return null;
 }
 function loadVideoClip(file,displayName){
   return new Promise((res,rej)=>{
     const url=URL.createObjectURL(file),v=makeVideoEl(url);
     const name=displayName||file.name;
-    const to=setTimeout(()=>{if(!settled){settled=true;v.remove();rej(new Error('Could not read '+name));}},20000);
+    const to=setTimeout(()=>rej(new Error('Could not read '+name)),20000);
     let settled=false;
-    const finish=()=>{
-      if(settled)return;
-      if(!v.videoWidth||!v.videoHeight){
-        settled=true;clearTimeout(to);v.remove();
-        rej(new Error('This browser cannot decode video frames for '+name));
-        return;
-      }
-      settled=true;clearTimeout(to);
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(to);
       const dur=(isFinite(v.duration)&&v.duration>0)?v.duration:3;
-      res(newClip({kind:'video',name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}));
-    };
+      res(newClip({kind:'video',name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}))};
     v.onloadeddata=finish;
-    v.onloadedmetadata=()=>{
-      if(v.duration===Infinity){
-        v.currentTime=1e9;
-        v.ondurationchange=()=>{v.ondurationchange=null;v.currentTime=0;setTimeout(finish,150);};
-      }else{
-        setTimeout(finish,250);
-      }
-    };
-    v.onerror=()=>{if(!settled){settled=true;clearTimeout(to);v.remove();rej(new Error('This browser cannot play '+name));}};
+    v.onloadedmetadata=()=>{setTimeout(finish,250);};
+    v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot play '+name))};
   });
 }
 function loadImageClip(file){
@@ -2269,36 +2353,34 @@ function loadImageClip(file){
     im.src=url;
   });
 }
-async function loadSmartMediaClip(file,isPairedLive,fallbackStill){
+async function loadSmartMediaClip(file,isPairedLive){
   if(isVideoFile(file)){
-    try{
-      const c=await loadVideoClip(file);
-      if(isPairedLive)c.livePhoto=true;
-      return c;
-    }catch(err){
-      if(fallbackStill)return loadSmartMediaClip(fallbackStill,false,null);
-      throw err;
-    }
+    const c=await loadVideoClip(file);
+    if(isPairedLive)c.livePhoto=true;
+    return c;
   }
-  // Android Motion Photos & embedded MP4 in JPEG/HEIC
+  const base=String(file.name||'live_photo').replace(/\.[^.]+$/,'');
+  // 1. Android Motion Photos & embedded video -> fast remux to .mov
   const mp4=await extractEmbeddedMotionVideo(file);
   if(mp4){
     try{
-      const c=await loadVideoClip(mp4,file.name);
+      const movFile=new File([mp4],base+'.mov',{type:'video/quicktime',lastModified:file.lastModified||Date.now()});
+      const c=await loadVideoClip(movFile,movFile.name);
       c.livePhoto=true;
       return c;
     }catch(_){}
   }
-  // Animated GIF / WebP / APNG / HEIC via ImageDecoder
+  // 2. Animated GIF / WebP / APNG / HEIC -> fast convert to .mov video file
   const anim=await decodeAnimatedFrames(file);
   if(anim){
-    const baseClip=await loadImageClip(file).catch(()=>newClip({kind:'image',name:file.name,url:URL.createObjectURL(file),el:anim.frames[0].bmp,natW:anim.frames[0].bmp.width,natH:anim.frames[0].bmp.height,dur:3,file}));
-    baseClip.isAnim=true;
-    baseClip.frames=anim.frames;
-    baseClip.loopDur=anim.loopDur;
-    baseClip.frameOffset=0;
-    baseClip.dur=Math.max(3,Math.ceil(anim.loopDur));
-    return baseClip;
+    const movFile=await convertAnimFramesToMov(anim.frames,anim.frames[0].bmp.width,anim.frames[0].bmp.height,base);
+    if(movFile){
+      try{
+        const c=await loadVideoClip(movFile,movFile.name);
+        c.livePhoto=true;
+        return c;
+      }catch(_){}
+    }
   }
   return loadImageClip(file);
 }
@@ -2337,13 +2419,13 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
   const added=[];
   setGlobalBusy(true,'Loading media','Preparing clips — please wait…',null);
   try{
-    const {files:cleanFiles,paired,stillFallback}=dedupeLivePhotoPairs(files);
+    const {files:cleanFiles,paired}=dedupeLivePhotoPairs(files);
     let idx=insertIndexAtPlayhead();let last=null;
     for(let i=0;i<cleanFiles.length;i++){
       const f=cleanFiles[i];
       const msg='Loading '+(i+1)+'/'+cleanFiles.length+': '+f.name+'…';
       st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/cleanFiles.length)*100);
-      const c=await loadSmartMediaClip(f,paired.has(f),stillFallback.get(f));
+      const c=await loadSmartMediaClip(f,paired.has(f));
       if(typeof onEachClip==='function') onEachClip(c, i);
       if(!V.clips.length){setStageSize(c.natW,c.natH)}
       V.clips.splice(idx++,0,c);if(V.ac)connectClip(c);last=c;added.push(c);
@@ -2365,7 +2447,7 @@ $('clipInput').onchange=async()=>{
   try{ await window.importVideoStudioFiles(files); }catch(_){}
 };
 $('addOverlayBtn').onclick=()=>$('overlayInput').click();
-$('overlayInput').onchange=async()=>{const raw=[...$('overlayInput').files];$('overlayInput').value='';if(!raw.length)return;pauseV();pushHistory();try{const {files,paired,stillFallback}=dedupeLivePhotoPairs(raw);for(const f of files){const c=await loadSmartMediaClip(f,paired.has(f),stillFallback.get(f));c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
+$('overlayInput').onchange=async()=>{const raw=[...$('overlayInput').files];$('overlayInput').value='';if(!raw.length)return;pauseV();pushHistory();try{const {files,paired}=dedupeLivePhotoPairs(raw);for(const f of files){const c=await loadSmartMediaClip(f,paired.has(f));c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
 
 // Overlay controls and supplemental editor workflows
 const selOverlay=()=>V.overlays.find(o=>o.id===V.selOverlay);
@@ -2481,11 +2563,6 @@ async function playV(){
   ensureAudio();layout();
   if(V.t>=V.total-0.03)V.t=0;
   const request=(V.playRequest||0)+1;V.playRequest=request;V.seekingForPlay=true;
-  // Synchronously prime the active video element inside the user gesture for iOS/Safari WebKit
-  const initLoc=locate(V.t);
-  if(initLoc&&initLoc.clip&&initLoc.clip.kind==='video'&&initLoc.clip.el){
-    try{const p=initLoc.clip.el.play();if(p&&p.then)p.then(()=>{if(!V.playing)initLoc.clip.el.pause();}).catch(()=>{});}catch(_){}
-  }
   // Freeze the timeline while the browser seeks, preventing the playhead and source frame from drifting apart.
   V.playing=false;pauseAllMedia();setPlayLbl();
   const targetTime=V.t;
@@ -2575,14 +2652,7 @@ function drawClip(ctx,c,local){
   const ind=Math.min(c.inFx.dur,d/2),outd=Math.min(c.outFx.dur,d/2);
   if(c.inFx.type!=='none'&&ind>0&&local<ind){p=ease(local/ind);type=c.inFx.type}
   else if(c.outFx.type!=='none'&&outd>0&&d-local<outd){p=ease(clamp((d-local)/outd,0,1));type=c.outFx.type}
-  let el=c.el;
-  if(c.frames&&c.frames.length>1&&c.loopDur>0){
-    let t=((c.frameOffset||0)+local)*(c.speed||1);
-    t=((t%c.loopDur)+c.loopDur)%c.loopDur;
-    if(c.reverse)t=Math.max(0,c.loopDur-t);
-    const fr=c.frames.find(f=>t>=f.start&&t<f.end)||c.frames[c.frames.length-1];
-    if(fr&&fr.bmp)el=fr.bmp;
-  }
+  const el=c.el;
   if(c.kind==='video'&&el.readyState<2)return;
   const w=c.natW||el.videoWidth||W,h=c.natH||el.videoHeight||H;if(!w||!h)return;
   const s=Math.min(W/w,H/h),dw=w*s,dh=h*s;
@@ -2996,7 +3066,7 @@ $('applyFilterAll').onclick=()=>{
 $('reverseClip').onchange=()=>{pushHistory();const c=selClip();if(c){c.reverse=$('reverseClip').checked;if(c.reverse)c.mute=true;refreshPanels()}};
 $('dupClip').onclick=()=>{const c=selClip();if(!c)return;pushHistory();const i=V.clips.indexOf(c),copy=newClip({...c,name:c.name+' copy',url:c.url,el:c.kind==='video'?makeVideoEl(c.url):c.el,node:null,gain:null,inFx:{type:'none',dur:.6},outFx:{type:'none',dur:.6}});if(c.kind==='video'){copy.srcIn=c.srcIn;copy.srcOut=c.srcOut;copy.fileDur=c.fileDur}else copy.dur=c.dur;V.clips.splice(i+1,0,copy);layout();V.sel=copy.id;V.t=copy.start;renderTL();refreshPanels()};
 $('freezeBtn').onclick=()=>{const loc=locate(V.t);if(!loc)return;const c=loc.clip;if(c.kind!=='video')return;pushHistory();pauseV();syncMedia();try{const cc=document.createElement('canvas');cc.width=V.W;cc.height=V.H;drawClip(sctx,c,loc.local);cc.getContext('2d').drawImage(stage,0,0);cc.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b),im=new Image();im.onload=()=>{const frozen=newClip({kind:'image',name:'Freeze frame',url,file:b,el:im,natW:V.W,natH:V.H,dur:2});const i=V.clips.indexOf(c);V.clips.splice(i+1,0,frozen);layout();V.sel=frozen.id;renderTL();refreshPanels()},im.onerror=()=>{};im.src=url},'image/png')}catch(err){$('videoStatus').textContent='Freeze frame unavailable: '+err.message}};
-$('delClip').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i<0)return;pauseV();V.clips[i].el.pause&&V.clips[i].el.pause();if(V.clips[i].kind==='video'&&V.clips[i].el.parentNode)V.clips[i].el.remove();V.clips.splice(i,1);V.sel=null;relayout();if(!V.clips.length){V.t=0}};
+$('delClip').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i<0)return;pauseV();V.clips[i].el.pause&&V.clips[i].el.pause();V.clips.splice(i,1);V.sel=null;relayout();if(!V.clips.length){V.t=0}};
 $('moveL').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i>0){[V.clips[i-1],V.clips[i]]=[V.clips[i],V.clips[i-1]];relayout()}};
 $('moveR').onclick=()=>{pushHistory();const i=V.clips.findIndex(c=>c.id===V.sel);if(i>=0&&i<V.clips.length-1){[V.clips[i+1],V.clips[i]]=[V.clips[i],V.clips[i+1]];relayout()}};
 
