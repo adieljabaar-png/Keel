@@ -1116,14 +1116,15 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
         <div class="g2"><div class="field"><label>Effect</label><select id="inType" aria-label="Clip start transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="inDur" min="0" max="5" step="0.1"></div></div>
         <h3>End transition (FX)</h3>
         <div class="g2"><div class="field"><label>Effect</label><select id="outType" aria-label="Clip end transition"></select></div><div class="field"><label>Duration (seconds)</label><input type="number" id="outDur" min="0" max="5" step="0.1"></div></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm" id="applyTransAll" type="button">Apply transitions to all clips</button></div>
       </div>
       <div class="g2" id="sec-speed">
-        <div class="field" id="speedF"><label>Speed</label><select id="speedSel"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+        <div class="field" id="speedF"><label>Speed</label><select id="speedSel"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button class="btn sm" id="applySpeedAll" type="button" style="margin-top:6px;width:100%">Apply speed to all</button></div>
         <div class="field hidden" id="imgDurF"><label>Image duration (s)</label><input type="number" id="imgDur" min="0.5" step="0.5"></div>
       </div>
       <div class="g2" id="trimF"><div class="field"><label>Trim from (s in file)</label><input type="number" id="trIn" min="0" step="0.1"></div><div class="field"><label>Trim to (s in file)</label><input type="number" id="trOut" min="0" step="0.1"></div></div>
       <label class="chk" id="muteF"><input type="checkbox" id="muteClip"> Mute this clip's own sound</label>
-      <div class="field" id="sec-filter"><label>Clip look / Filter</label><select id="clipFilter"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="contrast">High contrast</option><option value="fade">Faded</option></select></div>
+      <div class="field" id="sec-filter"><label>Clip look / Filter</label><select id="clipFilter"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black &amp; white</option><option value="sepia">Sepia</option><option value="contrast">High contrast</option><option value="fade">Faded</option></select><button class="btn sm" id="applyFilterAll" type="button" style="margin-top:6px">Apply filter to all clips</button></div>
       <label class="chk"><input type="checkbox" id="reverseClip"> Reverse video (silent)</label>
       <div class="row"><button class="btn sm" id="dupClip">▣ Duplicate</button><button class="btn sm" id="freezeBtn">❄ Freeze</button><button class="btn sm" id="moveL">◀ Earlier</button><button class="btn sm" id="moveR">Later ▶</button><button class="btn sm danger" id="delClip">🗑 Delete</button></div>
     </div>
@@ -2508,10 +2509,10 @@ function applyFx(ctx,type,p,W,H){
     case'push-up':ctx.translate(0,-q*H);ctx.globalAlpha=p;break;
     case'push-down':ctx.translate(0,q*H);ctx.globalAlpha=p;break;
     case'zoom-cross':ctx.translate(W/2,H/2);ctx.scale(.65+.35*p,.65+.35*p);ctx.translate(-W/2,-H/2);ctx.globalAlpha=p;break;
-    case'fade-black':ctx.globalAlpha=p;ctx.filter='brightness('+p.toFixed(2)+')';break;
-    case'fade-white':ctx.globalAlpha=p;ctx.filter='brightness('+(1+q*2).toFixed(2)+')';break;
+    case'fade-black':ctx.filter='brightness('+p.toFixed(2)+')';break;
+    case'fade-white':ctx.filter='brightness('+(1+q*2).toFixed(2)+')';break;
     case'circle':ctx.beginPath();ctx.arc(W/2,H/2,Math.max(W,H)*p,0,Math.PI*2);ctx.clip();break;
-    case'flash':ctx.globalAlpha=p;ctx.filter='brightness('+(1+q*2.5).toFixed(2)+')';break;
+    case'flash':ctx.filter='brightness('+(1+q*2.5).toFixed(2)+')';break;
     case'sepia':ctx.filter='sepia('+q.toFixed(2)+') brightness('+(1+q*.8).toFixed(2)+') saturate('+(1+q).toFixed(2)+')';break;
   }
 }
@@ -2540,6 +2541,8 @@ function drawClip(ctx,c,local){
   if(fStr)ctx.filter=fStr;
   if(c.rotate||c.mirror){ctx.translate(W/2,H/2);if(c.rotate)ctx.rotate(c.rotate*Math.PI/180);if(c.mirror)ctx.scale(-1,1);ctx.translate(-W/2,-H/2);}
   try{ctx.drawImage(el,(W-dw)/2,(H-dh)/2,dw,dh)}catch(e){}
+  if(type==='fade-white'||type==='flash'){const q=1-p;if(q>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=q;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.restore();}}
+  else if(type==='fade-black'){const q=1-p;if(q>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';ctx.globalAlpha=q;ctx.fillStyle='#000000';ctx.fillRect(0,0,W,H);ctx.restore();}}
   ctx.restore();
 }
 function wrapLines(ctx,text,maxW){
@@ -2892,23 +2895,51 @@ function fillTextPane(){
     $('txStyle').value=t.style;$('txAnim').value=t.anim||'none';$('txSize').value=t.size;$('txX').value=t.x;$('txY').value=t.y}
 }
 function relayout(keepT){layout();V.t=clamp(V.t,0,V.total);renderTL();refreshPanels()}
-$('inType').onchange=()=>{const c=selClip();if(c){c.inFx.type=$('inType').value;if(c.inFx.type!=='none'&&!(c.inFx.dur>0))c.inFx.dur=.6;renderTL();refreshPanels();previewFx(c,'in')}};
-$('outType').onchange=()=>{const c=selClip();if(c){c.outFx.type=$('outType').value;if(c.outFx.type!=='none'&&!(c.outFx.dur>0))c.outFx.dur=.6;renderTL();refreshPanels();previewFx(c,'out')}};
+$('inType').onchange=()=>{const c=selClip();if(c){pushHistory();c.inFx.type=$('inType').value;if(c.inFx.type!=='none'&&!(c.inFx.dur>0))c.inFx.dur=.6;renderTL();refreshPanels();previewFx(c,'in')}};
+$('outType').onchange=()=>{const c=selClip();if(c){pushHistory();c.outFx.type=$('outType').value;if(c.outFx.type!=='none'&&!(c.outFx.dur>0))c.outFx.dur=.6;renderTL();refreshPanels();previewFx(c,'out')}};
 $('inDur').oninput=()=>{const c=selClip(),v=parseFloat($('inDur').value);if(c&&isFinite(v)){c.inFx.dur=clamp(v,0,5);renderTL()}};
 $('outDur').oninput=()=>{const c=selClip(),v=parseFloat($('outDur').value);if(c&&isFinite(v)){c.outFx.dur=clamp(v,0,5);renderTL()}};
 function previewFx(c,which){ // jump just before the effect and play so you can see it
   layout();const d=Math.min(which==='in'?c.inFx.dur:c.outFx.dur,c.d/2);
   pauseV();V.t=which==='in'?c.start:Math.max(c.start,c.start+c.d-d-0.4);
-  playV();
   const stopAt=which==='in'?c.start+d+0.6:c.start+c.d;
-  const chk=setInterval(()=>{if(!V.playing||V.t>=stopAt){clearInterval(chk);if(V.playing)pauseV()}},50);
+  playV().then(()=>{
+    if(!V.playing)return;
+    const chk=setInterval(()=>{if(!V.playing||V.t>=stopAt){clearInterval(chk);if(V.playing)pauseV()}},50);
+  });
 }
+$('applyTransAll').onclick=()=>{
+  if(!V.clips.length)return;
+  pushHistory();
+  const inType=$('inType').value,inDur=clamp(parseFloat($('inDur').value)||0,0,5);
+  const outType=$('outType').value,outDur=clamp(parseFloat($('outDur').value)||0,0,5);
+  for(const x of V.clips){x.inFx={type:inType,dur:inType!=='none'&&!(inDur>0)?.6:inDur};x.outFx={type:outType,dur:outType!=='none'&&!(outDur>0)?.6:outDur};}
+  renderTL();refreshPanels();drawFrame();
+  $('videoStatus').textContent='Applied start/end FX transitions to all '+V.clips.length+' clip(s).';
+};
 $('speedSel').onchange=()=>{pushHistory();const c=selClip();if(c){c.speed=+$('speedSel').value;relayout()}};
+$('applySpeedAll').onclick=()=>{
+  if(!V.clips.length)return;
+  pushHistory();
+  const spd=+$('speedSel').value||1;
+  let n=0;
+  for(const x of V.clips){if(x.kind==='video'){x.speed=spd;n++}}
+  relayout();drawFrame();
+  $('videoStatus').textContent='Applied '+spd+'× speed to all '+n+' video clip(s).';
+};
 $('imgDur').oninput=()=>{const c=selClip(),v=parseFloat($('imgDur').value);if(c&&v>=0.5){c.dur=v;relayout()}};
 $('trIn').onchange=()=>{pushHistory();const c=selClip();if(!c)return;c.srcIn=clamp(parseFloat($('trIn').value)||0,0,c.srcOut-0.1);relayout()};
 $('trOut').onchange=()=>{pushHistory();const c=selClip();if(!c)return;c.srcOut=clamp(parseFloat($('trOut').value)||c.fileDur,c.srcIn+0.1,c.fileDur||1e9);relayout()};
 $('muteClip').onchange=()=>{pushHistory();const c=selClip();if(c)c.mute=$('muteClip').checked};
 $('clipFilter').onchange=()=>{pushHistory();const c=selClip();if(c){c.filter=$('clipFilter').value;drawFrame()}};
+$('applyFilterAll').onclick=()=>{
+  if(!V.clips.length)return;
+  pushHistory();
+  const flt=$('clipFilter').value||'none';
+  for(const x of V.clips){x.filter=flt;}
+  renderTL();refreshPanels();drawFrame();
+  $('videoStatus').textContent='Applied filter ('+$('clipFilter').selectedOptions[0]?.textContent+') to all '+V.clips.length+' clip(s).';
+};
 $('reverseClip').onchange=()=>{pushHistory();const c=selClip();if(c){c.reverse=$('reverseClip').checked;if(c.reverse)c.mute=true;refreshPanels()}};
 $('dupClip').onclick=()=>{const c=selClip();if(!c)return;pushHistory();const i=V.clips.indexOf(c),copy=newClip({...c,name:c.name+' copy',url:c.url,el:c.kind==='video'?makeVideoEl(c.url):c.el,node:null,gain:null,inFx:{type:'none',dur:.6},outFx:{type:'none',dur:.6}});if(c.kind==='video'){copy.srcIn=c.srcIn;copy.srcOut=c.srcOut;copy.fileDur=c.fileDur}else copy.dur=c.dur;V.clips.splice(i+1,0,copy);layout();V.sel=copy.id;V.t=copy.start;renderTL();refreshPanels()};
 $('freezeBtn').onclick=()=>{const loc=locate(V.t);if(!loc)return;const c=loc.clip;if(c.kind!=='video')return;pushHistory();pauseV();syncMedia();try{const cc=document.createElement('canvas');cc.width=V.W;cc.height=V.H;drawClip(sctx,c,loc.local);cc.getContext('2d').drawImage(stage,0,0);cc.toBlob(b=>{if(!b)return;const url=URL.createObjectURL(b),im=new Image();im.onload=()=>{const frozen=newClip({kind:'image',name:'Freeze frame',url,file:b,el:im,natW:V.W,natH:V.H,dur:2});const i=V.clips.indexOf(c);V.clips.splice(i+1,0,frozen);layout();V.sel=frozen.id;renderTL();refreshPanels()},im.onerror=()=>{};im.src=url},'image/png')}catch(err){$('videoStatus').textContent='Freeze frame unavailable: '+err.message}};
