@@ -3498,15 +3498,223 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
   });
 
-  // ---- 3. ANIMATE PHOTO IN AI LAB (LivePortrait Free Online AI + Motion) ----
-  let animImg = null, animSrcBlob = null, animFaceFrames = [], animRaf = 0;
-  function drawAnimBmp(ctx, bmp, W, H, sc, dx, dy, alpha){
-    ctx.save(); ctx.globalAlpha = alpha;
-    const s = Math.max(W/bmp.width, H/bmp.height) * sc;
-    const dw = bmp.width*s, dh = bmp.height*s;
-    ctx.drawImage(bmp, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
-    ctx.restore();
+  // ---- 3. ANIMATE PHOTO IN AI LAB (MediaPipe AI Face Landmarks + Real-Time Mesh Warp) ----
+  let animImg = null, animSrcBlob = null, animLandmarks = null, animRaf = 0;
+  let animFaceState = { active:false, preset:'smile-blink', smile:0, blinkL:0, blinkR:0, yaw:0, pitch:0, roll:0 };
+  let mpFaceLandmarkerPromise = null;
+
+  async function getFaceLandmarker(){
+    if(mpFaceLandmarkerPromise) return mpFaceLandmarkerPromise;
+    mpFaceLandmarkerPromise = (async()=>{
+      const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+      const { FilesetResolver, FaceLandmarker } = mod;
+      const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const modelUrls = [
+        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+        'https://github.com/sanderdesnaijer/mediapipe-model-mirrors/releases/download/v1/face_landmarker.task'
+      ];
+      let lastErr = null;
+      for(const url of modelUrls){
+        try{
+          return await FaceLandmarker.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: url, delegate: 'CPU' },
+            runningMode: 'IMAGE', numFaces: 1
+          });
+        }catch(e){ lastErr = e; }
+      }
+      throw lastErr || new Error('Face model unavailable');
+    })().catch(e=>{ mpFaceLandmarkerPromise = null; throw e; });
+    return mpFaceLandmarkerPromise;
   }
+
+  function extractFaceRig(mesh, W, H){
+    if(!mesh || !mesh.length){
+      return {
+        detected:false,
+        cx:W*0.5, cy:H*0.42, faceW:W*0.36, faceH:H*0.44,
+        le:{x:W*0.41, y:H*0.37, w:W*0.08, h:H*0.03},
+        re:{x:W*0.59, y:H*0.37, w:W*0.08, h:H*0.03},
+        ml:{x:W*0.43, y:H*0.53}, mr:{x:W*0.57, y:H*0.53},
+        mc:{x:W*0.50, y:H*0.53}, mw:W*0.14
+      };
+    }
+    const pt = i => ({ x: mesh[i].x * W, y: mesh[i].y * H });
+    const top = pt(10), chin = pt(152), leftC = pt(234), rightC = pt(454);
+    const ml = pt(61), mr = pt(291), upLip = pt(13), loLip = pt(14);
+    const leTop = pt(159), leBot = pt(145), leIn = pt(133), leOut = pt(33);
+    const reTop = pt(386), reBot = pt(374), reIn = pt(362), reOut = pt(263);
+    const faceW = Math.max(40, Math.hypot(rightC.x - leftC.x, rightC.y - leftC.y));
+    const faceH = Math.max(40, Math.hypot(chin.x - top.x, chin.y - top.y));
+    return {
+      detected:true,
+      cx:(leftC.x+rightC.x)/2, cy:(top.y+chin.y)/2, faceW, faceH,
+      le:{ x:(leIn.x+leOut.x)/2, y:(leTop.y+leBot.y)/2, w:Math.max(12, Math.abs(leIn.x-leOut.x)), h:Math.max(6, Math.abs(leBot.y-leTop.y)) },
+      re:{ x:(reIn.x+reOut.x)/2, y:(reTop.y+reBot.y)/2, w:Math.max(12, Math.abs(reOut.x-reIn.x)), h:Math.max(6, Math.abs(reBot.y-reTop.y)) },
+      ml, mr, mc:{ x:(upLip.x+loLip.x)/2, y:(upLip.y+loLip.y)/2 }, mw:Math.max(16, Math.hypot(mr.x-ml.x, mr.y-ml.y))
+    };
+  }
+
+  function computeFaceWarp(sx, sy, W, H, rig, expr){
+    // Keep outer border pinned so there are zero edge tears
+    const edgeFade = Math.min(1, Math.min(sx, W-sx)/(W*0.08), Math.min(sy, H-sy)/(H*0.08));
+    if(edgeFade <= 0) return { x:sx, y:sy };
+    let dx = 0, dy = 0;
+
+    // 1. Head Turn (Yaw), Nod (Pitch), Tilt (Roll)
+    const fdx = sx - rig.cx, fdy = sy - rig.cy;
+    const fDist2 = (fdx*fdx)/(rig.faceW*rig.faceW*0.65) + (fdy*fdy)/(rig.faceH*rig.faceH*0.65);
+    const headW = Math.exp(-fDist2 * 1.15);
+    if(expr.yaw){
+      dx += expr.yaw * rig.faceW * 0.16 * headW;
+      // Subtle perspective foreshortening
+      dx -= (fdx / Math.max(1, rig.faceW)) * Math.abs(expr.yaw) * rig.faceW * 0.05 * headW;
+    }
+    if(expr.pitch){
+      dy += expr.pitch * rig.faceH * 0.12 * headW;
+    }
+    if(expr.roll){
+      const ang = expr.roll * 0.18 * headW;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      dx += (fdx*(ca-1) - fdy*sa);
+      dy += (fdx*sa + fdy*(ca-1));
+    }
+
+    // 2. Smile (lift & widen mouth corners + cheek lift)
+    if(expr.smile){
+      const sm = expr.smile;
+      const rMouth = rig.mw * 0.55;
+      for(const [corner, dir] of [[rig.ml, -1], [rig.mr, 1]]){
+        const cx = sx - corner.x, cy = sy - corner.y;
+        const w = Math.exp(-(cx*cx + cy*cy)/(2*rMouth*rMouth));
+        dx += dir * sm * rig.mw * 0.11 * w;
+        dy -= sm * rig.mw * 0.14 * w;
+      }
+      // Subtle lower lip curve & cheek lift
+      const mcx = sx - rig.mc.x, mcy = sy - (rig.mc.y + rig.mw*0.12);
+      const wm = Math.exp(-(mcx*mcx)/(2*rig.mw*rig.mw*0.25) - (mcy*mcy)/(2*rig.mw*rig.mw*0.12));
+      dy += sm * rig.mw * 0.04 * wm;
+    }
+
+    // 3. Blink / Wink (close upper eyelid down & lower lid slightly up)
+    const doEye = (eye, amt) => {
+      if(!amt) return;
+      const rx = eye.w * 0.72, ry = eye.h * 1.9;
+      const ex = sx - eye.x, ey = sy - eye.y;
+      const w = Math.exp(-(ex*ex)/(2*rx*rx) - (ey*ey)/(2*ry*ry));
+      if(ey <= 0){
+        dy += amt * eye.h * 0.95 * w;
+      }else{
+        dy -= amt * eye.h * 0.35 * w;
+      }
+    };
+    doEye(rig.le, expr.blinkL);
+    doEye(rig.re, expr.blinkR);
+
+    return { x: sx + dx * edgeFade, y: sy + dy * edgeFade };
+  }
+
+  function solveAffineTriangle(s0, s1, s2, d0, d1, d2){
+    const denom = (s0.x - s2.x)*(s1.y - s2.y) - (s1.x - s2.x)*(s0.y - s2.y);
+    if(Math.abs(denom) < 1e-5) return null;
+    const a = ((d0.x - d2.x)*(s1.y - s2.y) - (d1.x - d2.x)*(s0.y - s2.y)) / denom;
+    const c = ((d1.x - d2.x)*(s0.x - s2.x) - (d0.x - d2.x)*(s1.x - s2.x)) / denom;
+    const e = d2.x - a*s2.x - c*s2.y;
+    const b = ((d0.y - d2.y)*(s1.y - s2.y) - (d1.y - d2.y)*(s0.y - s2.y)) / denom;
+    const d = ((d1.y - d2.y)*(s0.x - s2.x) - (d0.y - d2.y)*(s1.x - s2.x)) / denom;
+    const f = d2.y - b*s2.x - d*s2.y;
+    return [a, b, c, d, e, f];
+  }
+
+  function drawWarpedFace(ctx, bmp, W, H, rig, expr, camSc, camDx, camDy){
+    const G = 18;
+    const srcPts = [], dstPts = [];
+    for(let j=0; j<=G; j++){
+      for(let i=0; i<=G; i++){
+        const sx = (i/G)*W, sy = (j/G)*H;
+        const wp = computeFaceWarp(sx, sy, W, H, rig, expr);
+        srcPts.push({x:sx, y:sy});
+        dstPts.push({
+          x: W/2 + (wp.x - W/2)*camSc + camDx,
+          y: H/2 + (wp.y - H/2)*camSc + camDy
+        });
+      }
+    }
+    const drawTri = (i0, i1, i2) => {
+      const s0=srcPts[i0], s1=srcPts[i1], s2=srcPts[i2];
+      const d0=dstPts[i0], d1=dstPts[i1], d2=dstPts[i2];
+      const m = solveAffineTriangle(s0, s1, s2, d0, d1, d2);
+      if(!m) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(d0.x, d0.y); ctx.lineTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y);
+      ctx.closePath();
+      ctx.clip();
+      ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+      const sc = Math.max(W/bmp.width, H/bmp.height);
+      const dw = bmp.width*sc, dh = bmp.height*sc;
+      ctx.drawImage(bmp, (W-dw)/2, (H-dh)/2, dw, dh);
+      ctx.restore();
+    };
+    for(let j=0; j<G; j++){
+      for(let i=0; i<G; i++){
+        const a=j*(G+1)+i, b=a+1, c=a+(G+1), d=c+1;
+        drawTri(a, b, d);
+        drawTri(a, d, c);
+      }
+    }
+    // Draw natural lash shadow line when eyelids close
+    const drawLash = (eye, amt) => {
+      if(amt < 0.45) return;
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.65, (amt - 0.45) * 1.15);
+      ctx.strokeStyle = '#1f1612';
+      ctx.lineWidth = Math.max(1.8, eye.h * 0.22);
+      ctx.lineCap = 'round';
+      const ex = W/2 + (eye.x - W/2)*camSc + camDx + expr.yaw*rig.faceW*0.16;
+      const ey = H/2 + (eye.y + eye.h*0.25 - H/2)*camSc + camDy + expr.pitch*rig.faceH*0.12;
+      ctx.beginPath();
+      ctx.moveTo(ex - eye.w*0.42*camSc, ey);
+      ctx.quadraticCurveTo(ex, ey + eye.h*0.35*camSc, ex + eye.w*0.42*camSc, ey);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawLash(rig.le, expr.blinkL);
+    drawLash(rig.re, expr.blinkR);
+  }
+
+  function exprAtProgress(p){
+    const preset = $id('animFacePreset').value;
+    if(preset === 'motion-only') return { smile:0, blinkL:0, blinkR:0, yaw:0, pitch:0, roll:0 };
+    const wave = Math.sin(Math.PI * p); // smooth 0 -> 1 -> 0
+    const pulse2 = Math.pow(Math.max(0, Math.sin(Math.PI * 2 * p)), 2); // blink pulse
+    if(preset === 'smile-blink'){
+      const blink = p > 0.35 && p < 0.65 ? Math.sin(Math.PI * (p - 0.35) / 0.3) : 0;
+      return { smile: wave * 1.0, blinkL: blink, blinkR: blink, yaw: 0, pitch: 0, roll: 0 };
+    }
+    if(preset === 'smile') return { smile: wave * 1.1, blinkL:0, blinkR:0, yaw:0, pitch:0, roll:0 };
+    if(preset === 'blink'){
+      const b = Math.max(pulse2, p > 0.2 && p < 0.45 ? Math.sin(Math.PI*(p-0.2)/0.25) : 0);
+      return { smile:0, blinkL:b, blinkR:b, yaw:0, pitch:0, roll:0 };
+    }
+    if(preset === 'head-turn'){
+      const yw = Math.sin(Math.PI * 2 * p) * 0.9;
+      return { smile: wave*0.25, blinkL:0, blinkR:0, yaw:yw, pitch:0, roll:yw*0.15 };
+    }
+    if(preset === 'turn-left') return { smile:0, blinkL:0, blinkR:0, yaw:-wave*0.95, pitch:0, roll:-wave*0.12 };
+    if(preset === 'turn-right') return { smile:0, blinkL:0, blinkR:0, yaw:wave*0.95, pitch:0, roll:wave*0.12 };
+    if(preset === 'wink-smile') return { smile:wave*0.95, blinkL:wave*0.95, blinkR:0, yaw:0, pitch:0, roll:wave*0.1 };
+    if(preset === 'nod-smile') return { smile:wave*0.85, blinkL:0, blinkR:0, yaw:0, pitch:Math.sin(Math.PI*2*p)*0.8, roll:0 };
+    // Custom sliders
+    return {
+      smile: wave * (+$id('afSmile').value),
+      blinkL: wave * Math.max(0, -$id('afBlink').value / 20),
+      blinkR: wave * Math.max(0, -$id('afBlink').value / 20),
+      yaw: wave * (+$id('afYaw').value / 20),
+      pitch: wave * (+$id('afPitch').value / 20),
+      roll: wave * (+$id('afRoll').value / 20)
+    };
+  }
+
   function drawAnimFrame(p){
     if(!animImg) return;
     const cv = $id('animCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -3518,109 +3726,58 @@ document.addEventListener('DOMContentLoaded', function(){
     else if(style==='pan-left'){ sc = 1.18; dx = W*0.07 - W*0.14*p; }
     else if(style==='ken-burns'){ sc = 1.05 + 0.15*p; dx = -W*0.03 + W*0.06*p; dy = -H*0.02 + H*0.04*p; }
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-    if(animFaceFrames.length){
-      const seq = [animImg, ...animFaceFrames, animImg];
-      const segs = seq.length - 1;
-      const pos = Math.min(segs - 0.0001, Math.max(0, p * segs));
-      const idx = Math.floor(pos), frac = pos - idx;
-      const smooth = frac * frac * (3 - 2 * frac);
-      drawAnimBmp(ctx, seq[idx], W, H, sc, dx, dy, 1);
-      drawAnimBmp(ctx, seq[idx+1], W, H, sc, dx, dy, smooth);
+
+    const rig = animLandmarks || extractFaceRig(null, W, H);
+    const expr = animFaceState.active ? exprAtProgress(p) : { smile:0, blinkL:0, blinkR:0, yaw:0, pitch:0, roll:0 };
+    if(expr.smile || expr.blinkL || expr.blinkR || expr.yaw || expr.pitch || expr.roll){
+      drawWarpedFace(ctx, animImg, W, H, rig, expr, sc, dx, dy);
     }else{
-      drawAnimBmp(ctx, animImg, W, H, sc, dx, dy, 1);
+      const s = Math.max(W/animImg.width, H/animImg.height) * sc;
+      const dw = animImg.width*s, dh = animImg.height*s;
+      ctx.drawImage(animImg, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
     }
   }
   async function loadAnimBlob(blob){
     const bmp = await createImageBitmap(blob);
-    animImg = bmp; animSrcBlob = blob; animFaceFrames = [];
+    animImg = bmp; animSrcBlob = blob; animLandmarks = null; animFaceState.active = false;
     $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = $id('animAiRunBtn').disabled = false;
     drawAnimFrame(0);
-    $id('animStatus').textContent = 'Photo ready. Tap Animate Face (Free Online AI) or Preview.';
+    $id('animStatus').textContent = 'Photo ready. Tap Animate Face (Free AI) to detect face & preview smile/blink/head turn.';
   }
   $id('animFacePreset')?.addEventListener('change', ()=>{
     const v = $id('animFacePreset').value;
     $id('animCustomFace')?.classList.toggle('hidden', v !== 'custom');
     $id('animAiRunBtn')?.classList.toggle('hidden', v === 'motion-only');
-    if(v === 'motion-only' && $id('animStyle').value === 'none') $id('animStyle').value = 'zoom-in';
+    if(v === 'motion-only'){
+      animFaceState.active = false;
+      if($id('animStyle').value === 'none') $id('animStyle').value = 'zoom-in';
+    }
   });
   [['afSmile','afSmileLbl'],['afBlink','afBlinkLbl'],['afYaw','afYawLbl'],['afPitch','afPitchLbl'],['afRoll','afRollLbl'],['afWink','afWinkLbl']].forEach(([i,l])=>{
     $id(i)?.addEventListener('input', ()=>{ $id(l).textContent = $id(i).value; });
   });
-
-  let gradioClientMod = null;
-  async function loadGradioClient(){
-    if(gradioClientMod) return gradioClientMod;
-    try{ gradioClientMod = await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm'); }
-    catch(_){ gradioClientMod = await import('https://esm.sh/@gradio/client'); }
-    return gradioClientMod;
-  }
-  function buildExprArgs(params, imgBlob, expr){
-    const defaults = {
-      rotate_pitch: expr.pitch||0, rotate_yaw: expr.yaw||0, rotate_roll: expr.roll||0,
-      blink: expr.blink||0, eyebrow: expr.eyebrow||0, wink: expr.wink||0,
-      pupil_x: 0, pupil_y: 0, aaa: 0, eee: 0, woo: 0, smile: expr.smile||0,
-      src_ratio: 1, sample_ratio: 1, sample_parts: 'All', crop_factor: 1.7
-    };
-    return params.map(pm=>{
-      const nm = String(pm.parameter_name || pm.label || '').toLowerCase();
-      if(nm.includes('image') || nm.includes('img') || nm.includes('src_image') || pm.type==='Blob' || pm.component==='Image') return imgBlob;
-      for(const k of Object.keys(defaults)){ if(nm === k || nm.includes(k)) return defaults[k]; }
-      return pm.parameter_default !== undefined ? pm.parameter_default : 0;
-    });
-  }
-  async function runExpressionFrame(app, endpoint, params, imgBlob, expr){
-    const args = buildExprArgs(params, imgBlob, expr);
-    const res = await withTimeout(app.predict(endpoint, args), 60000, 'Online AI timed out');
-    const item = Array.isArray(res?.data) ? res.data[0] : res?.data;
-    const outUrl = typeof item === 'string' ? item : (item?.url || item?.path || '');
-    if(!outUrl) throw new Error('No image returned from AI Space');
-    const resp = await fetch(outUrl);
-    if(!resp.ok) throw new Error('Failed to download AI frame');
-    const b = await resp.blob();
-    return await createImageBitmap(b);
-  }
   $id('animAiRunBtn')?.addEventListener('click', async ()=>{
-    if(!animSrcBlob) return;
+    if(!animImg) return;
     const btn = $id('animAiRunBtn'), st = $id('animStatus');
-    btn.disabled = true; animFaceFrames = [];
+    btn.disabled = true;
+    const cv = $id('animCanvas'), W = cv.width, H = cv.height;
     try{
-      st.textContent = 'Preparing photo & connecting to free LivePortrait AI…';
-      const small = await shrinkImage(animSrcBlob, 768);
-      const { Client } = await loadGradioClient();
-      const app = await withTimeout(Client.connect('fffiloni/expression-editor'), 30000, 'Could not connect to AI Space');
-      const info = await app.view_api();
-      const named = info?.named_endpoints || {};
-      const epKey = Object.keys(named).find(k=>k.includes('predict') || k.includes('run')) || Object.keys(named)[0];
-      const epInfo = epKey ? named[epKey] : (info?.unnamed_endpoints?.[0]);
-      const endpoint = epKey || 0;
-      const params = epInfo?.parameters || [];
-      if(!params.length) throw new Error('Expression API schema unavailable');
-
-      const preset = $id('animFacePreset').value;
-      let keyframes = [];
-      if(preset==='smile-blink') keyframes = [{smile:0.95, blink:0}, {smile:0.9, blink:-18}];
-      else if(preset==='smile') keyframes = [{smile:1.05}];
-      else if(preset==='blink') keyframes = [{blink:-18}];
-      else if(preset==='head-turn') keyframes = [{yaw:-15, smile:0.2}, {yaw:15, smile:0.2}];
-      else if(preset==='turn-left') keyframes = [{yaw:-16}];
-      else if(preset==='turn-right') keyframes = [{yaw:16}];
-      else if(preset==='wink-smile') keyframes = [{wink:18, smile:0.9}];
-      else if(preset==='nod-smile') keyframes = [{pitch:12, smile:0.75}];
-      else keyframes = [{
-        smile:+$id('afSmile').value, blink:+$id('afBlink').value,
-        yaw:+$id('afYaw').value, pitch:+$id('afPitch').value,
-        roll:+$id('afRoll').value, wink:+$id('afWink').value
-      }];
-
-      for(let i=0; i<keyframes.length; i++){
-        st.textContent = `Generating AI facial expression (${i+1}/${keyframes.length})…`;
-        const bmp = await runExpressionFrame(app, endpoint, params, small.blob, keyframes[i]);
-        animFaceFrames.push(bmp);
-      }
-      st.textContent = 'AI face animation ready! Playing preview…';
+      st.textContent = 'Detecting facial landmarks with MediaPipe AI…';
+      drawAnimFrame(0);
+      const landmarker = await withTimeout(getFaceLandmarker(), 25000, 'Face AI model timed out');
+      const res = landmarker.detect(cv);
+      const mesh = res?.faceLandmarks?.[0];
+      animLandmarks = extractFaceRig(mesh, W, H);
+      animFaceState.active = true;
+      st.textContent = mesh
+        ? 'Face landmarks locked! Previewing ' + $id('animFacePreset').options[$id('animFacePreset').selectedIndex].text + '.'
+        : 'No clear face detected — using portrait center estimate. Previewing…';
       $id('animPreviewBtn').click();
     }catch(err){
-      st.textContent = 'Online AI Space busy or unreachable (' + (err?.message||err) + '). Try again or use Camera Motion Only.';
+      animLandmarks = extractFaceRig(null, W, H);
+      animFaceState.active = true;
+      st.textContent = 'Using portrait mesh fallback (' + (err?.message||err) + '). Previewing…';
+      $id('animPreviewBtn').click();
     }finally{
       btn.disabled = false;
     }
