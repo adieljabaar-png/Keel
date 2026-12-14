@@ -3107,15 +3107,27 @@ document.addEventListener('DOMContentLoaded', function(){
 <div id="ccAnimateModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Animate Photo in AI Lab">
   <div class="cc-modal">
     <div class="cc-modal-head"><h3>✦ Animate Photo in AI Lab</h3><button class="btn sm" data-ccclose="ccAnimateModal" type="button">✕</button></div>
-    <p class="small">Turn any still photo into a smooth animated video clip (zoom, pan, or pulse) — 100% free &amp; unlimited.</p>
+    <p class="small">Make a person smile, blink, wink, or turn their head using free online AI (LivePortrait) or apply smooth camera motion — 100% free &amp; unlimited.</p>
     <div class="row"><button class="btn gold" id="animPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="animUseCurBtn" type="button">Use Current Photo</button></div>
     <input type="file" id="animFileInput" accept="image/*" hidden="">
     <div class="g2">
-      <div class="field"><label>Motion Style</label><select id="animStyle"><option value="zoom-in">Smooth Zoom In</option><option value="zoom-out">Smooth Zoom Out</option><option value="pan-right">Cinematic Pan Right</option><option value="pan-left">Cinematic Pan Left</option><option value="ken-burns">Ken Burns Drift</option></select></div>
+      <div class="field"><label>AI Face Action (Online AI)</label><select id="animFacePreset"><option value="smile-blink">😊 Smile &amp; Blink</option><option value="smile">😄 Smile</option><option value="blink">😌 Natural Blink</option><option value="head-turn">↔ Turn Head Left &amp; Right</option><option value="turn-left">← Turn Head Left</option><option value="turn-right">→ Turn Head Right</option><option value="wink-smile">😉 Wink &amp; Smile</option><option value="nod-smile">↕ Nod &amp; Smile</option><option value="custom">🎛 Custom Face Controls</option><option value="motion-only">🎥 Camera Motion Only (Offline)</option></select></div>
       <div class="field"><label>Duration (s)</label><select id="animDur"><option value="3">3 seconds</option><option value="5" selected="">5 seconds</option><option value="8">8 seconds</option></select></div>
     </div>
+    <div id="animCustomFace" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;background:var(--bg)">
+      <div class="g2">
+        <div class="field" style="margin:2px 0"><label>Smile <span id="afSmileLbl">0.8</span></label><input type="range" id="afSmile" min="-0.3" max="1.3" step="0.1" value="0.8"></div>
+        <div class="field" style="margin:2px 0"><label>Blink <span id="afBlinkLbl">0</span></label><input type="range" id="afBlink" min="-20" max="5" step="1" value="0"></div>
+        <div class="field" style="margin:2px 0"><label>Head Turn (Yaw) <span id="afYawLbl">0</span></label><input type="range" id="afYaw" min="-20" max="20" step="1" value="0"></div>
+        <div class="field" style="margin:2px 0"><label>Head Nod (Pitch) <span id="afPitchLbl">0</span></label><input type="range" id="afPitch" min="-20" max="20" step="1" value="0"></div>
+        <div class="field" style="margin:2px 0"><label>Head Tilt (Roll) <span id="afRollLbl">0</span></label><input type="range" id="afRoll" min="-20" max="20" step="1" value="0"></div>
+        <div class="field" style="margin:2px 0"><label>Wink <span id="afWinkLbl">0</span></label><input type="range" id="afWink" min="0" max="25" step="1" value="0"></div>
+      </div>
+    </div>
+    <div class="field" id="animMotionField" style="margin-top:4px"><label>Camera Motion Overlay</label><select id="animStyle"><option value="none">Static Camera (Face Motion Only)</option><option value="zoom-in">Smooth Zoom In</option><option value="zoom-out">Smooth Zoom Out</option><option value="pan-right">Cinematic Pan Right</option><option value="pan-left">Cinematic Pan Left</option><option value="ken-burns">Ken Burns Drift</option></select></div>
+    <div class="row" style="margin-top:6px"><button class="btn primary" id="animAiRunBtn" type="button" disabled="">✦ Animate Face (Free Online AI)</button></div>
     <div class="cc-preview-box"><canvas id="animCanvas" width="720" height="720"></canvas></div>
-    <div class="status" id="animStatus">Pick a photo to preview and animate.</div>
+    <div class="status" id="animStatus">Pick a photo to animate face expressions or camera motion.</div>
     <div class="row">
       <button class="btn gold" id="animPreviewBtn" type="button" disabled="">▶ Preview Motion</button>
       <button class="btn primary" id="animSendVideoBtn" type="button" disabled="">＋ Send to Video Studio</button>
@@ -3486,30 +3498,133 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
   });
 
-  // ---- 3. ANIMATE PHOTO IN AI LAB ----
-  let animImg = null, animRaf = 0;
+  // ---- 3. ANIMATE PHOTO IN AI LAB (LivePortrait Free Online AI + Motion) ----
+  let animImg = null, animSrcBlob = null, animFaceFrames = [], animRaf = 0;
+  function drawAnimBmp(ctx, bmp, W, H, sc, dx, dy, alpha){
+    ctx.save(); ctx.globalAlpha = alpha;
+    const s = Math.max(W/bmp.width, H/bmp.height) * sc;
+    const dw = bmp.width*s, dh = bmp.height*s;
+    ctx.drawImage(bmp, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
+    ctx.restore();
+  }
   function drawAnimFrame(p){
     if(!animImg) return;
     const cv = $id('animCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     const style = $id('animStyle').value;
     let sc = 1, dx = 0, dy = 0;
-    if(style==='zoom-in'){ sc = 1 + 0.25*p; }
-    else if(style==='zoom-out'){ sc = 1.25 - 0.25*p; }
-    else if(style==='pan-right'){ sc = 1.2; dx = -W*0.08 + W*0.16*p; }
-    else if(style==='pan-left'){ sc = 1.2; dx = W*0.08 - W*0.16*p; }
-    else { sc = 1.05 + 0.18*p; dx = -W*0.04 + W*0.08*p; dy = -H*0.03 + H*0.06*p; }
+    if(style==='zoom-in'){ sc = 1 + 0.22*p; }
+    else if(style==='zoom-out'){ sc = 1.22 - 0.22*p; }
+    else if(style==='pan-right'){ sc = 1.18; dx = -W*0.07 + W*0.14*p; }
+    else if(style==='pan-left'){ sc = 1.18; dx = W*0.07 - W*0.14*p; }
+    else if(style==='ken-burns'){ sc = 1.05 + 0.15*p; dx = -W*0.03 + W*0.06*p; dy = -H*0.02 + H*0.04*p; }
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
-    const s = Math.max(W/animImg.width, H/animImg.height) * sc;
-    const dw = animImg.width*s, dh = animImg.height*s;
-    ctx.drawImage(animImg, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
+    if(animFaceFrames.length){
+      const seq = [animImg, ...animFaceFrames, animImg];
+      const segs = seq.length - 1;
+      const pos = Math.min(segs - 0.0001, Math.max(0, p * segs));
+      const idx = Math.floor(pos), frac = pos - idx;
+      const smooth = frac * frac * (3 - 2 * frac);
+      drawAnimBmp(ctx, seq[idx], W, H, sc, dx, dy, 1);
+      drawAnimBmp(ctx, seq[idx+1], W, H, sc, dx, dy, smooth);
+    }else{
+      drawAnimBmp(ctx, animImg, W, H, sc, dx, dy, 1);
+    }
   }
   async function loadAnimBlob(blob){
     const bmp = await createImageBitmap(blob);
-    animImg = bmp;
-    $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = false;
+    animImg = bmp; animSrcBlob = blob; animFaceFrames = [];
+    $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = $id('animAiRunBtn').disabled = false;
     drawAnimFrame(0);
-    $id('animStatus').textContent = 'Photo ready. Tap Preview Motion or Export Video.';
+    $id('animStatus').textContent = 'Photo ready. Tap Animate Face (Free Online AI) or Preview.';
   }
+  $id('animFacePreset')?.addEventListener('change', ()=>{
+    const v = $id('animFacePreset').value;
+    $id('animCustomFace')?.classList.toggle('hidden', v !== 'custom');
+    $id('animAiRunBtn')?.classList.toggle('hidden', v === 'motion-only');
+    if(v === 'motion-only' && $id('animStyle').value === 'none') $id('animStyle').value = 'zoom-in';
+  });
+  [['afSmile','afSmileLbl'],['afBlink','afBlinkLbl'],['afYaw','afYawLbl'],['afPitch','afPitchLbl'],['afRoll','afRollLbl'],['afWink','afWinkLbl']].forEach(([i,l])=>{
+    $id(i)?.addEventListener('input', ()=>{ $id(l).textContent = $id(i).value; });
+  });
+
+  let gradioClientMod = null;
+  async function loadGradioClient(){
+    if(gradioClientMod) return gradioClientMod;
+    try{ gradioClientMod = await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm'); }
+    catch(_){ gradioClientMod = await import('https://esm.sh/@gradio/client'); }
+    return gradioClientMod;
+  }
+  function buildExprArgs(params, imgBlob, expr){
+    const defaults = {
+      rotate_pitch: expr.pitch||0, rotate_yaw: expr.yaw||0, rotate_roll: expr.roll||0,
+      blink: expr.blink||0, eyebrow: expr.eyebrow||0, wink: expr.wink||0,
+      pupil_x: 0, pupil_y: 0, aaa: 0, eee: 0, woo: 0, smile: expr.smile||0,
+      src_ratio: 1, sample_ratio: 1, sample_parts: 'All', crop_factor: 1.7
+    };
+    return params.map(pm=>{
+      const nm = String(pm.parameter_name || pm.label || '').toLowerCase();
+      if(nm.includes('image') || nm.includes('img') || nm.includes('src_image') || pm.type==='Blob' || pm.component==='Image') return imgBlob;
+      for(const k of Object.keys(defaults)){ if(nm === k || nm.includes(k)) return defaults[k]; }
+      return pm.parameter_default !== undefined ? pm.parameter_default : 0;
+    });
+  }
+  async function runExpressionFrame(app, endpoint, params, imgBlob, expr){
+    const args = buildExprArgs(params, imgBlob, expr);
+    const res = await withTimeout(app.predict(endpoint, args), 60000, 'Online AI timed out');
+    const item = Array.isArray(res?.data) ? res.data[0] : res?.data;
+    const outUrl = typeof item === 'string' ? item : (item?.url || item?.path || '');
+    if(!outUrl) throw new Error('No image returned from AI Space');
+    const resp = await fetch(outUrl);
+    if(!resp.ok) throw new Error('Failed to download AI frame');
+    const b = await resp.blob();
+    return await createImageBitmap(b);
+  }
+  $id('animAiRunBtn')?.addEventListener('click', async ()=>{
+    if(!animSrcBlob) return;
+    const btn = $id('animAiRunBtn'), st = $id('animStatus');
+    btn.disabled = true; animFaceFrames = [];
+    try{
+      st.textContent = 'Preparing photo & connecting to free LivePortrait AI…';
+      const small = await shrinkImage(animSrcBlob, 768);
+      const { Client } = await loadGradioClient();
+      const app = await withTimeout(Client.connect('fffiloni/expression-editor'), 30000, 'Could not connect to AI Space');
+      const info = await app.view_api();
+      const named = info?.named_endpoints || {};
+      const epKey = Object.keys(named).find(k=>k.includes('predict') || k.includes('run')) || Object.keys(named)[0];
+      const epInfo = epKey ? named[epKey] : (info?.unnamed_endpoints?.[0]);
+      const endpoint = epKey || 0;
+      const params = epInfo?.parameters || [];
+      if(!params.length) throw new Error('Expression API schema unavailable');
+
+      const preset = $id('animFacePreset').value;
+      let keyframes = [];
+      if(preset==='smile-blink') keyframes = [{smile:0.95, blink:0}, {smile:0.9, blink:-18}];
+      else if(preset==='smile') keyframes = [{smile:1.05}];
+      else if(preset==='blink') keyframes = [{blink:-18}];
+      else if(preset==='head-turn') keyframes = [{yaw:-15, smile:0.2}, {yaw:15, smile:0.2}];
+      else if(preset==='turn-left') keyframes = [{yaw:-16}];
+      else if(preset==='turn-right') keyframes = [{yaw:16}];
+      else if(preset==='wink-smile') keyframes = [{wink:18, smile:0.9}];
+      else if(preset==='nod-smile') keyframes = [{pitch:12, smile:0.75}];
+      else keyframes = [{
+        smile:+$id('afSmile').value, blink:+$id('afBlink').value,
+        yaw:+$id('afYaw').value, pitch:+$id('afPitch').value,
+        roll:+$id('afRoll').value, wink:+$id('afWink').value
+      }];
+
+      for(let i=0; i<keyframes.length; i++){
+        st.textContent = `Generating AI facial expression (${i+1}/${keyframes.length})…`;
+        const bmp = await runExpressionFrame(app, endpoint, params, small.blob, keyframes[i]);
+        animFaceFrames.push(bmp);
+      }
+      st.textContent = 'AI face animation ready! Playing preview…';
+      $id('animPreviewBtn').click();
+    }catch(err){
+      st.textContent = 'Online AI Space busy or unreachable (' + (err?.message||err) + '). Try again or use Camera Motion Only.';
+    }finally{
+      btn.disabled = false;
+    }
+  });
   $id('animPickBtn')?.addEventListener('click', ()=>$id('animFileInput').click());
   $id('animFileInput')?.addEventListener('change', ()=>{ const f=$id('animFileInput').files[0]; if(f) loadAnimBlob(f); });
   $id('animUseCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) loadAnimBlob(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
