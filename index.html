@@ -19,8 +19,8 @@
   --line:#2C3244;
   --accent:#3B82F6;
   --accent-soft:rgba(59,130,246,.15);
-  --gold:#E5A93C;
-  --gold-ink:#16120A;
+  --gold:#FFFFFF;
+  --gold-ink:#0D0F14;
   --muted:#9CA3AF;
   --text:#F3F4F6;
   --radius:16px;
@@ -34,7 +34,7 @@
   --line:#D5DCE8;
   --accent:#2563EB;
   --accent-soft:rgba(37,99,235,.12);
-  --gold:#D97706;
+  --gold:#111827;
   --gold-ink:#FFFFFF;
   --muted:#4B5563;
   --text:#111827;
@@ -58,6 +58,57 @@
 :root[data-theme="day"] .hint{color:#1E3A8A;background:rgba(37,99,235,.08)}
 :root[data-theme="day"] .btn:hover,:root[data-theme="day"] .tab:hover,:root[data-theme="day"] .stab:hover{border-color:#B6C2D6}
 :root[data-theme="day"] .btn.danger{color:#B91C1C}
+:root[data-theme="day"] .btn.gold:hover{background:#1F2937;border-color:#1F2937}
+:root[data-theme="day"] .panel{box-shadow:0 10px 28px rgba(15,23,42,.08)}
+:root[data-theme="day"] .notice{color:#1E3A8A;background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.28)}
+:root[data-theme="day"] .vn-dock{background:rgba(255,255,255,.95);box-shadow:0 12px 32px rgba(15,23,42,.14)}
+:root[data-theme="day"] .vn-dock-btn.active{color:var(--accent);background:var(--accent-soft);border-color:rgba(37,99,235,.35)}
+:root[data-theme="day"] .vn-ratio-opt.active{color:var(--accent)}
+:root[data-theme="day"] .cc-img-slide-tab.active .cc-img-slide-ico{color:var(--accent)}
+:root[data-theme="day"] #ccImageHub .cc-free-pill{background:var(--panel2);color:var(--text);border-color:var(--line)}
+:root[data-theme="day"] #ccImageHub .cc-free-pill i{color:var(--accent)}
+:root[data-theme="day"] .cc-modal{box-shadow:0 24px 60px rgba(15,23,42,.22)}
+:root[data-theme="day"] .tp-stage{background:#111827}
+:root[data-theme="day"] .erase-busy{background:rgba(244,246,251,.84)}
+:root[data-theme="day"] .erase-busy-card{background:#FFFFFF;color:#111827;box-shadow:0 16px 40px rgba(15,23,42,.18)}
+:root[data-theme="day"] #globalBusyBar{background:rgba(255,255,255,.97);color:#111827;box-shadow:0 12px 36px rgba(15,23,42,.18)}
+.erase-busy{
+  position:absolute;inset:0;z-index:18;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(9,11,15,.78);backdrop-filter:blur(6px);
+}
+.erase-busy-card{
+  width:min(340px,92%);background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.55);color:var(--text);text-align:left;
+}
+.erase-busy.err .erase-busy-card{border-color:var(--red)}
+#eraseBusyTitle{font-size:13.5px;font-weight:700;margin-bottom:8px;color:var(--text)}
+#eraseBusyDetail{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}
+.model-panel{
+  border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;margin:10px 0;
+}
+.model-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:650;color:var(--text)}
+.badge{
+  font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:var(--panel3);color:var(--text);border:1px solid var(--line);
+}
+.mbar{height:7px;background:var(--panel3);border-radius:99px;overflow:hidden;margin-top:8px}
+.mbar>i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+.mbar.indet>i{width:38%!important;animation:ind 1.05s ease-in-out infinite}
+#globalBusyBar{
+  position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  z-index:20000;width:min(440px,92vw);background:rgba(21,24,33,.97);color:var(--text);
+  border:1px solid var(--accent);border-radius:14px;padding:12px 15px;
+  box-shadow:0 14px 38px rgba(0,0,0,.55);backdrop-filter:blur(12px);
+}
+#globalBusyBar.err{border-color:var(--red)}
+.gb-top{display:flex;align-items:center;gap:10px}
+.gb-spin{
+  width:16px;height:16px;border-radius:999px;border:2px solid var(--line);border-top-color:var(--accent);
+  animation:gbspin .8s linear infinite;flex:0 0 auto;
+}
+@keyframes gbspin{to{transform:rotate(360deg)}}
+#globalBusyTitle{font-size:13px;font-weight:700;color:var(--text)}
+#globalBusyDetail{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4}
 .cc-setting-row{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);
@@ -105,7 +156,7 @@ header{
 }
 .btn:hover,.tab:hover,.stab:hover{background:var(--panel3);border-color:#3B435B}
 .btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
-.btn.gold:hover{background:#EEB64E;border-color:#EEB64E}
+.btn.gold:hover{background:#E5E7EB;border-color:#E5E7EB}
 .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 .btn.danger{border-color:rgba(239,68,68,.4);color:#FCA5A5;background:rgba(239,68,68,.08)}
 .btn.danger:hover{background:rgba(239,68,68,.16)}
@@ -152,7 +203,7 @@ main{width:100%;max-width:1280px;margin:auto;padding:20px 18px 80px;overflow:vis
 .small{font-size:12px;color:var(--muted);line-height:1.5}
 .notice{
   border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.08);
-  color:#DBEAFE;padding:11px 12px;border-radius:10px;font-size:12.5px;margin-top:12px;line-height:1.5;
+  color:var(--text);padding:11px 12px;border-radius:10px;font-size:12.5px;margin-top:12px;line-height:1.5;
 }
 .progress{height:6px;background:var(--panel3);border-radius:99px;overflow:hidden;margin-top:10px}
 .progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
@@ -183,7 +234,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:12px;
   background:var(--accent-soft);border:1px solid rgba(59,130,246,.35);color:#60A5FA;font-size:21px;font-weight:700;
 }
-.quick-card.image-card .quick-icon{background:rgba(229,169,60,.14);border-color:rgba(229,169,60,.35);color:var(--gold)}
+.quick-card.image-card .quick-icon{background:var(--panel3);border-color:var(--line);color:var(--gold)}
 .quick-card b{display:block;font-size:15px;font-weight:650}
 .quick-card small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
 .quick-arrow{margin-left:auto;font-size:22px;color:var(--muted)}
@@ -317,7 +368,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   font:inherit;font-size:12.5px;cursor:pointer;text-align:left;
 }
 .vn-ratio-opt:hover{background:var(--panel3)}
-.vn-ratio-opt.active{background:var(--accent-soft);color:#93C5FD;font-weight:600}
+.vn-ratio-opt.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .vn-export-btn{
   background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:10px;
   padding:7px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;
@@ -602,9 +653,9 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   transition:border-color .15s,background .15s,transform .1s;
 }
 .cc-img-slide-tab:hover .cc-img-slide-ico{border-color:var(--accent);background:var(--panel3);transform:translateY(-1px)}
-.cc-img-slide-tab.active .cc-img-slide-ico{border-color:var(--accent);background:var(--accent-soft);color:#93C5FD}
+.cc-img-slide-tab.active .cc-img-slide-ico{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .cc-img-slide-ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cc-img-slide-tab span{font-size:11.5px;font-weight:550;color:#E5E7EB;text-align:center;line-height:1.25}
+.cc-img-slide-tab span{font-size:11.5px;font-weight:550;color:var(--text);text-align:center;line-height:1.25}
 
 .cc-gallery-sheet{
   background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 14px 16px;
@@ -617,7 +668,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   background:transparent;border:0;color:var(--muted);font:inherit;font-size:13.5px;font-weight:650;
   padding:4px 2px;cursor:pointer;position:relative;
 }
-.cc-sheet-tab.active{color:#fff}
+.cc-sheet-tab.active{color:var(--text)}
 .cc-sheet-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--accent);border-radius:99px}
 .cc-sheet-filter{
   margin-left:auto;background:transparent;border:0;color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
@@ -655,13 +706,13 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <section id="homePage" class="home-page">
   <div class="cc-hero" id="ccHeroBanner" role="button" tabindex="0" aria-label="Animate photos in AI Lab">
     <div class="cc-hero-top">
-      <span class="cc-free-pill"><i>✦</i> Free &amp; Unlimited AI</span>
+      <span class="cc-free-pill"><i>✦</i> Unlimited AI Studio</span>
       <button class="cc-search-btn" id="ccSearchBtn" type="button" aria-label="Search tools and projects" title="Search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
     </div>
     <div class="cc-hero-body">
-      <div class="cc-hero-sub">Free online &amp; on-device AI · No limits</div>
+      <div class="cc-hero-sub">Online &amp; on-device AI · No limits</div>
       <h1 class="cc-hero-title">Animate photos in AI Lab <span class="cc-hero-arrow">›</span></h1>
     </div>
   </div>
@@ -672,7 +723,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
       <b>New video</b>
     </button>
     <button class="cc-primary-card" id="homeImage" type="button">
-      <span class="cc-card-badge">Free AI</span>
+      <span class="cc-card-badge">AI Studio</span>
       <span class="cc-primary-icon">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-3-3-4 4"/></svg>
       </span>
@@ -775,7 +826,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 <div id="ccImageHub">
   <div class="cc-img-topbar">
     <button class="cc-img-close" id="ccImgCloseBtn" type="button" aria-label="Back to Home" title="Back to Home">✕</button>
-    <span class="cc-free-pill"><i>✦</i> Free &amp; Unlimited Image Studio</span>
+    <span class="cc-free-pill"><i>✦</i> Image Studio</span>
     <button class="btn sm" id="ccImgToggleGalBtn" type="button">Gallery</button>
   </div>
   <div class="cc-img-carousel" id="ccImgCarousel" aria-label="CapCut Image Studio features">
@@ -897,15 +948,15 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
   <div class="small hidden" id="editTypeHint">Showing: ai</div>
   <div class="edit-panel hidden" id="panel-remove-bg">
-    <div class="row" style="margin-top:0"><button class="btn gold" id="removeBgBtn" type="button">✦ Remove Background (Fast AI · Free)</button><button class="btn" id="quickBgBtn" type="button" title="Instant, for plain backgrounds">⚡ Quick Cutout (Free)</button><button class="btn" id="downloadPngBtn" type="button" disabled="">⬇ Transparent PNG</button></div>
+    <div class="row" style="margin-top:0"><button class="btn gold" id="removeBgBtn" type="button">✦ Remove Background (Fast AI)</button><button class="btn" id="quickBgBtn" type="button" title="Instant, for plain backgrounds">⚡ Quick Cutout</button><button class="btn" id="downloadPngBtn" type="button" disabled="">⬇ Transparent PNG</button></div>
     <div class="row"><button class="btn sm" id="refineBgBtn" type="button" disabled="">Refine edges</button><label class="small" for="edgeFeather" style="display:flex;align-items:center;gap:8px">Edge softness <input type="range" id="edgeFeather" min="0" max="6" step="0.5" value="1.5" disabled="" style="width:120px"></label></div>
     <div class="field"><label>Background colour (after Remove background)</label><select id="bgColor" data-prev=""><option value="">Transparent</option><option value="#ffffff">White</option><option value="#000000">Black</option><option value="#d6b46b">Gold</option><option value="#3b82f6">Blue</option></select></div>
   </div>
   <div class="edit-panel hidden" id="panel-erase">
-    <div class="row" style="margin-top:0"><button class="btn gold" id="eraseApplyBtn" type="button" disabled="">✦ Erase Selection (Free)</button><button class="btn" id="eraseCancelBtn" type="button" disabled="">Clear selection</button><button class="btn sm hidden" id="eraseObjectBtn" type="button">Start painting</button></div>
+    <div class="row" style="margin-top:0"><button class="btn gold" id="eraseApplyBtn" type="button" disabled="">✦ Erase Selection</button><button class="btn" id="eraseCancelBtn" type="button" disabled="">Clear selection</button><button class="btn sm hidden" id="eraseObjectBtn" type="button">Start painting</button></div>
     <div id="eraseTools" class="erase-tools">
-      <div class="field" style="margin-top:4px"><label for="eraseAlgorithm">Removal engine (100% Free · Zero distortion outside selection)</label><select class="btn" id="eraseAlgorithm"><option value="migan-fast">Fast AI — MI-GAN (Free, ~28 MB, WebGPU accelerated)</option><option value="lama-light">HQ AI — LaMa Light (Free, ~62 MB)</option><option value="telea">Instant Smart Fill — Zero download (Free)</option></select></div>
-      <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">AI model</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button><button class="btn sm hidden" id="modelFallbackBtn" type="button">Use instant fill instead</button></div></div>
+      <div class="field" style="margin-top:4px"><label>Removal engine: <b>LaMa Light AI</b> (~62 MB · On-device, zero distortion outside selection)</label><input type="hidden" id="eraseAlgorithm" value="lama-light"></div>
+      <div id="eraseModelPanel" class="model-panel hidden" data-state="none" role="group" aria-label="AI model status"><div class="model-head"><span id="modelName">LaMa Light AI</span><span class="badge" id="modelBadge">Not downloaded</span></div><div class="mbar" id="modelBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="small" id="modelDetail"></div><div class="row"><button class="btn sm gold hidden" id="modelActionBtn" type="button">Download model</button><button class="btn sm hidden" id="modelCancelBtn" type="button">Cancel</button></div></div>
       <div class="row"><button class="btn sm gold" id="eraseBrushMode" type="button" aria-pressed="true">Brush select</button><button class="btn sm" id="eraseQuickMode" type="button" aria-pressed="false">Tap region</button></div>
       <div class="field"><label for="eraseBrushSize">Brush size <span id="eraseBrushLabel">24 px</span></label><input type="range" id="eraseBrushSize" min="6" max="90" step="2" value="24"></div>
       <div class="field"><label for="eraseTolerance">Tap-region sensitivity <span id="eraseToleranceLabel">38</span></label><input type="range" id="eraseTolerance" min="12" max="90" step="2" value="38"></div>
@@ -924,7 +975,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
 </div>
   <div class="edit-panel hidden" id="panel-resize">
 <h3>Crop</h3>
-<div class="field"><label>Crop Aspect</label><select id="cropAspect"><option value="free">Free</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
+<div class="field"><label>Crop Aspect</label><select id="cropAspect"><option value="free">Custom</option><option value="1:1">1:1 Square</option><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
 <div class="g2">
   <div class="field"><label>Left <span id="cropXLbl">0%</span></label><input type="range" id="cropX" min="0" max="90" value="0"></div>
   <div class="field"><label>Top <span id="cropYLbl">0%</span></label><input type="range" id="cropY" min="0" max="90" value="0"></div>
@@ -954,7 +1005,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   <p class="small" style="margin-top:10px">Changes apply directly to your image at full resolution. Use Undo anytime to revert.</p>
 </div>
 <div class="edit-panel hidden" id="panel-retouch">
-  <h3>Portrait &amp; Skin Retouch (Free)</h3>
+  <h3>Portrait &amp; Skin Retouch</h3>
   <div class="field"><label>Smooth Skin / Soft Glow <span id="retSmoothLbl">0%</span></label><input type="range" id="retSmooth" min="0" max="100" value="0"></div>
   <div class="field"><label>Brighten <span id="retBrightLbl">0%</span></label><input type="range" id="retBright" min="-30" max="50" value="0"></div>
   <div class="field"><label>Warm Glow <span id="retWarmLbl">0%</span></label><input type="range" id="retWarm" min="0" max="60" value="0"></div>
@@ -1612,6 +1663,7 @@ async function runBgRemoval(forceQuick){
   if(!originalFile){bgStatus.textContent='Upload an image first.';return}
   bgBusy=true;bgBtn.disabled=quickBtn.disabled=true;if(downloadPng)downloadPng.disabled=true;
   bgProgress.classList.remove('hidden');bgBar.style.width='6%';
+  setGlobalBusy(true,'Removing background','Preparing image — please wait…',null);
   window.addEventListener('beforeunload',guard);
   try{
     bgStatus.textContent='Preparing image…';
@@ -1626,7 +1678,7 @@ async function runBgRemoval(forceQuick){
     const preferGpu=!isPhoneLike()&&typeof navigator!=='undefined'&&!!navigator.gpu;
     try{
       bgProgress.classList.add('indet');
-      bgStatus.textContent='Starting free fast background removal'+(preferGpu?' (WebGPU)…':'…');
+      bgStatus.textContent='Starting fast background removal'+(preferGpu?' (WebGPU)…':'…');
       const engine=await loadBgEngine();
       bgProgress.classList.remove('indet');bgBar.style.width='15%';
       const runWithDevice=async(dev)=>await withTimeout(engine(small.blob,{
@@ -1634,7 +1686,7 @@ async function runBgRemoval(forceQuick){
         output:{format:'image/png',quality:0.92},
         progress:(key,cur,tot)=>{
           const f=tot?Math.min(1,cur/tot):0;
-          if(String(key).startsWith('fetch')){bgProgress.classList.remove('indet');bgBar.style.width=(15+f*55)+'%';bgStatus.textContent='Caching free AI model (once)… '+Math.round(f*100)+'%'}
+          if(String(key).startsWith('fetch')){bgProgress.classList.remove('indet');bgBar.style.width=(15+f*55)+'%';bgStatus.textContent='Caching AI model (once)… '+Math.round(f*100)+'%'}
           else{bgBar.style.width='78%';bgProgress.classList.add('indet');bgStatus.textContent='Removing background ('+(dev==='gpu'?'WebGPU fast mode':'CPU mode')+')…'}
         }
       }),120000,'the AI engine timed out');
@@ -1662,6 +1714,7 @@ async function runBgRemoval(forceQuick){
   }finally{
     window.removeEventListener('beforeunload',guard);
     bgBusy=false;bgBtn.disabled=quickBtn.disabled=false;
+    setGlobalBusy(false);
     setTimeout(()=>{if(!bgBusy)bgProgress.classList.add('hidden')},1500);
   }
 }
@@ -1703,30 +1756,16 @@ function endEraseStroke(){erasePointer=null;updateEraseButtons()}eraseOverlay.ad
 async function quickSelectRegion(p){if(!eraseSourceCanvas||!eraseMaskCtx)return;const w=eraseSourceCanvas.width,h=eraseSourceCanvas.height,ctx=eraseSourceCanvas.getContext('2d',{willReadFrequently:true}),im=ctx.getImageData(0,0,w,h),d=im.data;const sx=Math.max(0,Math.min(w-1,Math.floor(p.x))),sy=Math.max(0,Math.min(h-1,Math.floor(p.y))),si=(sy*w+sx)*4,seed=[d[si],d[si+1],d[si+2]],tol=Number($('eraseTolerance').value),tol2=tol*tol,N=w*h,seen=new Uint8Array(N),stack=new Int32Array(Math.min(N,Math.max(20000,Math.floor(N*.35))));let sp=0,iterations=0;const start=sy*w+sx;stack[sp++]=start;seen[start]=1;const selected=[];while(sp){const q=stack[--sp],i=q*4,dr=d[i]-seed[0],dg=d[i+1]-seed[1],db=d[i+2]-seed[2];if(dr*dr+dg*dg+db*db<=tol2*3){selected.push(q);if(selected.length>N*.28)break;const x=q%w,y=(q/w)|0;for(const n of [x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1])if(n>=0&&!seen[n]&&sp<stack.length){seen[n]=1;stack[sp++]=n}}if((++iterations%20000)===0)await yieldToUI()}const out=eraseMaskCtx.createImageData(w,h);for(let j=0;j<selected.length;j++){const i=selected[j]*4;out.data[i]=255;out.data[i+1]=45;out.data[i+2]=55;out.data[i+3]=155;if((j&65535)===65535)await yieldToUI()}eraseMaskCtx.putImageData(out,0,0);eraseHasSelection=selected.length>0;updateEraseButtons();$('eraseStatus').textContent='Selected connected region. Add or refine with the brush before removing.'}
 $('eraseCancelBtn').onclick=()=>{clearEraseSelection();$('eraseTools')?.classList.add('hidden')};
 
-let cvReadyPromise=null,ortReadyPromise=null,lamaSessionPromise=null;
+let ortReadyPromise=null;
 function loadScriptOnce(url,globalCheck){
   return new Promise((resolve,reject)=>{
     if(globalCheck())return resolve();
     const existing=[...document.scripts].find(x=>x.src===url);
     if(existing){existing.addEventListener('load',()=>resolve(),{once:true});existing.addEventListener('error',()=>reject(new Error('Could not load editing engine.')),{once:true});return}
     const script=document.createElement('script');script.src=url;script.async=true;
-    script.onload=()=>resolve();script.onerror=()=>reject(new Error('Could not load free editing engine. Check your connection and try again.'));
+    script.onload=()=>resolve();script.onerror=()=>reject(new Error('Could not load editing engine. Check your connection and try again.'));
     document.head.appendChild(script);
   });
-}
-async function loadOpenCV(){
-  if(cvReadyPromise)return cvReadyPromise;
-  cvReadyPromise=(async()=>{
-    await loadScriptOnce('https://docs.opencv.org/4.x/opencv.js',()=>!!(window.cv&&cv.Mat));
-    if(window.cv&&cv.Mat&&cv.inpaint)return cv;
-    await new Promise((resolve,reject)=>{
-      const start=Date.now(),tick=()=>{if(window.cv&&cv.Mat&&cv.inpaint){resolve()}else if(Date.now()-start>60000)reject(new Error('OpenCV did not finish loading.'));else setTimeout(tick,50)};
-      if(window.cv){const prior=cv.onRuntimeInitialized;cv.onRuntimeInitialized=()=>{try{prior?.()}finally{resolve()}}}
-      tick();
-    });
-    return cv;
-  })().catch(e=>{cvReadyPromise=null;throw e});
-  return cvReadyPromise;
 }
 /* ================= Object erase: crop-based, full-resolution inpainting =================
    Why results used to look distorted, and what this does instead:
@@ -1739,19 +1778,31 @@ const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
 function isPhoneLike(){const ua=navigator.userAgent||'';return /iPhone|iPod|Android|Mobile/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)||!!(navigator.deviceMemory&&navigator.deviceMemory<=4)}
 const ERASE_MAX_PIXELS=isPhoneLike()?1500000:6000000; // Safe memory ceiling for mobile & browser tabs
 const LAMA_MODELS={
-  'migan-fast':{url:'https://huggingface.co/andraniksargsyan/migan/resolve/main/migan_pipeline_v2.onnx',mirror:'https://huggingface.co/ravetools/watermark-remover/resolve/main/migan_pipeline_v2.onnx',mb:28,name:'MI-GAN Fast AI (Free)'},
-  'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa Light AI (Free)'}
+  'lama-light':{url:'https://huggingface.co/g-ronimo/lama/resolve/main/lama_512_int8.onnx',mb:62,name:'LaMa Light AI'}
 };
 const lamaSessions={};
-$('eraseAlgorithm').value=isPhoneLike()?'telea':'migan-fast';
+$('eraseAlgorithm').value='lama-light';
 let eraseProcessing=false;
-const modelUI={key:$('eraseAlgorithm').value,state:'none'};
+const modelUI={key:'lama-light',state:'none'};
 const lamaReady={};let lamaAbort=null;
-function setBar(el,pct){el.classList.toggle('indet',pct==null);const i=el.firstElementChild;if(pct==null){i.style.width='';el.removeAttribute('aria-valuenow')}else{i.style.width=Math.max(0,Math.min(100,pct))+'%';el.setAttribute('aria-valuenow',String(Math.round(pct)))}}
+function setBar(el,pct){if(!el)return;el.classList.toggle('indet',pct==null);const i=el.firstElementChild;if(!i)return;if(pct==null){i.style.width='';el.removeAttribute('aria-valuenow')}else{i.style.width=Math.max(0,Math.min(100,pct))+'%';el.setAttribute('aria-valuenow',String(Math.round(pct)))}}
 let busyErrTimer=0;
-function flashBusyError(title,msg){clearTimeout(busyErrTimer);setBusy(true,title,msg,100);$('eraseBusy').classList.add('err');busyErrTimer=setTimeout(()=>{if(!eraseProcessing)$('eraseBusy').classList.add('hidden');$('eraseBusy').classList.remove('err')},12000)}
+function setGlobalBusy(on,title,detail,pct){
+  const gb=$('globalBusyBar');
+  if(!gb)return;
+  if(on&&!(title&&/problem|could not|error|failed/i.test(title))){gb.classList.remove('err')}
+  gb.classList.toggle('hidden',!on);
+  if(!on)return;
+  if(title!=null)$('globalBusyTitle').textContent=title;
+  if(detail!=null)$('globalBusyDetail').textContent=detail;
+  setBar($('globalBusyProg'),pct==null?null:pct);
+}
+window.setGlobalBusy=setGlobalBusy;
+function flashBusyError(title,msg){clearTimeout(busyErrTimer);setBusy(true,title,msg,100);$('eraseBusy').classList.add('err');$('globalBusyBar')?.classList.add('err');busyErrTimer=setTimeout(()=>{if(!eraseProcessing){$('eraseBusy').classList.add('hidden');setGlobalBusy(false)}$('eraseBusy').classList.remove('err');$('globalBusyBar')?.classList.remove('err')},9000)}
 function setBusy(on,title,detail,pct){
-  const b=$('eraseBusy');if(on&&!(title&&/problem|could not/i.test(title))){clearTimeout(busyErrTimer);b.classList.remove('err')}b.classList.toggle('hidden',!on);if(!on)return;
+  const b=$('eraseBusy');if(on&&!(title&&/problem|could not/i.test(title))){clearTimeout(busyErrTimer);b.classList.remove('err')}b.classList.toggle('hidden',!on);
+  setGlobalBusy(on,title,detail,pct);
+  if(!on)return;
   if(title!=null)$('eraseBusyTitle').textContent=title;
   if(detail!=null)$('eraseBusyDetail').textContent=detail;
   setBar($('eraseBusyBar'),pct==null?null:pct);
@@ -1771,7 +1822,6 @@ function setModelPanel(state,o){
   $('modelActionBtn').classList.toggle('hidden',!(state==='none'||state==='saved'||state==='error'));
   $('modelActionBtn').textContent=state==='error'?'Try again':(state==='saved'?'Load model':'Download model');
   $('modelCancelBtn').classList.toggle('hidden',state!=='downloading');
-  $('modelFallbackBtn').classList.toggle('hidden',state!=='error');
   if(state==='downloading'||state==='starting')setBusy(true,state==='downloading'?'Downloading AI model':'Starting AI engine',o.text,o.pct==null?null:o.pct);
   else if(state==='error')flashBusyError('AI model problem',o.text||'The model could not be loaded.');
   else if(eraseProcessing)setBusy(true,'Removing object',o.text||'Working…',null);
@@ -1878,17 +1928,14 @@ async function fetchModelBytes(model,key){
   return bytes;
 }
 async function loadLamaSession(key){
-  if(key==='lama')key='lama-hq';
+  key='lama-light';
   if(lamaSessions[key])return lamaSessions[key];
-  for(const k of Object.keys(lamaSessions)){
-    if(k!==key){try{const s=await lamaSessions[k];await s?.release?.()}catch(_){}delete lamaSessions[k];delete lamaReady[k];}
-  }
   const mine=modelUI.key;
   lamaSessions[key]=(async()=>{
-    const ortLib=await loadOrt(),model=LAMA_MODELS[key]||LAMA_MODELS['lama-hq'];
+    const ortLib=await loadOrt(),model=LAMA_MODELS['lama-light'];
     if(modelUI.key===key)setModelPanel('downloading',{pct:null,text:'Checking for a saved copy…'});
     const bytes=await fetchModelBytes(model,key);
-    if(modelUI.key===key)setModelPanel('starting',{pct:null,text:'Starting the AI engine. The first start can take up to a minute…'});
+    if(modelUI.key===key)setModelPanel('starting',{pct:null,text:'Starting LaMa Light AI. Please wait, the first start can take up to a minute…'});
     await yieldToUI();
     try{
       if(!isPhoneLike()&&typeof navigator!=='undefined'&&navigator.gpu){
@@ -1897,7 +1944,7 @@ async function loadLamaSession(key){
       }
       return await ortLib.InferenceSession.create(bytes,{executionProviders:['wasm'],graphOptimizationLevel:'all'})
     }
-    catch(e){throw new Error('The AI engine could not start ('+((e&&e.message)||e)+'). Try Instant Smart Fill instead.')}
+    catch(e){throw new Error('The AI engine could not start ('+((e&&e.message)||e)+').')}
   })().then(sess=>{lamaReady[key]=true;if(modelUI.key===key)setModelPanel('ready',{text:'Saved on this device. It works offline from now on.'});return sess})
     .catch(e=>{delete lamaSessions[key];lamaAbort=null;
       if(e&&e.name==='AbortError'){if(modelUI.key===key)setModelPanel('none',{text:'Download cancelled.'})}
@@ -1906,20 +1953,16 @@ async function loadLamaSession(key){
   return lamaSessions[key];
 }
 async function refreshModelPanel(autoStart){
-  const key=$('eraseAlgorithm').value;modelUI.key=LAMA_MODELS[key]?key:null;
-  if(!modelUI.key){$('eraseModelPanel').classList.add('hidden');if(!eraseProcessing)setBusy(false);return}
+  const key='lama-light';modelUI.key=key;
   if(lamaReady[key]){setModelPanel('ready',{text:'Saved on this device. It works offline from now on.'});return}
-  if(lamaSessions[key])return; // already downloading / starting; panel keeps updating
+  if(lamaSessions[key])return;
   if(autoStart){loadLamaSession(key).catch(()=>{});return}
   const cached=await isModelCached(key);
-  const phoneWarn=key==='lama-hq'&&isPhoneLike()?' This is the large model; on phones the Lighter model is safer.':'';
-  setModelPanel(cached?'saved':'none',{text:cached?'Saved on this device. It loads when you press Remove selection (or tap Load model).':'Not downloaded yet. It downloads once (about '+LAMA_MODELS[key].mb+' MB), then works offline.'+phoneWarn});
+  setModelPanel(cached?'saved':'none',{text:cached?'Saved on this device. It loads when you press Erase Selection (or tap Load model).':'Not downloaded yet. It downloads once (about '+LAMA_MODELS[key].mb+' MB), then works offline.'});
 }
-$('eraseAlgorithm').addEventListener('change',()=>refreshModelPanel(true));
 $('eraseObjectBtn').addEventListener('click',()=>{refreshModelPanel(false)});
 $('modelActionBtn').onclick=()=>{refreshModelPanel(true)};
 $('modelCancelBtn').onclick=()=>{try{lamaAbort&&lamaAbort.abort()}catch(_){}};
-$('modelFallbackBtn').onclick=()=>{$('eraseAlgorithm').value='telea';refreshModelPanel(false);eraseStatus('Quick fill selected. It works without an AI download and is best for small objects.')};
 async function runLama512(session,rgba,hole){
   const plane=512*512,names=session.inputNames,chw=new Float32Array(3*plane),mk32=new Float32Array(plane);
   for(let p=0;p<plane;p++){const i=p*4,m=hole[p];mk32[p]=m;if(!m){chw[p]=rgba[i]/255;chw[plane+p]=rgba[i+1]/255;chw[2*plane+p]=rgba[i+2]/255}}
@@ -1960,121 +2003,6 @@ async function fillWithLama(job,key){
   const out=mk(win.w,win.h),ox2=out.getContext('2d',{willReadFrequently:true});ox2.imageSmoothingQuality='high';ox2.drawImage(filled,ox,oy,dw,dh,0,0,win.w,win.h);
   return out;
 }
-async function fillWithMigan(job){
-  const session=await loadLamaSession('migan-fast');
-  eraseStatus('Preparing native-resolution crop…');
-  const {win,maskWin,full}=job;
-  const maxCrop=512,sc=Math.min(1,maxCrop/Math.max(win.w,win.h));
-  const cw=Math.max(64,Math.round(win.w*sc)&~7),ch=Math.max(64,Math.round(win.h*sc)&~7);
-  const c=mk(cw,ch),cx=c.getContext('2d',{willReadFrequently:true});
-  cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,0,0,cw,ch);
-  const rgba=cx.getImageData(0,0,cw,ch).data;
-  const mc=mk(cw,ch),mx=mc.getContext('2d',{willReadFrequently:true});
-  mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,win.w,win.h,0,0,cw,ch);
-  const md=mx.getImageData(0,0,cw,ch).data;
-  const plane=cw*ch,imgU8=new Uint8Array(3*plane),maskU8=new Uint8Array(plane);
-  for(let p=0;p<plane;p++){
-    const i=p*4;
-    imgU8[p]=rgba[i];imgU8[plane+p]=rgba[i+1];imgU8[2*plane+p]=rgba[i+2];
-    maskU8[p]=md[i+3]>8?0:255; // MI-GAN contract: 255 = keep, 0 = fill
-  }
-  eraseStatus('Erasing object with Fast AI (MI-GAN)…');await yieldToUI();
-  const names=session.inputNames,feeds={};
-  const mi=names.findIndex(n=>/mask/i.test(n));
-  const maskIdx=mi>=0?mi:1,imgIdx=maskIdx===0?1:0;
-  feeds[names[imgIdx]]=new ort.Tensor('uint8',imgU8,[1,3,ch,cw]);
-  feeds[names[maskIdx]]=new ort.Tensor('uint8',maskU8,[1,1,ch,cw]);
-  const res=await session.run(feeds),outData=res[session.outputNames[0]].data;
-  const px=new Uint8ClampedArray(plane*4);
-  for(let p=0;p<plane;p++){
-    const i=p*4;
-    px[i]=outData[p];px[i+1]=outData[plane+p];px[i+2]=outData[2*plane+p];px[i+3]=255;
-  }
-  const small=mk(cw,ch);small.getContext('2d').putImageData(new ImageData(px,cw,ch),0,0);
-  const out=mk(win.w,win.h),ox=out.getContext('2d',{willReadFrequently:true});
-  ox.imageSmoothingQuality='high';ox.drawImage(small,0,0,win.w,win.h);
-  return out;
-}
-
-/* ---------- engine 2: quick fill for small objects (OpenCV Telea, with a built-in fallback) ---------- */
-async function pushPullFill(rgba,mask,w,h){
-  const L=[];let cw=w,ch=h,col=new Float32Array(w*h*3),wt=new Float32Array(w*h);
-  for(let i=0;i<w*h;i++){const k=mask[i]?0:1;wt[i]=k;col[i*3]=rgba[i*4]*k;col[i*3+1]=rgba[i*4+1]*k;col[i*3+2]=rgba[i*4+2]*k}
-  L.push({w:cw,h:ch,col,wt});
-  while(cw>1||ch>1){
-    const nw=Math.max(1,(cw+1)>>1),nh=Math.max(1,(ch+1)>>1),c2=new Float32Array(nw*nh*3),w2=new Float32Array(nw*nh);
-    for(let y=0;y<nh;y++)for(let x=0;x<nw;x++){let r=0,g=0,b=0,s=0;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=Math.min(ch-1,2*y+dy)*cw+Math.min(cw-1,2*x+dx);r+=col[i*3];g+=col[i*3+1];b+=col[i*3+2];s+=wt[i]}const o=y*nw+x;c2[o*3]=r/4;c2[o*3+1]=g/4;c2[o*3+2]=b/4;w2[o]=s/4}
-    cw=nw;ch=nh;col=c2;wt=w2;L.push({w:cw,h:ch,col,wt});await yieldToUI();
-  }
-  let top=L[L.length-1],fill=new Float32Array(3);if(top.wt[0]>0){fill[0]=top.col[0]/top.wt[0];fill[1]=top.col[1]/top.wt[0];fill[2]=top.col[2]/top.wt[0]}else fill.fill(128);
-  for(let l=L.length-2;l>=0;l--){
-    const cur=L[l],up=L[l+1],nf=new Float32Array(cur.w*cur.h*3);
-    for(let y=0;y<cur.h;y++){const fy=Math.max(0,Math.min(up.h-1,(y+.5)/2-.5)),y0=Math.floor(fy),y1=Math.min(up.h-1,y0+1),ty=fy-y0;
-      for(let x=0;x<cur.w;x++){const fx=Math.max(0,Math.min(up.w-1,(x+.5)/2-.5)),x0=Math.floor(fx),x1=Math.min(up.w-1,x0+1),tx=fx-x0,o=(y*cur.w+x),k=1-Math.min(1,cur.wt[o]);
-        for(let c=0;c<3;c++){const a=fill[(y0*up.w+x0)*3+c]*(1-tx)+fill[(y0*up.w+x1)*3+c]*tx,b=fill[(y1*up.w+x0)*3+c]*(1-tx)+fill[(y1*up.w+x1)*3+c]*tx;nf[o*3+c]=cur.col[o*3+c]+k*(a*(1-ty)+b*ty)}}}
-    fill=nf;if((l&1)===0)await yieldToUI();
-  }
-  const out=new Uint8ClampedArray(w*h*4);
-  for(let i=0;i<w*h;i++){const j=i*4;if(mask[i]){out[j]=fill[i*3];out[j+1]=fill[i*3+1];out[j+2]=fill[i*3+2]}else{out[j]=rgba[j];out[j+1]=rgba[j+1];out[j+2]=rgba[j+2]}out[j+3]=255}
-  return out;
-}
-function teleaInWorker(image,mask,w,h,radius){
-  const workerSource=`
-    let cvReady;
-    function waitForCV(){
-      if(cvReady)return cvReady;
-      cvReady=new Promise((resolve,reject)=>{
-        const timeout=setTimeout(()=>reject(new Error('OpenCV worker timed out loading.')),60000);
-        self.Module={onRuntimeInitialized(){clearTimeout(timeout);resolve(self.cv)}};
-        try{importScripts('https://docs.opencv.org/4.x/opencv.js')}catch(e){clearTimeout(timeout);reject(new Error('Could not load OpenCV.'));return}
-        if(self.cv&&self.cv.Mat&&self.cv.inpaint){clearTimeout(timeout);resolve(self.cv)}
-      });
-      return cvReady;
-    }
-    self.onmessage=async(event)=>{
-      const {w,h,image,mask,radius}=event.data;
-      let src,srcRgb,maskMat,dst,rgba;
-      try{
-        const cv=await waitForCV();
-        src=cv.matFromImageData(new ImageData(new Uint8ClampedArray(image),w,h));srcRgb=new cv.Mat();
-        maskMat=new cv.Mat(h,w,cv.CV_8UC1);maskMat.data.set(new Uint8Array(mask));
-        dst=new cv.Mat();rgba=new cv.Mat();
-        cv.cvtColor(src,srcRgb,cv.COLOR_RGBA2RGB);
-        cv.inpaint(srcRgb,maskMat,dst,radius,cv.INPAINT_TELEA);
-        cv.cvtColor(dst,rgba,cv.COLOR_RGB2RGBA);
-        const result=new Uint8ClampedArray(rgba.data);
-        self.postMessage({ok:true,pixels:result.buffer},[result.buffer]);
-      }catch(error){self.postMessage({ok:false,error:error&&error.message?error.message:String(error)})}
-      finally{for(const mat of [src,srcRgb,maskMat,dst,rgba]){try{mat&&mat.delete()}catch(_){}}}
-    };
-  `;
-  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})),worker=new Worker(url);
-  return new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>{worker.terminate();reject(new Error('OpenCV timed out.'))},120000);
-    worker.onmessage=e=>{clearTimeout(timeout);e.data&&e.data.ok?resolve(new Uint8ClampedArray(e.data.pixels)):reject(new Error(e.data&&e.data.error||'OpenCV failed.'))};
-    worker.onerror=e=>{clearTimeout(timeout);reject(new Error(e.message||'OpenCV worker could not start.'))};
-    worker.postMessage({w,h,image:image.buffer,mask:mask.buffer,radius},[image.buffer,mask.buffer]);
-  }).finally(()=>{worker.terminate();URL.revokeObjectURL(url)});
-}
-async function fillWithTelea(job){
-  const {win,maskWin,full}=job,ts=Math.min(1,1024/Math.max(win.w,win.h)),tw=Math.max(1,Math.round(win.w*ts)),th=Math.max(1,Math.round(win.h*ts));
-  const c=mk(tw,th),cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(full,win.x,win.y,win.w,win.h,0,0,tw,th);
-  const img=cx.getImageData(0,0,tw,th).data;
-  const mc=mk(tw,th),mx=mc.getContext('2d',{willReadFrequently:true});mx.imageSmoothingQuality='high';mx.drawImage(maskToCanvas(maskWin,win.w,win.h),0,0,tw,th);
-  const md=mx.getImageData(0,0,tw,th).data,mask=new Uint8ClampedArray(tw*th);for(let p=0;p<mask.length;p++)mask[p]=md[p*4+3]>8?255:0;
-  let px;
-  eraseStatus('Filling the area…');
-  if(isPhoneLike()){
-    px=await pushPullFill(img,mask,tw,th);
-  }else{
-    try{px=await teleaInWorker(new Uint8ClampedArray(img),new Uint8ClampedArray(mask),tw,th,Math.max(3,Math.round(job.r*ts*1.5)))}
-    catch(e){eraseStatus('OpenCV is unavailable, using the built-in fill…');px=await pushPullFill(img,mask,tw,th)}
-  }
-  const small=mk(tw,th);small.getContext('2d').putImageData(new ImageData(px,tw,th),0,0);
-  const out=mk(win.w,win.h),ox=out.getContext('2d',{willReadFrequently:true});ox.imageSmoothingQuality='high';ox.drawImage(small,0,0,win.w,win.h);
-  return out;
-}
-
 /* ---------- paste the result back: only selected pixels change, with a soft feathered edge ---------- */
 async function compositeEraseJob(job,filled){
   const {full,win,maskWin,r}=job,n=win.w*win.h,fctx=full.getContext('2d',{willReadFrequently:true});
@@ -2090,30 +2018,28 @@ async function compositeEraseJob(job,filled){
 }
 async function selectedObjectInpaint(){
   if(!eraseHasSelection)throw new Error('Nothing is selected. Paint over the object first.');
-  const mode=$('eraseAlgorithm').value;
   eraseStatus('Preparing the selection at full resolution…');
   const job=await prepareEraseJob();
-  const filled=mode==='telea'?await fillWithTelea(job):(mode==='migan-fast'?await fillWithMigan(job):await fillWithLama(job,mode));
+  const filled=await fillWithLama(job,'lama-light');
   eraseStatus('Blending the result…');
   return await compositeEraseJob(job,filled);
 }
 $('eraseApplyBtn').onclick=async()=>{
   if($('eraseApplyBtn').disabled)return;
   $('eraseApplyBtn').disabled=true;eraseProcessing=true;
-  const mode=$('eraseAlgorithm').value;
-  setBusy(true,'Removing object',LAMA_MODELS[mode]&&!lamaReady[mode]?'Getting the AI model ready…':'Preparing…',null);
+  setBusy(true,'Erasing object with LaMa Light AI',!lamaReady['lama-light']?'Getting LaMa Light AI ready — please wait…':'Processing selection — please wait…',null);
   try{
     const result=await selectedObjectInpaint();
     if(!result)throw new Error('Could not create the result');
     pushImageUndo();if(processedBlob)processedBlob=result;setPreview(result);clearEraseSelection();
-    const doneMsg=mode==='telea'?'Object removed with the quick fill. For large or detailed objects, choose a LaMa AI method.':'Object removed with on-device LaMa AI at full photo resolution. Use Undo if you want to try again.';eraseStatus(doneMsg);bgStatus.textContent=doneMsg;
+    const doneMsg='Object removed with on-device LaMa Light AI at full photo resolution. Use Undo if you want to try again.';eraseStatus(doneMsg);bgStatus.textContent=doneMsg;
     imageHistoryButtons();
   }catch(e){
     if(!(e&&e.name==='AbortError')){eraseStatus('Could not remove selection: '+((e&&e.message)||e));eraseProcessing=false;flashBusyError('Could not remove object',(e&&e.message)||String(e))}
     $('eraseApplyBtn').disabled=false;
   }finally{eraseProcessing=false;setBusy(false)}
 };
-$('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.'};
+$('refineBgBtn').onclick=async()=>{if(!processedBlob)return;const radius=Number($('edgeFeather').value);if(!radius){bgStatus.textContent='Edge softness is set to zero.';return}setGlobalBusy(true,'Refining edges','Softening cutout edges — please wait…',null);try{await yieldToUI();const bmp=await createImageBitmap(processedBlob),w=bmp.width,h=bmp.height,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close?.();const im=ctx.getImageData(0,0,w,h),n=w*h,r=Math.max(1,Math.round(radius));let a=new Uint8Array(n),b=new Uint8Array(n);for(let p=0;p<n;p++)a[p]=im.data[p*4+3];for(let k=0;k<2;k++){boxPass(a,b,w,h,r,true);boxPass(b,a,w,h,r,false)}for(let p=0;p<n;p++){if(im.data[p*4+3]>0&&im.data[p*4+3]<255||a[p]<im.data[p*4+3])im.data[p*4+3]=Math.min(im.data[p*4+3],a[p])}ctx.putImageData(im,0,0);const out=await new Promise(r=>c.toBlob(r,'image/png'));pushImageUndo();processedBlob=out;setPreview(out);bgStatus.textContent='Background edge softness applied locally. Use Undo to revert.';}finally{setGlobalBusy(false);}};
 
 /* =====================================================================
    VIDEO STUDIO — timeline editor
@@ -2209,11 +2135,13 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
   pauseV();pushHistory();
   const st=$('videoStatus');
   const added=[];
+  setGlobalBusy(true,'Loading media','Preparing clips — please wait…',null);
   try{
     let idx=insertIndexAtPlayhead();let last=null;
     for(let i=0;i<files.length;i++){
       const f=files[i];
-      st.textContent='Loading '+(i+1)+'/'+files.length+': '+f.name+'…';
+      const msg='Loading '+(i+1)+'/'+files.length+': '+f.name+'…';
+      st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/files.length)*100);
       const isImg=(f.type&&f.type.startsWith('image/'))||/\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(f.name||'');
       const c=isImg?await loadImageClip(f):await loadVideoClip(f);
       if(typeof onEachClip==='function') onEachClip(c, i);
@@ -2228,6 +2156,7 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
     }
     return added;
   }catch(e){st.textContent=e.message;throw e;}
+  finally{setGlobalBusy(false);}
 };
 $('clipInput').onchange=async()=>{
   const files=[...$('clipInput').files];$('clipInput').value='';
@@ -2732,6 +2661,8 @@ tlInner.addEventListener('click', e=>{
 // CapCut Image Studio Bottom Slide Menu + Rotate 90 / Mirror image pixels
 window.transformCurrentImage = async function transformCurrentImage(mode){
   if(!currentBlob){studioToast('Upload or generate an image first.');return;}
+  setGlobalBusy(true,'Transforming image','Applying rotation/flip — please wait…',null);
+  try{
   const bmp=await createImageBitmap(currentBlob);
   const rot=(mode==='rotate90');
   const w=rot?bmp.height:bmp.width, h=rot?bmp.width:bmp.height;
@@ -2748,6 +2679,7 @@ window.transformCurrentImage = async function transformCurrentImage(mode){
   setPreview(out);
   imageHistoryButtons();
   bgStatus.textContent=rot?'Rotated image 90°.':'Mirrored image horizontally.';
+  }finally{setGlobalBusy(false);}
 }
 
 
@@ -2858,12 +2790,13 @@ async function exportVideo(){
     rec.start(250);
     const done=new Promise(r=>V.onEnd=r);
     V.playing=true;V.t0=0;V.w0=performance.now();setPlayLbl();
-    const tick=setInterval(()=>{bar.style.width=(V.total?V.t/V.total*100:0)+'%';st.textContent='Recording… '+fmtT(V.t)+' / '+fmtT(V.total)+' — keep this tab open.'},200);
+    setGlobalBusy(true,'Exporting video','Recording timeline — please wait and keep this tab open…',0);
+    const tick=setInterval(()=>{const pct=V.total?V.t/V.total*100:0;bar.style.width=pct+'%';const msg='Recording… '+fmtT(V.t)+' / '+fmtT(V.total)+' — keep this tab open.';st.textContent=msg;setGlobalBusy(true,'Exporting video',msg,pct)},200);
     await done;clearInterval(tick);
     await sleep(350);
     rec.stop();await stopped;
   }finally{
-    V.exporting=false;if(V.mon)V.mon.gain.value=1;V.sel=savedSel[0];V.selText=savedSel[1];pauseV();stream.getTracks().forEach(t=>{if(t.kind==='video')t.stop()});
+    V.exporting=false;setGlobalBusy(false);if(V.mon)V.mon.gain.value=1;V.sel=savedSel[0];V.selText=savedSel[1];pauseV();stream.getTracks().forEach(t=>{if(t.kind==='video')t.stop()});
   }
   bar.style.width='100%';
   return new Blob(chunks,{type:(rec.mimeType||mime||'video/webm').split(';')[0]});
@@ -3030,6 +2963,7 @@ document.addEventListener('DOMContentLoaded', function(){
   });
   ['fBright','fContrast','fSat','fHue'].forEach(function(id){ $(id).addEventListener('input', function(){ if(id==='fBright')$('fBrightLbl').textContent=this.value+'%'; if(id==='fContrast')$('fContrastLbl').textContent=this.value+'%'; if(id==='fSat')$('fSatLbl').textContent=this.value+'%'; if(id==='fHue')$('fHueLbl').textContent=this.value+'deg'; previewFilter(); }); });
   $('filterApplyBtn').addEventListener('click', async function(){
+    window.setGlobalBusy?.(true,'Applying filter','Rendering colour filter — please wait…',null);
     try{ var blob=getBlob(); if(!blob){ $('filterStatus').textContent='Upload an image first.'; return; }
       var fStr=filterString();
       var bmp=await createImageBitmap(blob); var c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; var x=c.getContext('2d',{willReadFrequently:true});
@@ -3042,6 +2976,7 @@ document.addEventListener('DOMContentLoaded', function(){
       curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg';
       var pv=$('imagePreview'); if(pv) pv.style.filter='none'; $('filterStatus').textContent='Filter applied. Use Undo to revert.';
     }catch(e){ $('filterStatus').textContent='Filter failed: '+e.message; }
+    finally{ window.setGlobalBusy?.(false); }
   });
   $('filterResetBtn').addEventListener('click', function(){ curFilter='none'; curFilterName='Original'; $('fBright').value=100; $('fContrast').value=100; $('fSat').value=100; $('fHue').value=0; $('fBrightLbl').textContent='100%'; $('fContrastLbl').textContent='100%'; $('fSatLbl').textContent='100%'; $('fHueLbl').textContent='0deg'; previewFilter(); $('filterStatus').textContent='Back to original preview.'; });
   // ---- Resize & Format ----
@@ -3093,6 +3028,7 @@ document.addEventListener('DOMContentLoaded', function(){
     $('resizeStatus').textContent='Crop frame reset.';
   });
   $('cropApplyBtn')?.addEventListener('click', async function(){
+    window.setGlobalBusy?.(true,'Cropping image','Applying crop — please wait…',null);
     try{
       var blob=getBlob(); if(!blob){ $('resizeStatus').textContent='Upload an image first.'; return; }
       var bmp=await createImageBitmap(blob);
@@ -3114,6 +3050,7 @@ document.addEventListener('DOMContentLoaded', function(){
       updateCropOverlay();
       $('resizeStatus').textContent='Cropped to '+sw+' x '+sh+'. Use Undo to revert.';
     }catch(e){ $('resizeStatus').textContent='Crop failed: '+e.message; }
+    finally{ window.setGlobalBusy?.(false); }
   });
   async function makeResized(){
     var blob=getBlob(); if(!blob) throw new Error('Upload an image first.');
@@ -3128,8 +3065,10 @@ document.addEventListener('DOMContentLoaded', function(){
     return {blob:out, w:w, h:h, fmt:fmt};
   }
   $('resizeApplyBtn').addEventListener('click', async function(){
+    window.setGlobalBusy?.(true,'Resizing image','Resizing — please wait…',null);
     try{ var r=await makeResized(); if(window.pushImageUndo) window.pushImageUndo(); window.processedBlob=r.blob; if(window.setPreview) window.setPreview(r.blob); $('resizeStatus').textContent='Resized to '+r.w+' x '+r.h+' ('+r.fmt+'). Use Undo to revert.'; }
     catch(e){ $('resizeStatus').textContent='Resize failed: '+e.message; }
+    finally{ window.setGlobalBusy?.(false); }
   });
   $('resizeDownloadBtn').addEventListener('click', async function(){
     try{ var r=await makeResized(); var ext=r.fmt==='image/jpeg'?'jpg':r.fmt==='image/webp'?'webp':'png'; var a=document.createElement('a'); a.href=URL.createObjectURL(r.blob); a.download='resized-'+r.w+'x'+r.h+'.'+ext; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },4000); $('resizeStatus').textContent='Downloaded '+r.w+' x '+r.h+' as '+ext.toUpperCase()+'.'; }
@@ -3139,20 +3078,21 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 
 </script>
-<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><div id="studioToast" class="hidden" role="status" aria-live="polite"></div>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><div id="globalBusyBar" class="hidden" role="status" aria-live="polite"><div class="gb-top"><span class="gb-spin" aria-hidden="true"></span><div id="globalBusyTitle">Processing…</div></div><div class="mbar indet" id="globalBusyProg" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="globalBusyDetail">Please wait — your device is working…</div></div>
+<div id="studioToast" class="hidden" role="status" aria-live="polite"></div>
 <div id="studioConfirmModal" class="studio-modal-backdrop hidden" role="dialog" aria-modal="true"><div class="studio-modal"><p id="studioConfirmMsg"></p><div class="row"><button class="btn" id="studioConfirmNo" type="button">Cancel</button><button class="btn danger" id="studioConfirmYes" type="button">Confirm</button></div></div></div>
 
 <!-- ================= CAPCUT HOME FEATURE MODALS ================= -->
 <div id="ccAiGenModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Image Generator">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>✦ AI Generator (Free · Unlimited Online AI)</h3><button class="btn sm" data-ccclose="ccAiGenModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>✦ AI Generator (Online AI)</h3><button class="btn sm" data-ccclose="ccAiGenModal" type="button">✕</button></div>
     <div class="field" style="margin-top:0"><label>Prompt</label><textarea id="aiGenPrompt" placeholder="Describe the image you want to create (e.g., golden retriever wearing sunglasses on a sunny beach, cinematic lighting)…"></textarea></div>
     <div class="g2">
       <div class="field"><label>Style</label><select id="aiGenStyle"><option value="">Natural / Auto</option><option value="photorealistic, 8k, studio lighting">Photorealistic</option><option value="cinematic film still, dramatic lighting">Cinematic</option><option value="anime illustration, vibrant colors">Anime</option><option value="3d render, octane, pixar style">3D Render</option><option value="oil painting, textured canvas">Oil Painting</option><option value="cyberpunk neon aesthetic">Cyberpunk</option></select></div>
       <div class="field"><label>Aspect Ratio</label><select id="aiGenAspect"><option value="1024x1024">1:1 Square</option><option value="1280x720">16:9 Landscape</option><option value="720x1280">9:16 Portrait</option><option value="1024x1280">4:5 Social</option></select></div>
     </div>
-    <div class="row" style="margin-top:8px"><button class="btn gold" id="aiGenRunBtn" type="button">✦ Generate Image (Free)</button></div>
-    <div class="status" id="aiGenStatus">Uses free unlimited online AI (Pollinations). No account or credits needed.</div>
+    <div class="row" style="margin-top:8px"><button class="btn gold" id="aiGenRunBtn" type="button">✦ Generate Image</button></div>
+    <div class="status" id="aiGenStatus">Uses online AI (Pollinations). No account or credits needed.</div>
     <div class="cc-preview-box hidden" id="aiGenPreviewBox"><img id="aiGenImg" alt="AI generated result"></div>
     <div class="row hidden" id="aiGenActions">
       <button class="btn sm gold" id="aiGenEditBtn" type="button">Edit in Photo Studio</button>
@@ -3166,7 +3106,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <div id="ccAnimateModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Animate Photo in AI Lab">
   <div class="cc-modal">
     <div class="cc-modal-head"><h3>✦ Animate Photo in AI Lab</h3><button class="btn sm" data-ccclose="ccAnimateModal" type="button">✕</button></div>
-    <p class="small">Make a person smile, blink, wink, or turn their head using free online AI (LivePortrait) or apply smooth camera motion — 100% free &amp; unlimited.</p>
+    <p class="small">Make a person smile, blink, wink, or turn their head using online AI (LivePortrait) or apply smooth camera motion — unlimited.</p>
     <div class="row"><button class="btn gold" id="animPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="animUseCurBtn" type="button">Use Current Photo</button></div>
     <input type="file" id="animFileInput" accept="image/*" hidden="">
     <div class="g2">
@@ -3184,13 +3124,13 @@ document.addEventListener('DOMContentLoaded', function(){
       </div>
     </div>
     <div class="field" id="animMotionField" style="margin-top:4px"><label>Camera Motion Overlay</label><select id="animStyle"><option value="none">Static Camera (Face Motion Only)</option><option value="zoom-in">Smooth Zoom In</option><option value="zoom-out">Smooth Zoom Out</option><option value="pan-right">Cinematic Pan Right</option><option value="pan-left">Cinematic Pan Left</option><option value="ken-burns">Ken Burns Drift</option></select></div>
-    <div class="row" style="margin-top:6px"><button class="btn primary" id="animAiRunBtn" type="button" disabled="">✦ Animate Face (Free · No Limits)</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn primary" id="animAiRunBtn" type="button" disabled="">✦ Animate Face</button></div>
     <div class="cc-preview-box"><canvas id="animCanvas" width="720" height="720"></canvas><video id="animVideo" class="hidden" playsinline="" webkit-playsinline="" autoplay="" loop="" muted="" controls="" style="width:100%;max-height:320px;border-radius:12px;background:#000"></video></div>
     <div class="status" id="animStatus">Pick a photo to animate face expressions or camera motion.</div>
     <div id="animHfTokenWrap" class="hidden" style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)">
-      <div class="small" style="margin-bottom:6px">Optional: Paste a free <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">Hugging Face Read Token</a> to also unlock Cloud LivePortrait rendering:</div>
+      <div class="small" style="margin-bottom:6px">Optional: Paste a <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">Hugging Face Read Token</a> to also unlock Cloud LivePortrait rendering:</div>
       <div class="row" style="gap:6px">
-        <input type="password" id="animHfToken" placeholder="hf_..." autocomplete="off" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:.84rem">
+        <input type="password" id="animHfToken" placeholder="hf_..." autocomplete="off" style="flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:.84rem">
         <button class="btn sm primary" id="animHfTokenSave" type="button">Save &amp; Retry</button>
       </div>
     </div>
@@ -3228,7 +3168,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <div id="ccTeleprompterModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Teleprompter">
   <div class="cc-modal">
     <div class="cc-modal-head"><h3>📺 Teleprompter</h3><button class="btn sm" data-ccclose="ccTeleprompterModal" type="button">✕</button></div>
-    <div class="field" style="margin-top:0"><label>Your Script</label><textarea id="tpText" rows="4">Welcome back to Vision AI Studio! Today we are creating crisp, high-impact videos using completely free tools with zero limits.</textarea></div>
+    <div class="field" style="margin-top:0"><label>Your Script</label><textarea id="tpText" rows="4">Welcome back to Vision AI Studio! Today we are creating crisp, high-impact videos using professional tools with zero limits.</textarea></div>
     <div class="tp-stage"><div class="tp-guide"></div><div class="tp-scroll" id="tpScroll"></div></div>
     <div class="g2">
       <div class="field"><label>Scroll Speed <span id="tpSpeedLbl">36 px/s</span></label><input type="range" id="tpSpeed" min="10" max="120" value="36"></div>
@@ -3265,7 +3205,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <div id="ccQualityModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Image Quality Upscaler">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>💎 Image Quality &amp; Upscale (Free)</h3><button class="btn sm" data-ccclose="ccQualityModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>💎 Image Quality &amp; Upscale</h3><button class="btn sm" data-ccclose="ccQualityModal" type="button">✕</button></div>
     <p class="small">Upscale resolution 2× and sharpen fine details locally at full quality.</p>
     <div class="row"><button class="btn gold" id="iqPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="iqCurBtn" type="button">Use Current Photo</button></div>
     <input type="file" id="iqInput" accept="image/*" hidden="">
@@ -3312,7 +3252,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <div id="ccAiLabModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="AI Lab">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>⚛ AI Lab — 100% Free &amp; Unlimited</h3><button class="btn sm" data-ccclose="ccAiLabModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>⚛ AI Lab — Unlimited</h3><button class="btn sm" data-ccclose="ccAiLabModal" type="button">✕</button></div>
     <div class="g2">
       <button class="btn gold" data-ailab="aigenerator" type="button">✦ AI Image Generator</button>
       <button class="btn" data-ailab="animate" type="button">▶ Animate Photo</button>
@@ -3337,7 +3277,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <div id="ccMeModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Workspace Profile">
   <div class="cc-modal">
     <div class="cc-modal-head"><h3>👤 Vision AI Studio</h3><button class="btn sm" data-ccclose="ccMeModal" type="button">✕</button></div>
-    <div class="notice" style="margin-top:0"><b>Plan:</b> Free &amp; Unlimited Forever · No watermarks, no credits, no limits.</div>
+    <div class="notice" style="margin-top:0"><b>Plan:</b> Unlimited Forever · No watermarks, no credits, no limits.</div>
     <div class="status" id="meStorageInfo" style="margin-top:12px">Checking device storage…</div>
     <div class="row">
       <button class="btn gold" id="meOpenSpaceBtn" type="button">☁ Open Space / Projects</button>
@@ -3481,7 +3421,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const seed = Math.floor(Math.random()*1e7);
     const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(fullPrompt) + '?width=' + w + '&height=' + h + '&seed=' + seed + '&nologo=true';
     const btn = $id('aiGenRunBtn'), st = $id('aiGenStatus');
-    btn.disabled = true; st.textContent = 'Generating image with free online AI…';
+    btn.disabled = true; st.textContent = 'Generating image with online AI…';
+    window.setGlobalBusy?.(true,'AI Image Generator','Generating image with online AI — please wait…',null);
     try{
       const resp = await withTimeout(fetch(url), 45000, 'Online AI timed out');
       if(!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -3491,7 +3432,7 @@ document.addEventListener('DOMContentLoaded', function(){
       $id('aiGenImg').src = URL.createObjectURL(blob);
       $id('aiGenPreviewBox').classList.remove('hidden');
       $id('aiGenActions').classList.remove('hidden');
-      st.textContent = 'Generated! Free & unlimited — edit, save, or generate another.';
+      st.textContent = 'Generated! Edit, save, or generate another.';
     }catch(err){
       st.textContent = 'Online AI unreachable (' + err.message + '). Generating local artistic gradient fallback…';
       const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -3505,7 +3446,7 @@ document.addEventListener('DOMContentLoaded', function(){
       $id('aiGenImg').src = URL.createObjectURL(aiGenBlob);
       $id('aiGenPreviewBox').classList.remove('hidden');
       $id('aiGenActions').classList.remove('hidden');
-    }finally{ btn.disabled = false; }
+    }finally{ btn.disabled = false; window.setGlobalBusy?.(false); }
   });
   $id('aiGenEditBtn')?.addEventListener('click', ()=>{ if(!aiGenBlob)return; closeModal('ccAiGenModal'); loadBlobIntoImageStudio(aiGenBlob, 'ai-generated.png'); });
   $id('aiGenDlBtn')?.addEventListener('click', ()=>{ if(!aiGenBlob)return; const a=document.createElement('a'); a.href=URL.createObjectURL(aiGenBlob); a.download='vision-ai-generated.png'; a.click(); });
@@ -3534,6 +3475,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const smooth = +$id('retSmooth').value, bright = +$id('retBright').value, warm = +$id('retWarm').value, sharp = +$id('retSharp').value;
     if(!smooth && !bright && !warm && !sharp){ $id('retouchStatus').textContent='Move at least one slider first.'; return; }
     $id('retouchStatus').textContent='Applying portrait retouch…';
+    window.setGlobalBusy?.(true,'Retouching photo','Smoothing and enhancing details — please wait…',null);
+    try{
     const bmp = await createImageBitmap(blob);
     const w = bmp.width, h = bmp.height;
     const c = document.createElement('canvas'); c.width=w; c.height=h;
@@ -3570,6 +3513,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const out = await new Promise(r=>c.toBlob(r,'image/png'));
     window.pushImageUndo?.(); window.setProcessedBlob?.(out); window.setPreview?.(out);
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
+    }finally{ window.setGlobalBusy?.(false); }
   });
 
   // ---- 3. ANIMATE PHOTO IN AI LAB (100% Online Non-ZeroGPU SadTalker + LivePortrait AI) ----
@@ -3909,6 +3853,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!animImg || !animSrcBlob) return;
     const btn = $id('animAiRunBtn'), st = $id('animStatus');
     btn.disabled = true;
+    window.setGlobalBusy?.(true,'Animating photo','Rendering AI animation — please wait…',null);
     showAnimCanvasMode();
     clearAnimTimeline();
     const preset = $id('animFacePreset').value;
@@ -3940,9 +3885,9 @@ document.addEventListener('DOMContentLoaded', function(){
       const msg = String(err?.message || err || 'Unavailable');
       $id('animHfTokenWrap')?.classList.remove('hidden');
       if($id('animHfToken')) $id('animHfToken').value = getAnimHfToken();
-      st.textContent = 'Online AI servers are currently busy (' + msg + '). Paste a free Hugging Face token below or retry.';
+      st.textContent = 'Online AI servers are currently busy (' + msg + '). Paste a Hugging Face token below or retry.';
     }finally{
-      btn.disabled = false;
+      btn.disabled = false; window.setGlobalBusy?.(false);
     }
   });
   $id('animPickBtn')?.addEventListener('click', ()=>$id('animFileInput').click());
@@ -4126,6 +4071,8 @@ document.addEventListener('DOMContentLoaded', function(){
   let enhBlob = null;
   async function runAutoEnhance(blob){
     $id('enhStatus').textContent = 'Analyzing histogram and enhancing…';
+    window.setGlobalBusy?.(true,'Auto Enhance','Balancing exposure and colour — please wait…',null);
+    try{
     const bmp = await createImageBitmap(blob);
     const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
     const ctx = c.getContext('2d', {willReadFrequently:true});
@@ -4152,6 +4099,7 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('enhImg').src = URL.createObjectURL(enhBlob);
     $id('enhPreviewBox').classList.remove('hidden'); $id('enhActions').classList.remove('hidden');
     $id('enhStatus').textContent = 'Auto enhanced (levels, contrast & vibrance balanced).';
+    }finally{ window.setGlobalBusy?.(false); }
   }
   $id('enhPickBtn')?.addEventListener('click', ()=>$id('enhInput').click());
   $id('enhInput')?.addEventListener('change', ()=>{ const f=$id('enhInput').files[0]; if(f) runAutoEnhance(f); });
@@ -4163,6 +4111,8 @@ document.addEventListener('DOMContentLoaded', function(){
   let iqBlob = null;
   async function runQualityUpscale(blob){
     $id('iqStatus').textContent = 'Upscaling & sharpening…';
+    window.setGlobalBusy?.(true,'Image Quality Upscale','Upscaling and sharpening — please wait…',null);
+    try{
     const bmp = await createImageBitmap(blob);
     const scale = $id('iqMode').value === '2x' ? 2 : 1;
     const w = Math.min(4096, bmp.width*scale), h = Math.min(4096, bmp.height*scale);
@@ -4185,6 +4135,7 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('iqImg').src = URL.createObjectURL(iqBlob);
     $id('iqPreviewBox').classList.remove('hidden'); $id('iqActions').classList.remove('hidden');
     $id('iqStatus').textContent = 'Enhanced to ' + w + ' × ' + h + ' px.';
+    }finally{ window.setGlobalBusy?.(false); }
   }
   $id('iqPickBtn')?.addEventListener('click', ()=>$id('iqInput').click());
   $id('iqInput')?.addEventListener('change', ()=>{ const f=$id('iqInput').files[0]; if(f) runQualityUpscale(f); });
@@ -4215,9 +4166,12 @@ document.addEventListener('DOMContentLoaded', function(){
   }
   async function runProductStudio(blob){
     $id('prodStatus').textContent = 'Cutting out product…';
+    window.setGlobalBusy?.(true,'Product Photo Studio','Cutting out product — please wait…',null);
+    try{
     const small = await shrinkImage(blob, 1024);
     prodCutoutCanvas = quickRemoveCanvas(small.canvas);
     renderProductBackdrop();
+    }finally{ window.setGlobalBusy?.(false); }
   }
   $id('prodPickBtn')?.addEventListener('click', ()=>$id('prodInput').click());
   $id('prodInput')?.addEventListener('change', ()=>{ const f=$id('prodInput').files[0]; if(f) runProductStudio(f); });
@@ -4232,7 +4186,7 @@ document.addEventListener('DOMContentLoaded', function(){
 <!-- ================= CAPCUT IMAGE STUDIO SLIDING-TAB MODALS ================= -->
 <div id="ccCoverModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Cover Maker">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>🖼 Cover Maker (Free · Unlimited)</h3><button class="btn sm" data-ccclose="ccCoverModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>🖼 Cover Maker</h3><button class="btn sm" data-ccclose="ccCoverModal" type="button">✕</button></div>
     <div class="row" style="margin-top:0"><button class="btn gold" id="covPickBtn" type="button">＋ Choose Photo</button><button class="btn" id="covCurBtn" type="button">Use Current Photo</button></div>
     <input type="file" id="covInput" accept="image/*" hidden="">
     <div class="g2">
@@ -4272,7 +4226,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <div id="ccCollageModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Collage Maker">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>⊞ Collage Maker (Free · Unlimited)</h3><button class="btn sm" data-ccclose="ccCollageModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>⊞ Collage Maker</h3><button class="btn sm" data-ccclose="ccCollageModal" type="button">✕</button></div>
     <div class="row" style="margin-top:0"><button class="btn gold" id="colPickBtn" type="button">＋ Add Photos (2–9)</button><button class="btn" id="colClearBtn" type="button">Clear</button></div>
     <input type="file" id="colInput" accept="image/*" multiple="" hidden="">
     <div id="colThumbs" class="col-thumbs hidden"></div>
@@ -4296,7 +4250,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
 <div id="ccBatchModal" class="cc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Batch Edit">
   <div class="cc-modal">
-    <div class="cc-modal-head"><h3>✎ Batch Edit (Free · Unlimited)</h3><button class="btn sm" data-ccclose="ccBatchModal" type="button">✕</button></div>
+    <div class="cc-modal-head"><h3>✎ Batch Edit</h3><button class="btn sm" data-ccclose="ccBatchModal" type="button">✕</button></div>
     <p class="small">Apply filters, auto-enhance, and resize to multiple photos at once.</p>
     <div class="row" style="margin-top:0"><button class="btn gold" id="batPickBtn" type="button">＋ Select Photos</button></div>
     <input type="file" id="batInput" accept="image/*" multiple="" hidden="">
@@ -4588,6 +4542,8 @@ document.addEventListener('DOMContentLoaded', function(){
   $id('v2cInput')?.addEventListener('change', async ()=>{
     const file = $id('v2cInput').files[0]; if(!file) return;
     $id('v2cStatus').textContent = 'Extracting frames from video…';
+    window.setGlobalBusy?.(true,'Video to Carousel','Extracting frames — please wait…',null);
+    try{
     v2cBlobs = []; const strip = $id('v2cStrip'); strip.innerHTML = '';
     const url = URL.createObjectURL(file), vid = document.createElement('video');
     vid.muted = true; vid.playsInline = true; vid.src = url;
@@ -4610,6 +4566,7 @@ document.addEventListener('DOMContentLoaded', function(){
     URL.revokeObjectURL(url);
     strip.classList.remove('hidden'); $id('v2cActions').classList.remove('hidden');
     $id('v2cStatus').textContent = 'Extracted ' + v2cBlobs.length + ' carousel slides! Tap any slide to edit.';
+    }finally{ window.setGlobalBusy?.(false); }
   });
   $id('v2cDlAllBtn')?.addEventListener('click', ()=>{
     v2cBlobs.forEach((b,i)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='carousel-slide-'+(i+1)+'.png'; a.click(); });
@@ -4628,6 +4585,8 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('themeNightBtn')?.classList.toggle('active', m === 'night');
     const lbl = $id('themeModeLbl');
     if(lbl) lbl.textContent = m === 'day' ? 'Day Mode (Light)' : 'Night Mode (Dark)';
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if(tc) tc.setAttribute('content', m === 'day' ? '#F4F6FB' : '#0D0F14');
   }
   applyTheme((()=>{ try{ return localStorage.getItem('visionai_theme') || 'night'; }catch(e){ return 'night'; } })());
   $id('settingsBtn')?.addEventListener('click', ()=>openM('ccSettingsModal'));
@@ -4773,6 +4732,8 @@ document.addEventListener('DOMContentLoaded', function(){
   $id('batRunBtn')?.addEventListener('click', async ()=>{
     if(!batFiles.length) return;
     $id('batRunBtn').disabled = true; batOutputs = [];
+    window.setGlobalBusy?.(true,'Batch Edit','Processing photos — please wait…',0);
+    try{
     const resBox = $id('batResults'); resBox.innerHTML = ''; resBox.classList.remove('hidden');
     const fMode = $id('batFilter').value, maxW = +$id('batSize').value || 0;
     const fMap = {warm:'sepia(0.22) saturate(1.2)', cool:'hue-rotate(12deg) saturate(0.9)', vivid:'saturate(1.55) contrast(1.15)', mono:'grayscale(1)', vintage:'sepia(0.45) contrast(0.92)', enhance:'contrast(1.18) saturate(1.18) brightness(1.04)', none:'none'};
@@ -4790,7 +4751,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     $id('batFilesLbl').textContent = 'Processed ' + batOutputs.length + ' photo(s)!';
     $id('batDlAllBtn').classList.remove('hidden');
-    $id('batRunBtn').disabled = false;
+    }finally{ $id('batRunBtn').disabled = false; window.setGlobalBusy?.(false); }
   });
   $id('batDlAllBtn')?.addEventListener('click', ()=>{
     batOutputs.forEach((b,i)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='batch-'+(i+1)+'.png'; a.click(); });
