@@ -2135,6 +2135,14 @@ function findEmbeddedMp4Offset(bytes){
     const cand=bytes.length-parseInt(xmpMatch[1],10);
     if(isMp4FtypAt(cand))return cand;
   }
+  const gcMatch=headStr.match(/Item:Mime=["']video\/mp4["'][^>]{0,200}?Item:Length=["'](\d+)["']|Item:Length=["'](\d+)["'][^>]{0,200}?Item:Mime=["']video\/mp4["']/i);
+  if(gcMatch){
+    const len=parseInt(gcMatch[1]||gcMatch[2],10);
+    if(len>0&&len<bytes.length){
+      const cand=bytes.length-len;
+      if(isMp4FtypAt(cand))return cand;
+    }
+  }
   // 2. Scan for Samsung MotionPhoto_Data marker anywhere
   const marker=[0x4d,0x6f,0x74,0x69,0x6f,0x6e,0x50,0x68,0x6f,0x74,0x6f,0x5f,0x44,0x61,0x74,0x61];
   for(let i=0;i<=bytes.length-marker.length-16;i++){
@@ -2181,12 +2189,14 @@ async function decodeAnimatedFrames(file){
     const count=Math.min(track.frameCount,300);
     const frames=[];let totalDur=0;
     for(let i=0;i<count;i++){
-      const res=await decoder.decode({frameIndex:i});
-      const durSec=Math.max(0.02,(res.image.duration||100000)/1e6);
-      const bmp=await createImageBitmap(res.image);
-      res.image.close();
-      frames.push({bmp,start:totalDur,end:totalDur+durSec});
-      totalDur+=durSec;
+      try{
+        const res=await decoder.decode({frameIndex:i});
+        const durSec=Math.max(0.02,(res.image.duration||100000)/1e6);
+        const bmp=await createImageBitmap(res.image);
+        res.image.close();
+        frames.push({bmp,start:totalDur,end:totalDur+durSec});
+        totalDur+=durSec;
+      }catch(_){break}
     }
     decoder.close();
     if(frames.length<=1)return null;
@@ -2198,9 +2208,12 @@ function loadVideoClip(file,displayName){
     const url=URL.createObjectURL(file),v=makeVideoEl(url);
     const name=displayName||file.name;
     const to=setTimeout(()=>rej(new Error('Could not read '+name)),20000);
-    v.onloadedmetadata=()=>{clearTimeout(to);
+    let settled=false;
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(to);
       const dur=isFinite(v.duration)?v.duration:0;
       res(newClip({kind:'video',name,url,el:v,natW:v.videoWidth,natH:v.videoHeight,srcIn:0,srcOut:dur,fileDur:dur,file}))};
+    v.onloadeddata=finish;
+    v.onloadedmetadata=()=>{setTimeout(finish,250);};
     v.onerror=()=>{clearTimeout(to);rej(new Error('This browser cannot play '+name))};
   });
 }
@@ -2398,6 +2411,22 @@ async function seekVideoToTimeline(t){
   drawFrame();
   return Math.abs((el.currentTime||0)-target)<=0.12;
 }
+function safePlayEl(c){
+  const el=c.el;
+  if(!el||c._playPending||!el.paused)return;
+  c._playPending=true;
+  const p=el.play();
+  if(p&&typeof p.then==='function'){
+    p.then(()=>{c._playPending=false;}).catch(()=>{
+      c._playPending=false;
+      if(!el.muted){
+        el.muted=true;
+        const p2=el.play();
+        if(p2&&typeof p2.catch==='function')p2.catch(()=>{});
+      }
+    });
+  }else{c._playPending=false;}
+}
 async function playV(){
   if(!V.clips.length||V.seekingForPlay)return;
   ensureAudio();layout();
@@ -2410,6 +2439,7 @@ async function playV(){
   V.seekingForPlay=false;
   if(V.playRequest!==request||Math.abs(V.t-targetTime)>0.001)return;
   V.playing=true;V.t0=targetTime;V.w0=performance.now();setPlayLbl();
+  syncMedia();
 }
 function setPlayLbl(){$('playBtn').textContent=V.playing?'❚❚ Pause':'▶ Play'}
 $('playBtn').onclick=()=>{V.playing?pauseV():playV()};
@@ -2418,7 +2448,7 @@ $('toStartBtn').onclick=()=>{pauseV();V.t=0;followPlayhead()};
 function syncMedia(){
   const t=V.t,loc=locate(t);
   const active=loc&&loc.clip;
-  for(const o of V.overlays){if(o.kind!=='video')continue;const rel=t-o.start,inside=rel>=0&&rel<o.d;if(!inside){if(!o.el.paused)o.el.pause();continue}const src=o.reverse?Math.max(o.srcIn,o.srcOut-rel*o.speed):o.srcIn+rel*o.speed;setClipVol(o,0);o.el.playbackRate=o.speed;if(V.playing){if(o.el.paused){o.el.currentTime=src;o.el.play().catch(()=>{})}else if(Math.abs(o.el.currentTime-src)>.4&&!o.el.seeking)o.el.currentTime=src}else if(!o.el.seeking&&Math.abs(o.el.currentTime-src)>.05)o.el.currentTime=src}
+  for(const o of V.overlays){if(o.kind!=='video')continue;const rel=t-o.start,inside=rel>=0&&rel<o.d;if(!inside){if(!o.el.paused)o.el.pause();continue}const src=o.reverse?Math.max(o.srcIn,o.srcOut-rel*o.speed):o.srcIn+rel*o.speed;setClipVol(o,0);o.el.playbackRate=o.speed;if(V.playing){if(o.el.paused){if(!o._playPending&&!o.el.seeking&&Math.abs(o.el.currentTime-src)>.08)o.el.currentTime=src;safePlayEl(o)}else if(Math.abs(o.el.currentTime-src)>.4&&!o.el.seeking)o.el.currentTime=src}else if(!o.el.seeking&&Math.abs(o.el.currentTime-src)>.05)o.el.currentTime=src}
   for(const c of V.clips){
     if(c.kind!=='video')continue;
     if(c!==active){
@@ -2433,9 +2463,11 @@ function syncMedia(){
     const srcOffset=sourceTimeAt(c,loc.local);const want=c.reverse?Math.max(c.srcIn,c.srcOut-srcOffset):c.srcIn+srcOffset;
     c.el.playbackRate=rampSpeedAt(c,loc.local);
     const vol=(c.mute||V.muteAll||c.reverse)?0:V.origVol;setClipVol(c,vol);
-    c.el.playbackRate=rampSpeedAt(c,loc.local);
     if(V.playing){
-      if(c.el.paused){c.el.currentTime=want;c.el.play().catch(()=>{})}
+      if(c.el.paused){
+        if(!c._playPending&&!c.el.seeking&&Math.abs(c.el.currentTime-want)>0.08)c.el.currentTime=want;
+        safePlayEl(c);
+      }
       else if(Math.abs(c.el.currentTime-want)>0.4&&!c.el.seeking)c.el.currentTime=want;
     }else if(!c.el.seeking&&Math.abs(c.el.currentTime-want)>0.04){c.el.currentTime=want}
   }
