@@ -2384,6 +2384,47 @@ async function loadSmartMediaClip(file,isPairedLive){
   }
   return loadImageClip(file);
 }
+/* Still photo (incl. the still half of an iPhone Live Photo) -> real H.264 .mov clip */
+async function stillClipToMov(c,secs=3){
+  if(!('VideoEncoder' in window))return null;
+  let enc=null,movUrlClip=null;
+  try{
+    const k=Math.min(1,1920/Math.max(c.natW,c.natH),Math.sqrt(2073600/(c.natW*c.natH)));
+    const W=Math.max(2,Math.round(c.natW*k)&~1),H=Math.max(2,Math.round(c.natH*k)&~1);
+    let cfg=null;
+    for(const codec of ['avc1.640028','avc1.4d0028','avc1.420028','avc1.42E028']){
+      const t={codec,width:W,height:H,bitrate:6000000,framerate:30,avc:{format:'avc'}};
+      try{if((await VideoEncoder.isConfigSupported(t)).supported){cfg=t;break}}catch(_){}
+    }
+    if(!cfg)return null;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const cx=cv.getContext('2d');cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.drawImage(c.el,0,0,W,H);
+    const chunks=[];let avcC=null,failed=null;
+    enc=new VideoEncoder({
+      output:(ch,meta)=>{
+        const data=new Uint8Array(ch.byteLength);ch.copyTo(data);
+        const d=meta?.decoderConfig?.description;
+        if(d&&!avcC)avcC=new Uint8Array(ArrayBuffer.isView(d)?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d.slice(0));
+        chunks.push({data,key:ch.type==='key',durTicks:33});
+      },
+      error:e=>{failed=e}
+    });
+    enc.configure(cfg);
+    for(let i=0;i<secs*30&&!failed;i++){
+      const vf=new VideoFrame(cv,{timestamp:i*33000,duration:33000});
+      enc.encode(vf,{keyFrame:i%30===0});vf.close();
+    }
+    await enc.flush();
+    if(failed||!avcC||!chunks.length)return null;
+    const base=String(c.name||'photo').replace(/\.[^.]+$/,'');
+    const mov=new File([buildQuickTimeMov(chunks,avcC,W,H,1000)],base+'.mov',{type:'video/quicktime',lastModified:Date.now()});
+    movUrlClip=await loadVideoClip(mov,mov.name);
+    movUrlClip.fromPhoto=true;
+    URL.revokeObjectURL(c.url);
+    return movUrlClip;
+  }catch(e){console.warn('photo to mov failed',e);return null}
+  finally{if(enc&&enc.state!=='closed')enc.close()}
+}
 function newClip(o){return Object.assign({id:uid++,speed:1,mute:false,filter:'none',reverse:false,inFx:{type:'none',dur:.6},outFx:{type:'none',dur:.6},node:null,gain:null,start:0,d:0},o)}
 
 function splitClipAt(c,local){ // returns the new second half
@@ -2425,7 +2466,8 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
       const f=cleanFiles[i];
       const msg='Loading '+(i+1)+'/'+cleanFiles.length+': '+f.name+'…';
       st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/cleanFiles.length)*100);
-      const c=await loadSmartMediaClip(f,paired.has(f));
+      let c=await loadSmartMediaClip(f,paired.has(f));
+      if(c.kind==='image'&&!c.isAnim) c=(await stillClipToMov(c))||c;
       if(typeof onEachClip==='function') onEachClip(c, i);
       if(!V.clips.length){setStageSize(c.natW,c.natH)}
       V.clips.splice(idx++,0,c);if(V.ac)connectClip(c);last=c;added.push(c);
@@ -2435,6 +2477,8 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
       V.t=added[0].start;
       const liveCount=added.filter(x=>x.livePhoto||x.isAnim).length;
       st.textContent='Added '+added.length+' clip'+(added.length>1?'s':'')+(liveCount?' ('+liveCount+' live/motion)':'')+'. Total length '+fmtT(V.total)+'.';
+      if(added.some(x=>x.fromPhoto))st.textContent+=' Photos were saved as 3s .mov clips. For Live Photo motion: Photos app → ⋯ → Save as Video, then add that video.';
+      if(added.some(x=>x.kind==='image'&&!x.isAnim))st.textContent+=' This browser could not make a .mov, so a photo stayed as an image.';
       renderTL();refreshPanels();
     }
     return added;
