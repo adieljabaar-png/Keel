@@ -3523,11 +3523,11 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
   });
 
-  // ---- 3. ANIMATE PHOTO IN AI LAB (Zero-Limit 3-Tier Realistic Face Animator) ----
+  // ---- 3. ANIMATE PHOTO IN AI LAB (Real Neural LivePortrait ONNX In-Browser + Cloud Fallback) ----
   let animImg = null, animSrcBlob = null, animRaf = 0;
-  let animTimeline = []; // Cloud/ONNX rendered keyframes [{ t, bmp }]
-  let animRig = null, animSkinCache = null, animLocalActive = false;
-  let mpFaceLandmarkerPromise = null;
+  let animTimeline = []; // Rendered neural keyframes [{ t, bmp }]
+  let lpAvatar = null, lpAvatarInitPromise = null, lpLiveActive = false;
+  const LP_DISTILL_CDN = 'https://cdn.jsdelivr.net/gh/stephenperez/lp-distilled-js@main/lp-distill.js';
   const LIVEPORTRAIT_SPACES = [
     { name: 'Expression Editor Official', base: 'https://fffiloni-expression-editor.hf.space' },
     { name: 'Expression Editor Mirror', base: 'https://mtalenttime-expression-editor.hf.space' }
@@ -3550,331 +3550,102 @@ document.addEventListener('DOMContentLoaded', function(){
     return h;
   }
 
-  async function getFaceLandmarker(){
-    if(mpFaceLandmarkerPromise) return mpFaceLandmarkerPromise;
-    mpFaceLandmarkerPromise = (async()=>{
-      const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-      const { FilesetResolver, FaceLandmarker } = mod;
-      const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-      const modelUrls = [
-        'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
-        'https://github.com/sanderdesnaijer/mediapipe-model-mirrors/releases/download/v1/face_landmarker.task'
-      ];
-      let lastErr = null;
-      for(const url of modelUrls){
-        try{
-          return await FaceLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: url, delegate: 'CPU' },
-            runningMode: 'IMAGE',
-            numFaces: 1
-          });
-        }catch(e){ lastErr = e; }
-      }
-      throw lastErr || new Error('Could not load face landmarker');
+  function getOrCreateLpSourceCanvas(){
+    let sc = $id('animLpSourceCanvas');
+    if(!sc){
+      sc = document.createElement('canvas');
+      sc.id = 'animLpSourceCanvas';
+      sc.width = 512; sc.height = 512;
+      sc.style.display = 'none';
+      document.body.appendChild(sc);
+    }
+    return sc;
+  }
+
+  async function ensureLpDistillAvatar(onStatus){
+    if(lpAvatar) return lpAvatar;
+    if(lpAvatarInitPromise) return lpAvatarInitPromise;
+    lpAvatarInitPromise = (async()=>{
+      const mod = await import(LP_DISTILL_CDN);
+      const LPDistillAvatar = mod.LPDistillAvatar || mod.default;
+      if(!LPDistillAvatar) throw new Error('LPDistillAvatar module did not export LPDistillAvatar');
+      const avatar = new LPDistillAvatar({
+        sourceCanvas: getOrCreateLpSourceCanvas(),
+        outputCanvas: $id('animCanvas'),
+        outputMode: 'original'
+      });
+      avatar.addEventListener('status', (ev)=>{
+        const txt = ev?.detail?.text || ev?.detail?.step;
+        if(txt && typeof onStatus === 'function') onStatus(txt);
+      });
+      avatar.addEventListener('init:error', (ev)=>{
+        if(typeof onStatus === 'function') onStatus('Neural model init error: ' + (ev?.detail?.message || 'WebGPU/ONNX error'));
+      });
+      await withTimeout(avatar.init(), 90000, 'LivePortrait ONNX model download timed out');
+      lpAvatar = avatar;
+      return avatar;
     })();
-    return mpFaceLandmarkerPromise;
-  }
-
-  function extractFaceRig(mesh, W, H){
-    if(!mesh || !mesh.length){
-      return {
-        detected:false,
-        cx:W*0.5, cy:H*0.44, faceW:W*0.36, faceH:H*0.44,
-        nose:{x:W*0.5, y:H*0.46},
-        le:{x:W*0.41, y:H*0.38, w:W*0.08, h:H*0.028, in:{x:W*0.45,y:H*0.38}, out:{x:W*0.37,y:H*0.38}, top:{x:W*0.41,y:H*0.366}, bot:{x:W*0.41,y:H*0.394}},
-        re:{x:W*0.59, y:H*0.38, w:W*0.08, h:H*0.028, in:{x:W*0.55,y:H*0.38}, out:{x:W*0.63,y:H*0.38}, top:{x:W*0.59,y:H*0.366}, bot:{x:W*0.59,y:H*0.394}},
-        ml:{x:W*0.43, y:H*0.55}, mr:{x:W*0.57, y:H*0.55},
-        mc:{x:W*0.50, y:H*0.55}, mw:W*0.14
-      };
-    }
-    const pt = i => ({ x: mesh[i].x * W, y: mesh[i].y * H });
-    const top = pt(10), chin = pt(152), leftC = pt(234), rightC = pt(454), nose = pt(1);
-    const ml = pt(61), mr = pt(291), upLip = pt(13), loLip = pt(14);
-    const leTop = pt(159), leBot = pt(145), leIn = pt(133), leOut = pt(33);
-    const reTop = pt(386), reBot = pt(374), reIn = pt(362), reOut = pt(263);
-    const faceW = Math.max(40, Math.hypot(rightC.x - leftC.x, rightC.y - leftC.y));
-    const faceH = Math.max(40, Math.hypot(chin.x - top.x, chin.y - top.y));
-    return {
-      detected:true,
-      cx:(leftC.x+rightC.x)/2, cy:(top.y+chin.y)/2, faceW, faceH, nose,
-      le:{ x:(leIn.x+leOut.x)/2, y:(leTop.y+leBot.y)/2, w:Math.max(12, Math.abs(leIn.x-leOut.x)), h:Math.max(5, Math.abs(leBot.y-leTop.y)), in:leIn, out:leOut, top:leTop, bot:leBot },
-      re:{ x:(reIn.x+reOut.x)/2, y:(reTop.y+reBot.y)/2, w:Math.max(12, Math.abs(reOut.x-reIn.x)), h:Math.max(5, Math.abs(reBot.y-reTop.y)), in:reIn, out:reOut, top:reTop, bot:reBot },
-      ml, mr, mc:{ x:(upLip.x+loLip.x)/2, y:(upLip.y+loLip.y)/2 }, mw:Math.max(16, Math.hypot(mr.x-ml.x, mr.y-ml.y))
-    };
-  }
-
-  function sampleEyelidSkin(ctx, eye, W, H){
-    // Sample real skin tone right above the upper eyelid (between lid & brow)
-    const sx = Math.max(2, Math.min(W - 3, Math.round(eye.top.x)));
-    const sy = Math.max(2, Math.min(H - 3, Math.round(eye.top.y - Math.max(4, eye.h * 0.75))));
     try{
-      const d = ctx.getImageData(sx - 2, sy - 1, 5, 3).data;
-      let r = 0, g = 0, b = 0, n = 0;
-      for(let i = 0; i < d.length; i += 4){ r += d[i]; g += d[i+1]; b += d[i+2]; n++; }
-      r = Math.round(r/n); g = Math.round(g/n); b = Math.round(b/n);
-      const dark = `rgb(${Math.max(0,r-48)},${Math.max(0,g-46)},${Math.max(0,b-44)})`;
-      const mid  = `rgb(${r},${g},${b})`;
-      const shadow = `rgb(${Math.max(0,r-22)},${Math.max(0,g-22)},${Math.max(0,b-22)})`;
-      return { mid, shadow, lash: dark };
-    }catch(_){
-      return { mid: 'rgb(205,165,138)', shadow: 'rgb(180,140,115)', lash: 'rgb(65,45,38)' };
+      return await lpAvatarInitPromise;
+    }catch(e){
+      lpAvatarInitPromise = null;
+      throw e;
     }
   }
 
-  function buildSkinCache(bmp, rig, W, H){
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const ctx = c.getContext('2d');
-    const s = Math.max(W/bmp.width, H/bmp.height);
-    const dw = bmp.width*s, dh = bmp.height*s;
-    ctx.drawImage(bmp, (W-dw)/2, (H-dh)/2, dw, dh);
-    return {
-      le: sampleEyelidSkin(ctx, rig.le, W, H),
-      re: sampleEyelidSkin(ctx, rig.re, W, H)
-    };
-  }
-
-  function exprAtProgress(p){
-    const preset = $id('animFacePreset').value;
-    const wave = Math.sin(p * Math.PI);
-    const blinkPulse = (c, w) => {
-      const d = Math.abs(p - c) / w;
-      return d < 1 ? Math.pow(Math.cos(d * Math.PI * 0.5), 2) : 0;
-    };
-    const e = { smile:0, blinkL:0, blinkR:0, yaw:0, pitch:0, roll:0 };
-    if(preset === 'smile-blink'){
-      e.smile = 0.85 * wave;
-      const b = Math.max(blinkPulse(0.32, 0.08), blinkPulse(0.72, 0.08));
-      e.blinkL = b; e.blinkR = b;
-    }else if(preset === 'smile'){
-      e.smile = 0.95 * wave;
-    }else if(preset === 'blink'){
-      const b = Math.max(blinkPulse(0.28, 0.08), blinkPulse(0.68, 0.08));
-      e.blinkL = b; e.blinkR = b;
-    }else if(preset === 'head-turn'){
-      e.yaw = Math.sin(p * Math.PI * 2) * 0.85;
-      e.blinkL = e.blinkR = blinkPulse(0.5, 0.07);
-    }else if(preset === 'turn-left'){
-      e.yaw = -0.85 * wave;
-    }else if(preset === 'turn-right'){
-      e.yaw = 0.85 * wave;
-    }else if(preset === 'wink-smile'){
-      e.smile = 0.85 * wave;
-      e.blinkL = blinkPulse(0.45, 0.14);
-    }else if(preset === 'nod-smile'){
-      e.smile = 0.75 * wave;
-      e.pitch = Math.sin(p * Math.PI * 2) * 0.75;
-    }else if(preset === 'custom'){
-      e.smile = ((+$id('afSmile').value || 0) / 1.3) * wave;
-      const blVal = +$id('afBlink').value || 0;
-      const blAmt = blVal < 0 ? Math.min(1, Math.abs(blVal) / 18) : 0;
-      const wkAmt = Math.min(1, (+$id('afWink').value || 0) / 22);
-      const b = blAmt * Math.max(blinkPulse(0.35, 0.10), blinkPulse(0.72, 0.10));
-      e.blinkL = Math.max(b, wkAmt * wave);
-      e.blinkR = b;
-      e.yaw = ((+$id('afYaw').value || 0) / 20) * wave;
-      e.pitch = ((+$id('afPitch').value || 0) / 20) * wave;
-      e.roll = ((+$id('afRoll').value || 0) / 20) * wave;
-    }
-    return e;
-  }
-
-  function computeFaceWarp(sx, sy, W, H, rig, expr){
-    const edgeFade = Math.min(1, Math.min(sx, W-sx)/(W*0.08), Math.min(sy, H-sy)/(H*0.08));
-    if(edgeFade <= 0) return { x:sx, y:sy };
-    let dx = 0, dy = 0;
-
-    // 1. 3D-like ellipsoidal head turn / nod / tilt (inner face shifts with depth falloff)
-    const fdx = sx - rig.cx, fdy = sy - rig.cy;
-    const fDist2 = (fdx*fdx)/(rig.faceW*rig.faceW*0.58) + (fdy*fdy)/(rig.faceH*rig.faceH*0.58);
-    const headW = Math.exp(-fDist2 * 1.25);
-    if(expr.yaw){
-      dx += expr.yaw * rig.faceW * 0.12 * headW;
-      dx -= (fdx / Math.max(1, rig.faceW)) * Math.abs(expr.yaw) * rig.faceW * 0.04 * headW;
-    }
-    if(expr.pitch){
-      dy += expr.pitch * rig.faceH * 0.09 * headW;
-    }
-    if(expr.roll){
-      const ang = expr.roll * 0.15 * headW;
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      dx += (fdx*(ca-1) - fdy*sa);
-      dy += (fdx*sa + fdy*(ca-1));
-    }
-
-    // 2. Nose-anchored smile (strictly localized to mouth corners & lower cheeks so nose/eyes never stretch)
-    if(expr.smile){
-      const sm = expr.smile;
-      const noseDist = Math.hypot(sx - rig.nose.x, sy - rig.nose.y);
-      const noseAnchor = Math.min(1, Math.max(0, (noseDist - rig.mw * 0.25) / (rig.mw * 0.45)));
-      const rMouth = rig.mw * 0.36;
-      for(const [corner, dir] of [[rig.ml, -1], [rig.mr, 1]]){
-        const cx = sx - corner.x, cy = sy - corner.y;
-        const w = Math.exp(-(cx*cx + cy*cy)/(2*rMouth*rMouth)) * noseAnchor;
-        dx += dir * sm * rig.mw * 0.09 * w;
-        dy -= sm * rig.mw * 0.12 * w;
-      }
-      // Subtle cheek lift below eyes
-      for(const [corner] of [[rig.ml], [rig.mr]]){
-        const chX = sx - corner.x, chY = sy - (corner.y - rig.mw * 0.28);
-        const wc = Math.exp(-(chX*chX + chY*chY)/(2*rig.mw*rig.mw*0.18)) * noseAnchor;
-        dy -= sm * rig.mw * 0.045 * wc;
-      }
-    }
-
-    return { x: sx + dx * edgeFade, y: sy + dy * edgeFade };
-  }
-
-  function solveAffineTriangle(s0, s1, s2, d0, d1, d2){
-    const denom = (s0.x - s2.x)*(s1.y - s2.y) - (s1.x - s2.x)*(s0.y - s2.y);
-    if(Math.abs(denom) < 1e-5) return null;
-    const a = ((d0.x - d2.x)*(s1.y - s2.y) - (d1.x - d2.x)*(s0.y - s2.y)) / denom;
-    const c = ((d1.x - d2.x)*(s0.x - s2.x) - (d0.x - d2.x)*(s1.x - s2.x)) / denom;
-    const e = d2.x - a*s2.x - c*s2.y;
-    const b = ((d0.y - d2.y)*(s1.y - s2.y) - (d1.y - d2.y)*(s0.y - s2.y)) / denom;
-    const d = ((d1.y - d2.y)*(s0.x - s2.x) - (d0.y - d2.y)*(s1.x - s2.x)) / denom;
-    const f = d2.y - b*s2.x - d*s2.y;
-    return [a, b, c, d, e, f];
-  }
-
-  function drawAnatomicalEyelid(ctx, eye, blinkAmt, skin, rig, expr, camSc, camDx, camDy, W, H){
-    if(blinkAmt <= 0.02) return;
-    // Transform eye landmarks with the same head-pose offset
-    const xf = pt => {
-      const w = computeFaceWarp(pt.x, pt.y, W, H, rig, expr);
-      return {
-        x: W/2 + (w.x - W/2)*camSc + camDx,
-        y: H/2 + (w.y - H/2)*camSc + camDy
-      };
-    };
-    const pIn = xf(eye.in), pOut = xf(eye.out), pTop = xf(eye.top), pBot = xf(eye.bot);
-    const leftPt = pIn.x < pOut.x ? pIn : pOut;
-    const rightPt = pIn.x < pOut.x ? pOut : pIn;
-    const lidY = pTop.y + (pBot.y - pTop.y) * Math.min(1, blinkAmt * 1.05);
-    const pad = Math.max(2, eye.h * 0.25 * camSc);
-
-    ctx.save();
-    // Clip strictly to the eye aperture so eyebrow & cheek are untouched
-    ctx.beginPath();
-    ctx.moveTo(leftPt.x - pad, (leftPt.y + rightPt.y)/2);
-    ctx.quadraticCurveTo(pTop.x, pTop.y - eye.h * 0.65 * camSc, rightPt.x + pad, rightPt.y);
-    ctx.quadraticCurveTo(pBot.x, pBot.y + eye.h * 0.55 * camSc, leftPt.x - pad, leftPt.y);
-    ctx.closePath();
-    ctx.clip();
-
-    // Fill descending eyelid with sampled skin gradient
-    const grad = ctx.createLinearGradient(0, pTop.y - eye.h * camSc, 0, lidY + 2);
-    grad.addColorStop(0, skin.mid);
-    grad.addColorStop(0.8, skin.shadow);
-    grad.addColorStop(1, skin.shadow);
-    ctx.fillStyle = grad;
-    ctx.globalAlpha = Math.min(0.98, 0.65 + 0.35 * blinkAmt);
-    ctx.beginPath();
-    ctx.moveTo(leftPt.x - pad*2, pTop.y - eye.h * 1.5 * camSc);
-    ctx.lineTo(rightPt.x + pad*2, pTop.y - eye.h * 1.5 * camSc);
-    ctx.lineTo(rightPt.x + pad*2, rightPt.y + 1);
-    ctx.quadraticCurveTo(pTop.x, lidY + eye.h * 0.22 * camSc, leftPt.x - pad*2, leftPt.y + 1);
-    ctx.closePath();
-    ctx.fill();
-
-    // Natural lash-line crease along the closing lid
-    ctx.strokeStyle = skin.lash;
-    ctx.lineWidth = Math.max(1.4, eye.h * 0.16 * camSc);
-    ctx.lineCap = 'round';
-    ctx.globalAlpha = 0.72 * blinkAmt;
-    ctx.beginPath();
-    ctx.moveTo(leftPt.x, leftPt.y);
-    ctx.quadraticCurveTo(pTop.x, lidY + eye.h * 0.18 * camSc, rightPt.x, rightPt.y);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawAnatomicalFace(ctx, bmp, W, H, rig, expr, camSc, camDx, camDy){
-    const s = Math.max(W/bmp.width, H/bmp.height);
-    const dw = bmp.width*s, dh = bmp.height*s;
-    const ox = (W - dw)/2, oy = (H - dh)/2;
-
-    if(expr.smile || expr.yaw || expr.pitch || expr.roll){
-      const G = 28;
-      const srcPts = [], dstPts = [];
-      for(let gy = 0; gy <= G; gy++){
-        for(let gx = 0; gx <= G; gx++){
-          const sx = (gx / G) * W, sy = (gy / G) * H;
-          srcPts.push({ x: sx, y: sy });
-          const wp = computeFaceWarp(sx, sy, W, H, rig, expr);
-          dstPts.push({
-            x: W/2 + (wp.x - W/2) * camSc + camDx,
-            y: H/2 + (wp.y - H/2) * camSc + camDy
-          });
-        }
-      }
-      const drawTri = (i0, i1, i2) => {
-        const s0 = srcPts[i0], s1 = srcPts[i1], s2 = srcPts[i2];
-        const d0 = dstPts[i0], d1 = dstPts[i1], d2 = dstPts[i2];
-        const bx0 = (s0.x - ox)/s, by0 = (s0.y - oy)/s;
-        const bx1 = (s1.x - ox)/s, by1 = (s1.y - oy)/s;
-        const bx2 = (s2.x - ox)/s, by2 = (s2.y - oy)/s;
-        const m = solveAffineTriangle({x:bx0,y:by0}, {x:bx1,y:by1}, {x:bx2,y:by2}, d0, d1, d2);
-        if(!m) return;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(d0.x, d0.y); ctx.lineTo(d1.x, d1.y); ctx.lineTo(d2.x, d2.y);
-        ctx.closePath();
-        ctx.clip();
-        ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
-        ctx.drawImage(bmp, 0, 0);
-        ctx.restore();
-      };
-      for(let gy = 0; gy < G; gy++){
-        for(let gx = 0; gx < G; gx++){
-          const i0 = gy*(G+1) + gx, i1 = i0 + 1, i2 = i0 + (G+1), i3 = i2 + 1;
-          drawTri(i0, i1, i3);
-          drawTri(i0, i3, i2);
-        }
-      }
-    }else{
-      const sc2 = s * camSc;
-      const dw2 = bmp.width*sc2, dh2 = bmp.height*sc2;
-      ctx.drawImage(bmp, (W-dw2)/2 + camDx, (H-dh2)/2 + camDy, dw2, dh2);
-    }
-
-    if(animSkinCache){
-      drawAnatomicalEyelid(ctx, rig.le, expr.blinkL, animSkinCache.le, rig, expr, camSc, camDx, camDy, W, H);
-      drawAnatomicalEyelid(ctx, rig.re, expr.blinkR, animSkinCache.re, rig, expr, camSc, camDx, camDy, W, H);
+  function applyLpAvatarPreset(avatar, preset){
+    const wantHead = ['head-turn', 'turn-left', 'turn-right', 'nod-smile', 'smile-blink'].includes(preset);
+    const wantEyes = ['smile-blink', 'blink', 'wink-smile', 'head-turn', 'custom'].includes(preset);
+    const wantSmile = ['smile-blink', 'smile', 'wink-smile', 'nod-smile'].includes(preset)
+      || (preset === 'custom' && (+$id('afSmile')?.value || 0) > 0.25);
+    avatar.setIdleHeadEnabled?.(wantHead);
+    avatar.setEyeMovementEnabled?.(wantEyes);
+    avatar.setMood?.(wantSmile ? 'happy' : 'none');
+    if(preset === 'custom' && (+$id('afSmile')?.value || 0) < -0.1){
+      avatar.setMood?.('sad');
     }
   }
 
-  // Optional Cloud LivePortrait helper (when user provides free HF token)
-  async function tryCloudLivePortrait(blob, preset){
+  async function tryCloudLivePortrait(blob, preset, onStatus){
     const tok = getAnimHfToken();
-    if(!tok) return null;
+    const headersFn = tok ? lpHeaders : (x => Object.assign({}, x || {}));
     for(const sp of LIVEPORTRAIT_SPACES){
       try{
-        const r = await withTimeout(fetch(sp.base + '/gradio_api/info', { headers: lpHeaders() }), 10000, 'Info timeout');
+        onStatus?.('Connecting to ' + sp.name + '…');
+        const r = await withTimeout(fetch(sp.base + '/gradio_api/info', { headers: headersFn() }), 10000, 'Info timeout');
         if(!r.ok) continue;
         const fd = new FormData(); fd.append('files', blob, 'portrait.jpg');
-        const up = await withTimeout(fetch(sp.base + '/gradio_api/upload', { method:'POST', headers: lpHeaders(), body: fd }), 20000, 'Upload timeout');
+        const up = await withTimeout(fetch(sp.base + '/gradio_api/upload', { method:'POST', headers: headersFn(), body: fd }), 20000, 'Upload timeout');
         if(!up.ok) continue;
         const paths = await up.json();
         const fileData = { path: paths[0], url: sp.base + '/gradio_api/file=' + encodeURI(paths[0]), orig_name:'portrait.jpg', meta:{_type:'gradio.FileData'} };
-        const sm = preset.includes('smile') ? 0.9 : 0, bl = preset.includes('blink') ? -16 : 0, yw = preset.includes('turn') ? 14 : 0;
+        const sm = preset.includes('smile') ? 0.9 : 0;
+        const bl = preset.includes('blink') ? -16 : 0;
+        const yw = preset.includes('turn') ? 14 : 0;
         const call = async (sVal, bVal, yVal) => {
           const payload = [fileData, 0, yVal, 0, bVal, 0, preset==='wink-smile'?20:0, 0, 0, sVal>0?8:0, 0, 0, sVal, 1, 1, yVal?'All':'OnlyExpression', 1.7];
-          const j = await fetch(sp.base + '/gradio_api/call/edit_expression', { method:'POST', headers: lpHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ data: payload }) });
+          const j = await fetch(sp.base + '/gradio_api/call/edit_expression', { method:'POST', headers: headersFn({'Content-Type':'application/json'}), body: JSON.stringify({ data: payload }) });
           if(!j.ok) throw new Error('Cloud error ' + j.status);
           const { event_id } = await j.json();
-          const sse = await (await fetch(sp.base + '/gradio_api/call/edit_expression/' + encodeURIComponent(event_id), { headers: lpHeaders() })).text();
-          let ev = '', data = null;
+          const sse = await (await fetch(sp.base + '/gradio_api/call/edit_expression/' + encodeURIComponent(event_id), { headers: headersFn() })).text();
+          let ev = '', data = null, errMsg = '';
           for(const l of sse.split(/\r?\n/)){
             if(l.startsWith('event:')) ev = l.slice(6).trim();
-            else if(l.startsWith('data:') && ev === 'complete'){ data = JSON.parse(l.slice(5).trim()); }
+            else if(l.startsWith('data:')){
+              if(ev === 'error') errMsg = l.slice(5).trim();
+              else if(ev === 'complete') data = JSON.parse(l.slice(5).trim());
+            }
           }
-          const imgRes = await fetch(data[0].url, { headers: lpHeaders() });
+          if(errMsg) throw new Error(errMsg);
+          const imgRes = await fetch(data[0].url, { headers: headersFn() });
           return await createImageBitmap(await imgRes.blob());
         };
+        onStatus?.('Rendering Cloud LivePortrait expression…');
         const k0 = await call(sm, bl, yw);
         return [{ t:0, bmp:animImg }, { t:0.35, bmp:k0 }, { t:0.75, bmp:k0 }, { t:1, bmp:animImg }];
-      }catch(_){}
+      }catch(e){
+        if(/quota|zerogpu|exceeded|429/i.test(String(e?.message||e))) throw e;
+      }
     }
     return null;
   }
@@ -3895,7 +3666,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function drawAnimFrame(p){
-    if(!animImg) return;
+    if(!animImg || lpLiveActive) return;
     const cv = $id('animCanvas'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     const style = $id('animStyle').value;
     let sc = 1, dx = 0, dy = 0;
@@ -3906,27 +3677,29 @@ document.addEventListener('DOMContentLoaded', function(){
     else if(style==='ken-burns'){ sc = 1.05 + 0.15*p; dx = -W*0.03 + W*0.06*p; dy = -H*0.02 + H*0.04*p; }
     ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
 
+    const drawCover = (bmp, al) => {
+      if(!bmp || al <= 0.001) return;
+      const s = Math.max(W/bmp.width, H/bmp.height) * sc;
+      const dw = bmp.width*s, dh = bmp.height*s;
+      ctx.save(); ctx.globalAlpha = al;
+      ctx.drawImage(bmp, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
+      ctx.restore();
+    };
+
     if(animTimeline.length){
       const { a, b, alpha } = sampleAnimTimeline(p);
-      const drawCover = (bmp, al) => {
-        if(!bmp || al <= 0.001) return;
-        const s = Math.max(W/bmp.width, H/bmp.height) * sc;
-        const dw = bmp.width*s, dh = bmp.height*s;
-        ctx.save(); ctx.globalAlpha = al;
-        ctx.drawImage(bmp, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
-        ctx.restore();
-      };
       drawCover(a, 1);
       if(a !== b && alpha > 0.001) drawCover(b, alpha);
-    }else if(animLocalActive){
-      const rig = animRig || extractFaceRig(null, W, H);
-      const expr = exprAtProgress(p);
-      drawAnatomicalFace(ctx, animImg, W, H, rig, expr, sc, dx, dy);
     }else{
-      const s = Math.max(W/animImg.width, H/animImg.height) * sc;
-      const dw = animImg.width*s, dh = animImg.height*s;
-      ctx.drawImage(animImg, (W-dw)/2 + dx, (H-dh)/2 + dy, dw, dh);
+      drawCover(animImg, 1);
     }
+  }
+
+  function stopLpLive(){
+    if(lpAvatar){
+      try{ lpAvatar.setIdleHeadEnabled?.(false); lpAvatar.setEyeMovementEnabled?.(false); }catch(_){}
+    }
+    lpLiveActive = false;
   }
 
   function clearAnimTimeline(){
@@ -3941,13 +3714,13 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   async function loadAnimBlob(blob){
+    stopLpLive();
     clearAnimTimeline();
-    animRig = null; animSkinCache = null; animLocalActive = false;
     const bmp = await createImageBitmap(blob);
     animImg = bmp; animSrcBlob = blob;
     $id('animPreviewBtn').disabled = $id('animSendVideoBtn').disabled = $id('animExportBtn').disabled = $id('animAiRunBtn').disabled = false;
     drawAnimFrame(0);
-    $id('animStatus').textContent = 'Photo ready (Free · Unlimited). Tap Animate Face to preview smile, blink & head turn.';
+    $id('animStatus').textContent = 'Photo ready. Tap Animate Face to run Neural LivePortrait ONNX (free · no quota limits).';
   }
 
   $id('animFacePreset')?.addEventListener('change', ()=>{
@@ -3955,8 +3728,10 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('animCustomFace')?.classList.toggle('hidden', v !== 'custom');
     $id('animAiRunBtn')?.classList.toggle('hidden', v === 'motion-only');
     if(v === 'motion-only'){
-      clearAnimTimeline(); animLocalActive = false;
+      stopLpLive(); clearAnimTimeline();
       if($id('animStyle').value === 'none') $id('animStyle').value = 'zoom-in';
+    }else if(lpLiveActive && lpAvatar){
+      applyLpAvatarPreset(lpAvatar, v);
     }
   });
   [['afSmile','afSmileLbl'],['afBlink','afBlinkLbl'],['afYaw','afYawLbl'],['afPitch','afPitchLbl'],['afRoll','afRollLbl'],['afWink','afWinkLbl']].forEach(([i,l])=>{
@@ -3972,38 +3747,42 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!animImg || !animSrcBlob) return;
     const btn = $id('animAiRunBtn'), st = $id('animStatus');
     btn.disabled = true;
+    stopLpLive();
     clearAnimTimeline();
-    const cv = $id('animCanvas'), W = cv.width, H = cv.height;
+    const preset = $id('animFacePreset').value;
     try{
-      // 1. If user provided a free HF token, try Cloud LivePortrait first
-      if(getAnimHfToken()){
-        st.textContent = 'Rendering with Cloud LivePortrait AI…';
-        const cloudTl = await tryCloudLivePortrait(animSrcBlob, $id('animFacePreset').value);
+      // 1. Primary: Real Neural LivePortrait Distilled ONNX in-browser (0 quota limits!)
+      st.textContent = 'Loading Neural LivePortrait ONNX model (free · no quota limits)…';
+      const avatar = await ensureLpDistillAvatar(msg => { st.textContent = 'Neural AI: ' + msg; });
+      await avatar.loadImage(animSrcBlob);
+      applyLpAvatarPreset(avatar, preset);
+      lpLiveActive = true;
+      avatar.render?.();
+      $id('animHfTokenWrap')?.classList.add('hidden');
+      st.textContent = 'Neural LivePortrait ONNX active (0 limits)! Live preview running.';
+    }catch(onnxErr){
+      // 2. Fallback: Cloud LivePortrait (fffiloni/expression-editor)
+      try{
+        const cloudTl = await tryCloudLivePortrait(animSrcBlob, preset, msg => { st.textContent = msg; });
         if(cloudTl){
           animTimeline = cloudTl;
+          $id('animHfTokenWrap')?.classList.add('hidden');
           st.textContent = 'Cloud LivePortrait AI ready! Playing preview…';
           $id('animPreviewBtn').click();
           return;
         }
+        throw onnxErr;
+      }catch(cloudErr){
+        const msg = String(cloudErr?.message || onnxErr?.message || 'Unavailable');
+        if(/quota|zerogpu|exceeded|429|unauthorized|token/i.test(msg)){
+          $id('animHfTokenWrap')?.classList.remove('hidden');
+          if($id('animHfToken')) $id('animHfToken').value = getAnimHfToken();
+          st.textContent = 'In-browser Neural ONNX requires WebGPU (' + (onnxErr?.message || 'not supported') + '), and shared Cloud ZeroGPU is busy. Paste a free HF token below to use Cloud LivePortrait.';
+        }else{
+          $id('animHfTokenWrap')?.classList.remove('hidden');
+          st.textContent = 'Neural AI unavailable on this browser (' + msg + '). Paste a free Hugging Face token below for Cloud LivePortrait.';
+        }
       }
-
-      // 2. Zero-limit on-device MediaPipe 478-landmark + anatomical eyelid/smile engine
-      st.textContent = 'Detecting 478 facial landmarks (on-device · no limits)…';
-      animLocalActive = false;
-      drawAnimFrame(0);
-      let mesh = null;
-      try{
-        const landmarker = await withTimeout(getFaceLandmarker(), 20000, 'Landmark timeout');
-        const res = landmarker.detect(cv);
-        mesh = res?.faceLandmarks?.[0] || null;
-      }catch(_){}
-      animRig = extractFaceRig(mesh, W, H);
-      animSkinCache = buildSkinCache(animImg, animRig, W, H);
-      animLocalActive = true;
-      st.textContent = mesh
-        ? 'Face locked (478 landmarks · unlimited)! Playing realistic preview…'
-        : 'Portrait ready (unlimited)! Playing preview…';
-      $id('animPreviewBtn').click();
     }finally{
       btn.disabled = false;
     }
@@ -4012,7 +3791,9 @@ document.addEventListener('DOMContentLoaded', function(){
   $id('animFileInput')?.addEventListener('change', ()=>{ const f=$id('animFileInput').files[0]; if(f) loadAnimBlob(f); });
   $id('animUseCurBtn')?.addEventListener('click', ()=>{ if(window.currentBlob) loadAnimBlob(window.currentBlob); else studioToast('Upload a photo in Image Studio first.'); });
   $id('animPreviewBtn')?.addEventListener('click', ()=>{
-    if(!animImg) return; cancelAnimationFrame(animRaf);
+    if(!animImg) return;
+    if(lpLiveActive && lpAvatar){ lpAvatar.render?.(); return; }
+    cancelAnimationFrame(animRaf);
     const dur = (+$id('animDur').value||5)*1000, t0 = performance.now();
     const tick = now => {
       const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
@@ -4030,7 +3811,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const t0 = performance.now();
     await new Promise(res=>{
       const step = now => {
-        const p = Math.min(1, (now-t0)/dur); drawAnimFrame(p);
+        const p = Math.min(1, (now-t0)/dur);
+        if(!lpLiveActive) drawAnimFrame(p);
         if(p < 1) requestAnimationFrame(step); else res();
       };
       requestAnimationFrame(step);
