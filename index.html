@@ -2155,25 +2155,35 @@ function insertIndexAtPlayhead(){
   return V.clips.length;
 }
 $('addClipBtn').onclick=()=>$('clipInput').click();
+window.importVideoStudioFiles=async(files, onEachClip)=>{
+  if(!files||!files.length)return [];
+  pauseV();pushHistory();
+  const st=$('videoStatus');
+  const added=[];
+  try{
+    let idx=insertIndexAtPlayhead();let last=null;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];
+      st.textContent='Loading '+(i+1)+'/'+files.length+': '+f.name+'…';
+      const isImg=(f.type&&f.type.startsWith('image/'))||/\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(f.name||'');
+      const c=isImg?await loadImageClip(f):await loadVideoClip(f);
+      if(typeof onEachClip==='function') onEachClip(c, i);
+      if(!V.clips.length){setStageSize(c.natW,c.natH)}
+      V.clips.splice(idx++,0,c);if(V.ac)connectClip(c);last=c;added.push(c);
+    }
+    if(last){
+      layout();V.sel=last.id;V.selText=null;V.selMusic=false;
+      V.t=added[0].start;
+      st.textContent='Added '+added.length+' clip'+(added.length>1?'s':'')+'. Total length '+fmtT(V.total)+'.';
+      renderTL();refreshPanels();
+    }
+    return added;
+  }catch(e){st.textContent=e.message;throw e;}
+};
 $('clipInput').onchange=async()=>{
   const files=[...$('clipInput').files];$('clipInput').value='';
   if(!files.length)return;
-  pauseV();pushHistory();
-  const st=$('videoStatus');
-  try{
-    let idx=insertIndexAtPlayhead();let last=null;
-    for(const f of files){
-      st.textContent='Loading '+f.name+'…';
-      const c=f.type.startsWith('image/')?await loadImageClip(f):await loadVideoClip(f);
-      if(!V.clips.length){setStageSize(c.natW,c.natH)}
-      V.clips.splice(idx++,0,c);if(V.ac)connectClip(c);last=c;
-    }
-    layout();V.sel=last.id;V.selText=null;V.selMusic=false;
-    // jump playhead to the start of the newly added clip so you see it
-    V.t=last.start;
-    st.textContent='Added '+files.length+' clip'+(files.length>1?'s':'')+'. Total length '+fmtT(V.total)+'.';
-    renderTL();refreshPanels();
-  }catch(e){st.textContent=e.message}
+  try{ await window.importVideoStudioFiles(files); }catch(_){}
 };
 $('addOverlayBtn').onclick=()=>$('overlayInput').click();
 $('overlayInput').onchange=async()=>{const files=[...$('overlayInput').files];$('overlayInput').value='';if(!files.length)return;pauseV();pushHistory();try{for(const f of files){const c=f.type.startsWith('image/')?await loadImageClip(f):await loadVideoClip(f);c.start=V.t;c.d=clipDur(c);c.opacity=1;c.mask='none';c.layerType='overlay';V.overlays.push(c);if(V.ac)connectClip(c)}$('videoStatus').textContent='Added '+files.length+' overlay layer(s) at '+fmtT(V.t)+'.';renderTL()}catch(err){$('videoStatus').textContent='Overlay import failed: '+err.message}};
@@ -3147,9 +3157,17 @@ document.addEventListener('DOMContentLoaded', function(){
   <div class="cc-modal">
     <div class="cc-modal-head"><h3>⚡ AutoCut — Smart Montage</h3><button class="btn sm" data-ccclose="ccAutoCutModal" type="button">✕</button></div>
     <p class="small">Select multiple photos or video clips and AutoCut automatically builds a paced timeline with transitions.</p>
-    <div class="row"><button class="btn gold" id="acPickBtn" type="button">＋ Select Videos / Photos</button></div>
-    <input type="file" id="acInput" accept="video/*,image/*" multiple="" hidden="">
-    <div class="status" id="acFilesLbl">No media selected yet.</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px">
+      <button class="btn gold" id="acPickBtn" type="button">＋ Photos &amp; Videos</button>
+      <button class="btn sm" id="acPickPhotoBtn" type="button">🖼 Add Photos</button>
+      <button class="btn sm" id="acPickVideoBtn" type="button">🎬 Add Videos</button>
+      <button class="btn sm hidden" id="acClearBtn" type="button">Clear</button>
+    </div>
+    <input type="file" id="acInput" accept="image/*,video/*" multiple="" hidden="">
+    <input type="file" id="acPhotoInput" accept="image/*" multiple="" hidden="">
+    <input type="file" id="acVideoInput" accept="video/*" multiple="" hidden="">
+    <div id="acQueue" style="display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow-y:auto;margin-top:6px"></div>
+    <div class="status" id="acFilesLbl">No media selected yet. You can add photos and videos in one or multiple picks.</div>
     <div class="g2">
       <div class="field"><label>Pacing / Style</label><select id="acStyle"><option value="dynamic">Dynamic (1.8s / clip)</option><option value="beat">Beat Sync (1.2s / clip)</option><option value="story">Storyteller (2.8s / clip)</option><option value="chill">Slow Chill (3.8s / clip)</option></select></div>
       <div class="field"><label>Transitions</label><select id="acFx"><option value="auto">Auto Mix (Zoom, Fade, Slide)</option><option value="fade">Smooth Fade</option><option value="zoom-in">Zoom In</option><option value="slide-left">Slide</option><option value="blur">Blur Dissolve</option></select></div>
@@ -3973,33 +3991,78 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // ---- 4. AUTOCUT (Smart Montage) ----
   let acFiles = [];
-  $id('acPickBtn')?.addEventListener('click', ()=>$id('acInput').click());
-  $id('acInput')?.addEventListener('change', ()=>{
-    acFiles = [...$id('acInput').files];
-    $id('acFilesLbl').textContent = acFiles.length ? acFiles.length + ' file(s) selected for AutoCut.' : 'No media selected yet.';
-    $id('acBuildBtn').disabled = !acFiles.length;
-  });
+  function isAcImage(f){
+    return (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(f.name || '');
+  }
+  function renderAcQueue(){
+    const q = $id('acQueue'), lbl = $id('acFilesLbl'), clr = $id('acClearBtn'), btn = $id('acBuildBtn');
+    if(q){
+      q.innerHTML = '';
+      acFiles.forEach((f, idx)=>{
+        const chip = document.createElement('div');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:.76rem;max-width:100%';
+        const icon = isAcImage(f) ? '🖼' : '🎬';
+        const name = (f.name || ('Clip ' + (idx+1))).slice(0, 22);
+        const span = document.createElement('span');
+        span.textContent = icon + ' ' + name;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.textContent = '✕';
+        rm.style.cssText = 'background:none;border:0;color:var(--muted);cursor:pointer;font-size:.78rem;padding:0 2px';
+        rm.onclick = ()=>{ acFiles.splice(idx, 1); renderAcQueue(); };
+        chip.append(span, rm);
+        q.appendChild(chip);
+      });
+    }
+    const imgs = acFiles.filter(isAcImage).length, vids = acFiles.length - imgs;
+    if(lbl){
+      lbl.textContent = acFiles.length
+        ? acFiles.length + ' file(s) ready (' + imgs + ' photo' + (imgs===1?'':'s') + ', ' + vids + ' video' + (vids===1?'':'s') + '). Tap + to add more.'
+        : 'No media selected yet. You can add photos and videos in one or multiple picks.';
+    }
+    if(clr) clr.classList.toggle('hidden', !acFiles.length);
+    if(btn) btn.disabled = !acFiles.length;
+  }
+  function addAcFiles(fileList){
+    const incoming = [...(fileList || [])];
+    if(!incoming.length) return;
+    for(const f of incoming){
+      const dup = acFiles.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified);
+      if(!dup) acFiles.push(f);
+    }
+    renderAcQueue();
+  }
+  $id('acPickBtn')?.addEventListener('click', ()=>{ const el=$id('acInput'); if(el){ el.value=''; el.click(); } });
+  $id('acPickPhotoBtn')?.addEventListener('click', ()=>{ const el=$id('acPhotoInput'); if(el){ el.value=''; el.click(); } });
+  $id('acPickVideoBtn')?.addEventListener('click', ()=>{ const el=$id('acVideoInput'); if(el){ el.value=''; el.click(); } });
+  $id('acClearBtn')?.addEventListener('click', ()=>{ acFiles = []; renderAcQueue(); });
+  $id('acInput')?.addEventListener('change', ()=>{ addAcFiles($id('acInput').files); $id('acInput').value=''; });
+  $id('acPhotoInput')?.addEventListener('change', ()=>{ addAcFiles($id('acPhotoInput').files); $id('acPhotoInput').value=''; });
+  $id('acVideoInput')?.addEventListener('change', ()=>{ addAcFiles($id('acVideoInput').files); $id('acVideoInput').value=''; });
+
   $id('acBuildBtn')?.addEventListener('click', async ()=>{
     if(!acFiles.length) return;
-    $id('acBuildBtn').disabled = true;
+    const btn = $id('acBuildBtn'), lbl = $id('acFilesLbl');
+    btn.disabled = true;
     const style = $id('acStyle').value, fxChoice = $id('acFx').value;
     const durMap = {dynamic:1.8, beat:1.2, story:2.8, chill:3.8};
     const clipLen = durMap[style] || 2.0;
     const mixFx = ['zoom-in','fade','slide-left','blur','zoom-out'];
-    closeModal('ccAutoCutModal'); openEditor('video');
-    const dt = new DataTransfer(); acFiles.forEach(f=>dt.items.add(f));
-    $id('clipInput').files = dt.files; $id('clipInput').dispatchEvent(new Event('change'));
-    setTimeout(()=>{
-      V.clips.forEach((c, idx)=>{
-        if(c.kind==='image') c.dur = clipLen;
+    const filesToLoad = [...acFiles];
+    try{
+      closeModal('ccAutoCutModal'); openEditor('video');
+      const added = await window.importVideoStudioFiles(filesToLoad, (c, idx)=>{
+        if(c.kind === 'image') c.dur = clipLen;
         else if(c.srcOut - c.srcIn > clipLen * 1.5) c.srcOut = c.srcIn + clipLen;
         const fx = fxChoice === 'auto' ? mixFx[idx % mixFx.length] : fxChoice;
         c.inFx = {type: fx, dur: Math.min(0.6, clipLen/3)};
       });
-      layout(); renderTL(); refreshPanels();
-      $id('videoStatus').textContent = 'AutoCut assembled ' + V.clips.length + ' clips with transitions!';
-      $id('acBuildBtn').disabled = false;
-    }, 900);
+      $id('videoStatus').textContent = 'AutoCut assembled ' + added.length + ' clip(s) with transitions!';
+    }catch(err){
+      if(lbl) lbl.textContent = 'AutoCut import error: ' + (err?.message || err);
+    }finally{
+      btn.disabled = !acFiles.length;
+    }
   });
 
   // ---- 5. TELEPROMPTER (+ Camera Record) ----
