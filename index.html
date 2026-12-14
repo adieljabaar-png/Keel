@@ -3523,11 +3523,15 @@ document.addEventListener('DOMContentLoaded', function(){
     $id('retouchStatus').textContent='Retouch applied at full resolution. Use Undo to revert.';
   });
 
-  // ---- 3. ANIMATE PHOTO IN AI LAB (Photorealistic LivePortrait Neural AI) ----
+  // ---- 3. ANIMATE PHOTO IN AI LAB (Unlimited Multi-Mirror Photorealistic LivePortrait Neural AI) ----
   let animImg = null, animSrcBlob = null, animRaf = 0;
   let animTimeline = []; // Array of { t: 0..1, bmp: ImageBitmap }
-  const LIVEPORTRAIT_SPACE = 'https://fffiloni-expression-editor.hf.space';
-  let lpEndpointCache = null;
+  const LIVEPORTRAIT_SPACES = [
+    { name: 'AdvancedLivePortrait (Unlimited)', base: 'https://jhj0517-advancedliveportrait-webui.hf.space' },
+    { name: 'Expression Editor Mirror', base: 'https://mtalenttime-expression-editor.hf.space' },
+    { name: 'Expression Editor Official', base: 'https://fffiloni-expression-editor.hf.space' }
+  ];
+  let lpActiveSpace = null;
 
   function getAnimHfToken(){
     try { return (localStorage.getItem('visionai_hf_token') || '').trim(); } catch(_) { return ''; }
@@ -3546,24 +3550,35 @@ document.addEventListener('DOMContentLoaded', function(){
     return h;
   }
 
-  async function resolveLivePortraitEndpoint(){
-    if(lpEndpointCache) return lpEndpointCache;
-    try{
-      const r = await withTimeout(fetch(LIVEPORTRAIT_SPACE + '/gradio_api/info', { headers: lpHeaders() }), 12000, 'LivePortrait AI info timeout');
-      if(r.ok){
+  async function probeLivePortraitSpace(space){
+    for(const prefix of ['/gradio_api', '']){
+      try{
+        const r = await withTimeout(fetch(space.base + prefix + '/info', { headers: lpHeaders() }), 10000, 'Space info timeout');
+        if(!r.ok) continue;
         const info = await r.json();
         const eps = info?.named_endpoints || {};
-        if(eps['/edit_expression']){ lpEndpointCache = '/edit_expression'; return lpEndpointCache; }
-        for(const [k, v] of Object.entries(eps)){
-          if(Array.isArray(v?.parameters) && v.parameters.length >= 12){
-            lpEndpointCache = k.startsWith('/') ? k : '/' + k;
-            return lpEndpointCache;
+        let bestEp = null, bestParams = null;
+        if(eps['/edit_expression'] && Array.isArray(eps['/edit_expression'].parameters)){
+          bestEp = '/edit_expression';
+          bestParams = eps['/edit_expression'].parameters;
+        }else{
+          for(const [k, v] of Object.entries(eps)){
+            const ps = v?.parameters;
+            if(!Array.isArray(ps) || ps.length < 8) continue;
+            const names = ps.map(p => String(p.parameter_name || p.label || '').toLowerCase()).join(' ');
+            if(names.includes('smile') || names.includes('blink') || names.includes('rotate_yaw') || names.includes('yaw')){
+              bestEp = k.startsWith('/') ? k : '/' + k;
+              bestParams = ps;
+              break;
+            }
           }
         }
-      }
-    }catch(_){}
-    lpEndpointCache = '/edit_expression';
-    return lpEndpointCache;
+        if(bestEp && bestParams){
+          return { name: space.name, base: space.base, prefix, endpoint: bestEp, parameters: bestParams };
+        }
+      }catch(_){}
+    }
+    return null;
   }
 
   async function prepPortraitBlobForAI(blob){
@@ -3580,10 +3595,10 @@ document.addEventListener('DOMContentLoaded', function(){
     return await new Promise((res, rej)=> c.toBlob(b => b ? res(b) : rej(new Error('Failed to encode portrait')), 'image/jpeg', 0.92));
   }
 
-  async function uploadToLivePortrait(blob){
+  async function uploadToLivePortrait(spaceCfg, blob){
     const fd = new FormData();
     fd.append('files', blob, 'portrait.jpg');
-    const r = await withTimeout(fetch(LIVEPORTRAIT_SPACE + '/gradio_api/upload', {
+    const r = await withTimeout(fetch(spaceCfg.base + spaceCfg.prefix + '/upload', {
       method: 'POST',
       headers: lpHeaders(),
       body: fd
@@ -3594,40 +3609,55 @@ document.addEventListener('DOMContentLoaded', function(){
     const p = paths[0];
     return {
       path: p,
-      url: LIVEPORTRAIT_SPACE + '/gradio_api/file=' + encodeURI(p),
+      url: spaceCfg.base + spaceCfg.prefix + '/file=' + encodeURI(p),
       orig_name: 'portrait.jpg',
       meta: { _type: 'gradio.FileData' }
     };
   }
 
-  function buildLivePortraitPayload(fileData, params){
-    // Matches fffiloni/expression-editor inputs order (17 args):
-    // [image_in, rotate_pitch, rotate_yaw, rotate_roll, blink, eyebrow, wink,
-    //  pupil_x, pupil_y, aaa, eee, woo, smile, src_ratio, sample_ratio, sample_parts, crop_factor]
-    return [
-      fileData,
-      Number(params.pitch || 0),
-      Number(params.yaw || 0),
-      Number(params.roll || 0),
-      Number(params.blink || 0),
-      Number(params.eyebrow || 0),
-      Number(params.wink || 0),
-      Number(params.pupil_x || 0),
-      Number(params.pupil_y || 0),
-      Number(params.aaa || 0),
-      Number(params.eee || 0),
-      Number(params.woo || 0),
-      Number(params.smile || 0),
-      1,
-      1,
-      params.sample_parts || 'OnlyExpression',
-      1.7
-    ];
+  function buildDynamicLivePortraitPayload(fileData, schemaParams, expr){
+    if(!Array.isArray(schemaParams) || !schemaParams.length){
+      return [
+        fileData,
+        Number(expr.pitch || 0), Number(expr.yaw || 0), Number(expr.roll || 0),
+        Number(expr.blink || 0), Number(expr.eyebrow || 0), Number(expr.wink || 0),
+        Number(expr.pupil_x || 0), Number(expr.pupil_y || 0),
+        Number(expr.aaa || 0), Number(expr.eee || 0), Number(expr.woo || 0),
+        Number(expr.smile || 0), 1, 1, expr.sample_parts || 'OnlyExpression', 1.7
+      ];
+    }
+    let imageAssigned = false;
+    return schemaParams.map(p => {
+      const key = String(p.parameter_name || p.label || '').toLowerCase();
+      const comp = String(p.component || '').toLowerCase();
+      if(!imageAssigned && (comp.includes('image') || key.includes('image') || key.includes('src'))){
+        imageAssigned = true;
+        return fileData;
+      }
+      if(key.includes('pitch') || key.includes('up-down')) return Number(expr.pitch || 0);
+      if(key.includes('yaw') || key.includes('left-right turn')) return Number(expr.yaw || 0);
+      if(key.includes('roll') || key.includes('tilt')) return Number(expr.roll || 0);
+      if(key.includes('blink')) return Number(expr.blink || 0);
+      if(key.includes('eyebrow')) return Number(expr.eyebrow || 0);
+      if(key.includes('wink')) return Number(expr.wink || 0);
+      if(key.includes('pupil_x') || key.includes('pupil x')) return Number(expr.pupil_x || 0);
+      if(key.includes('pupil_y') || key.includes('pupil y')) return Number(expr.pupil_y || 0);
+      if(key === 'aaa') return Number(expr.aaa || 0);
+      if(key === 'eee') return Number(expr.eee || 0);
+      if(key === 'woo') return Number(expr.woo || 0);
+      if(key.includes('smile')) return Number(expr.smile || 0);
+      if(key.includes('src_ratio') || key.includes('source ratio')) return 1;
+      if(key.includes('sample_ratio')) return 1;
+      if(key.includes('sample_parts')) return expr.sample_parts || 'OnlyExpression';
+      if(key.includes('crop_factor')) return 1.7;
+      return p.parameter_default !== undefined ? p.parameter_default : null;
+    });
   }
 
-  async function callLivePortraitKeyframe(fileData, endpoint, params){
-    const payload = buildLivePortraitPayload(fileData, params);
-    const joinRes = await withTimeout(fetch(LIVEPORTRAIT_SPACE + '/gradio_api/call' + endpoint, {
+  async function callLivePortraitKeyframe(spaceCfg, fileData, expr){
+    const payload = buildDynamicLivePortraitPayload(fileData, spaceCfg.parameters, expr);
+    const callUrl = spaceCfg.base + spaceCfg.prefix + '/call' + spaceCfg.endpoint;
+    const joinRes = await withTimeout(fetch(callUrl, {
       method: 'POST',
       headers: lpHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ data: payload })
@@ -3639,9 +3669,9 @@ document.addEventListener('DOMContentLoaded', function(){
     const { event_id } = await joinRes.json();
     if(!event_id) throw new Error('Missing event_id from LivePortrait AI');
 
-    const sseRes = await withTimeout(fetch(LIVEPORTRAIT_SPACE + '/gradio_api/call' + endpoint + '/' + encodeURIComponent(event_id), {
+    const sseRes = await withTimeout(fetch(callUrl + '/' + encodeURIComponent(event_id), {
       headers: lpHeaders()
-    }), 65000, 'LivePortrait AI generation timed out');
+    }), 75000, 'LivePortrait AI generation timed out');
     if(!sseRes.ok) throw new Error('LivePortrait stream error (' + sseRes.status + ')');
     const sseText = await sseRes.text();
 
@@ -3666,7 +3696,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     if(errorMsg) throw new Error(errorMsg);
     const outItem = Array.isArray(resultData) ? resultData[0] : null;
-    const imgUrl = outItem?.url || (outItem?.path ? LIVEPORTRAIT_SPACE + '/gradio_api/file=' + encodeURI(outItem.path) : '');
+    const imgUrl = outItem?.url || (outItem?.path ? spaceCfg.base + spaceCfg.prefix + '/file=' + encodeURI(outItem.path) : '');
     if(!imgUrl) throw new Error('LivePortrait AI returned no image');
 
     const imgRes = await withTimeout(fetch(imgUrl, { headers: lpHeaders() }), 25000, 'Failed to download rendered frame');
@@ -3910,27 +3940,45 @@ document.addEventListener('DOMContentLoaded', function(){
     try{
       const preset = $id('animFacePreset').value;
       const plan = getPresetKeyframes(preset);
-      st.textContent = 'Preparing portrait & connecting to LivePortrait AI…';
+      st.textContent = 'Preparing portrait & finding an available free AI server…';
       const prepped = await prepPortraitBlobForAI(animSrcBlob);
-      const endpoint = await resolveLivePortraitEndpoint();
-      const fileData = await uploadToLivePortrait(prepped);
 
-      const rendered = [];
-      for(let i = 0; i < plan.specs.length; i++){
-        st.textContent = 'Rendering photorealistic AI expression (' + (i + 1) + '/' + plan.specs.length + ')…';
-        const bmp = await callLivePortraitKeyframe(fileData, endpoint, plan.specs[i]);
-        rendered.push(bmp);
+      let lastErr = null, rendered = null, usedSpace = null;
+      const orderedSpaces = lpActiveSpace
+        ? [lpActiveSpace, ...LIVEPORTRAIT_SPACES.filter(s => s.base !== lpActiveSpace.base)]
+        : LIVEPORTRAIT_SPACES;
+
+      for(const sp of orderedSpaces){
+        try{
+          st.textContent = 'Connecting to ' + sp.name + '…';
+          const cfg = sp.endpoint ? sp : await probeLivePortraitSpace(sp);
+          if(!cfg) continue;
+          const fileData = await uploadToLivePortrait(cfg, prepped);
+          const frames = [];
+          for(let i = 0; i < plan.specs.length; i++){
+            st.textContent = 'Rendering photorealistic AI (' + sp.name + ', ' + (i + 1) + '/' + plan.specs.length + ')…';
+            frames.push(await callLivePortraitKeyframe(cfg, fileData, plan.specs[i]));
+          }
+          rendered = frames;
+          usedSpace = cfg;
+          lpActiveSpace = cfg;
+          break;
+        }catch(e){
+          lastErr = e;
+        }
       }
+      if(!rendered) throw (lastErr || new Error('All free LivePortrait servers are temporarily busy'));
+
       animTimeline = plan.schedule(animImg, rendered);
       $id('animHfTokenWrap')?.classList.add('hidden');
-      st.textContent = 'Realistic LivePortrait AI animation ready! Playing preview…';
+      st.textContent = 'Realistic LivePortrait AI ready (' + usedSpace.name + ')! Playing preview…';
       $id('animPreviewBtn').click();
     }catch(err){
       const msg = String(err?.message || err || 'Unknown error');
       if(/quota|zerogpu|exceeded|429|unauthorized|token/i.test(msg)){
         $id('animHfTokenWrap')?.classList.remove('hidden');
         if($id('animHfToken')) $id('animHfToken').value = getAnimHfToken();
-        st.textContent = 'Shared free ZeroGPU queue is busy (' + msg + '). Paste a free Hugging Face token below or retry.';
+        st.textContent = 'All shared queues hit a temporary limit (' + msg + '). Paste a free Hugging Face token below or retry.';
       }else{
         st.textContent = 'LivePortrait AI error: ' + msg;
       }
