@@ -1,20 +1,23 @@
 {
   "name": "Live Photo Video Extractor",
-  "short_name": "LiveExtract",
+  "short_name": "LP Extractor",
+  "description": "Extract video from iPhone HEIF Live Photos (HEIC/MOV, LIVP, or embedded tracks)",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#007aff",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icon-192.svg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icon-512.svg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

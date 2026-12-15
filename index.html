@@ -1,54 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Photo Video Extractor</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
-  <meta name="theme-color" content="#007aff" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007aff">
+  <meta name="description" content="Extract video from iPhone Live Photos (HEIC, LIVP, HEIC+MOV) entirely in your browser.">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>📸 → 🎬 Live Photo Video Extractor</h1>
-    <p>Extract the video from iPhone Live Photos (.livp or paired image + MOV).</p>
+  <header class="app-header">
+    <div class="header-content">
+      <h1>Live Photo Video Extractor</h1>
+      <p>Extract the video from iPhone HEIF Live Photos — no upload, no server.</p>
+    </div>
+    <button id="installBtn" class="install-btn" hidden>Install App</button>
   </header>
 
-  <main>
-    <section class="upload-area">
-      <label for="fileInput" class="upload-label">
-        <span>Choose files</span>
+  <main class="app-main">
+    <section class="drop-zone" id="dropZone">
+      <label for="fileInput" class="file-label">
+        <span class="drop-icon">📁</span>
+        <span class="drop-text">Choose files or drop them here</span>
+        <span class="drop-hint">Accepts .heic, .heif, .livp, .mov, .mp4</span>
         <input
           type="file"
           id="fileInput"
-          accept=".livp,.heic,.jpg,.jpeg,.mov,.mp4"
           multiple
-        />
+          accept=".heic,.heif,.livp,.mov,.mp4,video/quicktime,video/mp4,image/heic,image/heif"
+        >
       </label>
-      <p class="hint">
-        Select a <strong>.livp</strong> file, or select both the image and the
-        matching <strong>.MOV</strong> together.
-      </p>
     </section>
 
-    <section id="status" class="status"></section>
+    <section id="status" class="status" role="status" aria-live="polite"></section>
 
-    <section id="result" class="result hidden">
-      <h2>Extracted video</h2>
-      <video id="preview" controls playsinline></video>
-      <div class="actions">
-        <button id="saveBtn" class="btn primary">💾 Save video</button>
-        <button id="resetBtn" class="btn secondary">↺ Start over</button>
-      </div>
-    </section>
+    <section id="results" class="results"></section>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
-    }
-  </script>
+  <footer class="app-footer">
+    <p>All processing happens locally in your browser. Nothing is uploaded.</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
