@@ -2,12 +2,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Live Photo Video Extractor</title>
+  <meta name="description" content="Extract the video from iPhone HEIF Live Photos (HEIC+MOV, LIVP, or embedded tracks) entirely in your browser. No upload, no server.">
+
+  <!-- PWA & iOS Web App Meta -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#007aff">
-  <meta name="description" content="Extract video from iPhone Live Photos (HEIC, LIVP, HEIC+MOV) entirely in your browser.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LP Extractor">
+  <link rel="apple-touch-icon" href="icon-192.svg">
+
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Extra mobile/iOS-friendly styles for the guide & layout -->
+  <style>
+    .ios-guide {
+      background: #ffffff;
+      border: 1px solid #d2d2d7;
+      border-radius: 16px;
+      margin-top: 20px;
+      padding: 16px;
+      font-size: 0.9rem;
+    }
+
+    .ios-guide summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #1d1d1f;
+    }
+
+    .ios-guide summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ios-guide summary::after {
+      content: "▾";
+      font-size: 1rem;
+      color: #6e6e73;
+      transition: transform 0.2s ease;
+    }
+
+    .ios-guide[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .ios-guide ul,
+    .ios-guide ol {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: #3a3a3c;
+    }
+
+    .ios-guide li {
+      margin-bottom: 8px;
+    }
+
+    .ios-guide code {
+      background: #f2f2f7;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.85em;
+      word-break: break-word;
+    }
+
+    .ios-guide .note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #fff4e5;
+      color: #8a4b00;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .file-label input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .result-item video {
+      object-fit: contain;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
 </head>
 <body>
   <header class="app-header">
@@ -15,27 +113,48 @@
       <h1>Live Photo Video Extractor</h1>
       <p>Extract the video from iPhone HEIF Live Photos — no upload, no server.</p>
     </div>
-    <button id="installBtn" class="install-btn" hidden>Install App</button>
+    <button id="installBtn" class="install-btn" type="button" hidden>Install App</button>
   </header>
 
   <main class="app-main">
-    <section class="drop-zone" id="dropZone">
+    <section class="drop-zone" id="dropZone" aria-label="Upload Live Photo files">
       <label for="fileInput" class="file-label">
-        <span class="drop-icon">📁</span>
+        <span class="drop-icon" aria-hidden="true">📁</span>
         <span class="drop-text">Choose files or drop them here</span>
-        <span class="drop-hint">Accepts .heic, .heif, .livp, .mov, .mp4</span>
+        <span class="drop-hint">
+          Accepts .livp, .heic/.heif + .mov pairs, or standalone .mov/.mp4
+        </span>
         <input
           type="file"
           id="fileInput"
           multiple
-          accept=".heic,.heif,.livp,.mov,.mp4,video/quicktime,video/mp4,image/heic,image/heif"
+          accept=".heic,.heif,.livp,.jpg,.jpeg,.mov,.mp4,image/heic,image/heif,image/jpeg,video/quicktime,video/mp4"
+          aria-label="Select Live Photo files"
         >
       </label>
     </section>
 
+    <details class="ios-guide">
+      <summary>📱 How to export Live Photo videos on iPhone</summary>
+      <ol>
+        <li>
+          <strong>Easiest — Save as Video:</strong> Open the Live Photo in <em>Photos</em> → tap <strong>Share</strong> → <strong>Save as Video</strong>. Then upload the resulting <code>.mov</code> file here.
+        </li>
+        <li>
+          <strong>Original pair (HEIC/JPEG + MOV):</strong> In <em>Photos</em> → <strong>Share</strong> → <strong>Export Unmodified Originals</strong> (or save to <em>Files</em>). Select <strong>both</strong> the still image and the <code>.mov</code> file together and upload them at the same time.
+        </li>
+        <li>
+          <strong>LIVP package:</strong> If you already have a <code>.livp</code> file, select or drop it directly — the app unzips it locally and extracts the video.
+        </li>
+      </ol>
+      <div class="note">
+        <strong>Important:</strong> A single <code>.heic</code> or <code>.jpg</code> from the Photos app usually contains <em>only the still image</em>. iPhone stores the 3-second Live Photo video as a separate <code>.mov</code> file, so selecting only the HEIC will show a “still image only” warning.
+      </div>
+    </details>
+
     <section id="status" class="status" role="status" aria-live="polite"></section>
 
-    <section id="results" class="results"></section>
+    <section id="results" class="results" aria-label="Extracted videos"></section>
   </main>
 
   <footer class="app-footer">
