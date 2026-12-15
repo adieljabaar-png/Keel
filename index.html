@@ -1093,7 +1093,7 @@ footer{margin-top:28px;text-align:center;color:var(--muted);font-size:12px;paddi
   </div>
 
   <div id="tl"><div id="tlInner"></div></div>
-  <input type="file" id="clipInput" accept="video/*,image/*" multiple="" hidden="">
+  <input type="file" id="clipInput" accept="video/*,image/*,.livp" multiple="" hidden="">
   <input type="file" id="overlayInput" accept="video/*,image/*" multiple="" hidden="">
   <div class="status" id="videoStatus" aria-live="polite"></div>
 </div>
@@ -2097,6 +2097,28 @@ function guessImageMime(name){
   if(ext==='jpg'||ext==='jpeg')return 'image/jpeg';
   return '';
 }
+/* .livp = ZIP holding the Live Photo still + its .mov. Small built-in reader, works offline. */
+async function videoFromLivp(file){
+  const buf=await file.arrayBuffer(),dv=new DataView(buf),u8=new Uint8Array(buf);
+  const bad=()=>new Error('Could not open '+file.name+' — not a valid .livp file.');
+  let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw bad();
+  let p=dv.getUint32(e+16,true);
+  for(let n=dv.getUint16(e+10,true);n>0;n--){
+    const method=dv.getUint16(p+10,true),size=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),local=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    if(/\.(mov|mp4)$/i.test(name)&&!name.startsWith('__MACOSX')){
+      const start=local+30+dv.getUint16(local+26,true)+dv.getUint16(local+28,true);
+      let data=new Blob([u8.subarray(start,start+size)]);
+      if(method===8)data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      else if(method!==0)throw bad();
+      return new File([data],file.name.replace(/\.[^.]+$/,'')+'.mov',{type:'video/quicktime',lastModified:file.lastModified});
+    }
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  throw new Error('No video found inside '+file.name);
+}
 function dedupeLivePhotoPairs(files){
   const list=[...(files||[])];
   const baseOf=n=>String(n||'').replace(/\.[^.]+$/,'').toLowerCase();
@@ -2460,13 +2482,18 @@ window.importVideoStudioFiles=async(files, onEachClip)=>{
   const added=[];
   setGlobalBusy(true,'Loading media','Preparing clips — please wait…',null);
   try{
-    const {files:cleanFiles,paired}=dedupeLivePhotoPairs(files);
+    const unpacked=[],fromLivp=new Set();
+    for(const f of files){
+      if(/\.livp$/i.test(f.name||'')){const v=await videoFromLivp(f);unpacked.push(v);fromLivp.add(v)}
+      else unpacked.push(f);
+    }
+    const {files:cleanFiles,paired}=dedupeLivePhotoPairs(unpacked);
     let idx=insertIndexAtPlayhead();let last=null;
     for(let i=0;i<cleanFiles.length;i++){
       const f=cleanFiles[i];
       const msg='Loading '+(i+1)+'/'+cleanFiles.length+': '+f.name+'…';
       st.textContent=msg;setGlobalBusy(true,'Loading media',msg,((i+1)/cleanFiles.length)*100);
-      let c=await loadSmartMediaClip(f,paired.has(f));
+      let c=await loadSmartMediaClip(f,paired.has(f)||fromLivp.has(f));
       if(c.kind==='image'&&!c.isAnim) c=(await stillClipToMov(c))||c;
       if(typeof onEachClip==='function') onEachClip(c, i);
       if(!V.clips.length){setStageSize(c.natW,c.natH)}
@@ -5154,6 +5181,24 @@ document.addEventListener('DOMContentLoaded', function(){
       h.style.paddingTop='max(48px, calc(12px + env(safe-area-inset-top, 0px)))';
     }
   }
+})();
+</script>
+<script>
+/* Native iPhone app bridge: the button exists only inside the iOS shell */
+(function(){
+  var h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.livePhoto;
+  var add=document.getElementById('addClipBtn');
+  if(!h||!add)return;
+  var b=document.createElement('button');
+  b.type='button';b.id='livePhotoBtn';b.className=add.className;b.textContent='Live Photo';
+  b.onclick=function(){h.postMessage(null)};
+  add.after(b);
+  window.receiveLivePhoto=async function(base64,name){
+    var bin=atob(base64),u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var f=new File([u],name,{type:'video/quicktime'});
+    await window.importVideoStudioFiles([f],function(c){c.livePhoto=true});
+  };
 })();
 </script>
 </body></html>
