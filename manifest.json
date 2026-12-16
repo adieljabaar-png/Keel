@@ -1,9 +1,11 @@
 {
   "name": "Live Photo Video Extractor",
   "short_name": "LP Extractor",
-  "description": "Extract video from iPhone HEIF Live Photos (HEIC/MOV, LIVP, or embedded tracks)",
-  "start_url": "/",
+  "description": "Extract the video from iPhone HEIF Live Photos and share it to Photos or a video editor — entirely in your browser.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#007aff",
   "icons": [

@@ -19,14 +19,18 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredPrompt = event;
-  installBtn.hidden = false;
+  if (installBtn) installBtn.hidden = false;
 });
 
 if (installBtn) {
   installBtn.addEventListener('click', async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    try {
+      await deferredPrompt.userChoice;
+    } catch (_) {
+      // ignore
+    }
     deferredPrompt = null;
     installBtn.hidden = true;
   });
@@ -64,6 +68,67 @@ function createDownloadLink(blob, filename) {
   return a;
 }
 
+// ===== Web Share API helpers =====
+function inferVideoMime(filename, fallback = 'video/mp4') {
+  const name = (filename || '').toLowerCase();
+  if (name.endsWith('.mov')) return 'video/quicktime';
+  if (name.endsWith('.mp4')) return 'video/mp4';
+  return fallback || 'video/mp4';
+}
+
+function createShareableFile(blobOrFile, filename) {
+  const safeName = filename || blobOrFile.name || 'live-photo-video.mov';
+  const type = inferVideoMime(safeName, blobOrFile.type || '');
+  return new File([blobOrFile], safeName, { type });
+}
+
+async function shareVideoFile(blobOrFile, filename) {
+  const file = createShareableFile(blobOrFile, filename);
+
+  if (typeof navigator.share !== 'function') {
+    setStatus(
+      'Sharing is not supported in this browser. Use the Download button instead.',
+      'warning'
+    );
+    return;
+  }
+
+  const shareData = {
+    files: [file],
+    title: filename || file.name,
+    text: 'Extracted from an iPhone Live Photo',
+  };
+
+  // Check file-sharing support before opening the sheet.
+  if (typeof navigator.canShare === 'function' && !navigator.canShare(shareData)) {
+    setStatus(
+      'This browser cannot share video files. Use the Download button instead.',
+      'warning'
+    );
+    return;
+  }
+
+  try {
+    // Must be invoked synchronously from the click handler to keep user activation.
+    await navigator.share(shareData);
+    setStatus(
+      'Shared. Choose “Save Video” to add it to Photos, or pick an editor (iMovie, CapCut…) to add it to a timeline.',
+      'success'
+    );
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      // User cancelled the share sheet — not an error.
+      return;
+    }
+    console.error('Web Share failed:', err);
+    setStatus(
+      `Share failed: ${err.message || err.name}. Try the Download button.`,
+      'error'
+    );
+  }
+}
+
+// ===== Add a video result to the DOM (Download + Share) =====
 function addVideoResult(videoBlobOrFile, label, suggestedName = 'video.mov') {
   const item = document.createElement('div');
   item.className = 'result-item';
@@ -81,9 +146,25 @@ function addVideoResult(videoBlobOrFile, label, suggestedName = 'video.mov') {
   video.className = 'video-preview';
   item.appendChild(video);
 
-  const downloadLink = createDownloadLink(videoBlobOrFile, suggestedName);
-  item.appendChild(downloadLink);
+  const actions = document.createElement('div');
+  actions.className = 'result-actions';
 
+  const downloadLink = createDownloadLink(videoBlobOrFile, suggestedName);
+  actions.appendChild(downloadLink);
+
+  if (typeof navigator.share === 'function') {
+    const shareButton = document.createElement('button');
+    shareButton.type = 'button';
+    shareButton.className = 'share-button';
+    shareButton.textContent = '📤 Share to Photos / Video Timeline';
+    shareButton.addEventListener('click', () => {
+      // Call directly from the tap handler to preserve iOS user activation.
+      shareVideoFile(videoBlobOrFile, suggestedName);
+    });
+    actions.appendChild(shareButton);
+  }
+
+  item.appendChild(actions);
   resultsEl.appendChild(item);
 }
 
@@ -101,7 +182,8 @@ async function loadLibraries() {
   // live-photo — optional library for combined HEIC/MOV containers
   try {
     const mod = await import('https://cdn.jsdelivr.net/npm/live-photo@latest/+esm');
-    extractFromLivePhoto = mod.extractFromLivePhoto || mod.default?.extractFromLivePhoto || null;
+    extractFromLivePhoto =
+      mod.extractFromLivePhoto || (mod.default && mod.default.extractFromLivePhoto) || null;
     if (extractFromLivePhoto) {
       console.log('✅ live-photo loaded');
     }
@@ -116,16 +198,14 @@ function findEmbeddedVideo(arrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer);
   const len = bytes.length;
 
-  // Helper to check ASCII bytes at an offset
-  function matchesAscii(offset, str) {
-    if (offset < 0 || offset + str.length > len) return false;
-    for (let i = 0; i < str.length; i++) {
-      if (bytes[offset + i] !== str.charCodeAt(i)) return false;
+  function ascii(offset, count) {
+    let s = '';
+    for (let k = 0; k < count; k++) {
+      s += String.fromCharCode(bytes[offset + k] || 0);
     }
-    return true;
+    return s;
   }
 
-  // Helper to read 32-bit big-endian unsigned int
   function readUint32BE(offset) {
     return (
       ((bytes[offset] << 24) |
@@ -136,13 +216,32 @@ function findEmbeddedVideo(arrayBuffer) {
     );
   }
 
-  // Start scanning after the image's own initial ftyp header (typically offset 4..32)
-  const startOffset = 16;
+  // Brands that belong to still-image containers — never treat these as video.
+  const IMAGE_BRANDS = new Set([
+    'heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs',
+    'mif1', 'msf1', 'avif', 'avis',
+  ]);
 
-  for (let i = startOffset; i < len - 12; i++) {
-    // Look for "ftyp" ASCII
+  // Brands that indicate an MP4/MOV video container.
+  const VIDEO_BRANDS = new Set([
+    'qt  ', 'isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6',
+    'mp41', 'mp42', 'mmp4', 'avc1', 'm4v ', '3gp4', '3gp5', '3gp6', '3g2a',
+  ]);
+
+  // Box types that legitimately follow an ftyp box in a video container.
+  const NEXT_BOX_OK = new Set(['moov', 'mdat', 'free', 'wide', 'uuid', 'skip']);
+
+  // Start after the image's own ftyp header (usually offset 4).
+  let start = 16;
+  if (len > 12 && ascii(4, 4) === 'ftyp') {
+    const firstSize = readUint32BE(0);
+    if (firstSize >= 8 && firstSize <= 128) start = firstSize;
+  }
+
+  for (let i = start; i < len - 16; i++) {
+    // Look for ASCII "ftyp"
     if (
-      bytes[i] === 0x66 && // f
+      bytes[i] === 0x66 &&     // f
       bytes[i + 1] === 0x74 && // t
       bytes[i + 2] === 0x79 && // y
       bytes[i + 3] === 0x70    // p
@@ -151,47 +250,28 @@ function findEmbeddedVideo(arrayBuffer) {
       if (boxStart < 0) continue;
 
       const boxSize = readUint32BE(boxStart);
-      if (boxSize < 12 || boxSize > 128) continue;
+      if (boxSize < 12 || boxSize > 256) continue;
 
-      // Check major brand (4 bytes after ftyp)
-      const brandOffset = i + 4;
-      const brand =
-        String.fromCharCode(
-          bytes[brandOffset] || 0,
-          bytes[brandOffset + 1] || 0,
-          bytes[brandOffset + 2] || 0,
-          bytes[brandOffset + 3] || 0
-        );
+      const brand = ascii(i + 4, 4);
+      if (IMAGE_BRANDS.has(brand)) continue;
+      if (!VIDEO_BRANDS.has(brand)) continue;
 
-      // Look ahead within a reasonable window for "moov" or "mdat" boxes
-      const lookAheadLimit = Math.min(len - 4, i + 1024 * 1024);
-      let hasMoovOrMdat = false;
+      // The box immediately after ftyp should be a valid video box.
+      const next = boxStart + boxSize;
+      if (next + 8 <= len) {
+        const nextType = ascii(next + 4, 4);
+        if (NEXT_BOX_OK.has(nextType)) {
+          const isQuickTime = brand === 'qt  ';
+          const mimeType = isQuickTime ? 'video/quicktime' : 'video/mp4';
+          const extension = isQuickTime ? 'mov' : 'mp4';
 
-      for (let j = i + 4; j < lookAheadLimit; j++) {
-        if (
-          (bytes[j] === 0x6d && bytes[j + 1] === 0x6f && bytes[j + 2] === 0x6f && bytes[j + 3] === 0x76) || // moov
-          (bytes[j] === 0x6d && bytes[j + 1] === 0x64 && bytes[j + 2] === 0x61 && bytes[j + 3] === 0x74)    // mdat
-        ) {
-          hasMoovOrMdat = true;
-          break;
+          return {
+            blob: new Blob([arrayBuffer.slice(boxStart)], { type: mimeType }),
+            extension,
+            mimeType,
+          };
         }
       }
-
-      if (!hasMoovOrMdat) continue;
-
-      // Determine MIME type / extension from brand
-      const isQuickTime =
-        brand === 'qt  ' ||
-        brand.startsWith('qt');
-      const mimeType = isQuickTime ? 'video/quicktime' : 'video/mp4';
-      const extension = isQuickTime ? 'mov' : 'mp4';
-
-      const videoSlice = arrayBuffer.slice(boxStart);
-      return {
-        blob: new Blob([videoSlice], { type: mimeType }),
-        extension,
-        mimeType,
-      };
     }
   }
 
@@ -286,11 +366,11 @@ async function handleEmbeddedStill(file) {
   return 0;
 }
 
-// ===== Baseline name normalization for pairing =====
+// ===== Basename normalization for pairing =====
 function getBaseName(filename) {
   let base = filename.replace(/\.[^.]+$/, '');
-  // Strip common iOS Live Photo pair suffixes
-  base = base.replace(/[._~-](photo|video|still|motion|cover)$/i, '');
+  // Strip common iOS/Google Photos pair suffixes
+  base = base.replace(/[._~-](photo|video|still|motion|cover|mp)$/i, '');
   return base.toLowerCase();
 }
 
@@ -298,7 +378,11 @@ function getBaseName(filename) {
 async function collectDroppedFiles(dataTransfer) {
   const files = [];
 
-  if (dataTransfer.items && dataTransfer.items.length && dataTransfer.items[0].webkitGetAsEntry) {
+  if (
+    dataTransfer.items &&
+    dataTransfer.items.length &&
+    dataTransfer.items[0].webkitGetAsEntry
+  ) {
     const entries = [];
     for (const item of dataTransfer.items) {
       const entry = item.webkitGetAsEntry();
@@ -354,7 +438,7 @@ async function collectDroppedFiles(dataTransfer) {
   return Array.from(dataTransfer.files || []);
 }
 
-// ===== Show iOS instructions when no video is found in a still image =====
+// ===== iOS instructions when no video is found in a still image =====
 function showStillOnlyInstructions() {
   setStatus(
     'Still image only detected. On iPhone, Live Photos keep the video as a separate MOV file. ' +
@@ -409,7 +493,7 @@ async function processFiles(inputFiles) {
   function addToGroup(file, kind) {
     const key = getBaseName(file.name);
     if (!groups.has(key)) {
-      groups.set(key, { stills: [], videos: [], used: false });
+      groups.set(key, { stills: [], videos: [] });
     }
     groups.get(key)[kind].push(file);
   }
@@ -421,28 +505,41 @@ async function processFiles(inputFiles) {
   for (const [, group] of groups) {
     const { stills, videos } = group;
 
-    // Pair still + video (e.g. IMG_1234.HEIC + IMG_1234.MOV)
+    // Case A: paired still + video (e.g. IMG_1234.HEIC + IMG_1234.MOV)
     if (stills.length > 0 && videos.length > 0) {
-      setStatus(`Pairing Live Photo: ${stills[0].name} + ${videos[0].name}…`);
+      const pairCount = Math.min(stills.length, videos.length);
 
-      for (let i = 0; i < videos.length; i++) {
+      for (let i = 0; i < pairCount; i++) {
+        const stillFile = stills[i];
         const videoFile = videos[i];
-        const stillFile = stills[i] || stills[0];
         const base = stillFile.name.replace(/\.[^.]+$/, '');
         const ext = videoFile.name.match(/\.[^.]+$/)?.[0] || '.mov';
-        const suggestedName = `${base}${ext}`;
 
+        setStatus(`Pairing Live Photo: ${stillFile.name} + ${videoFile.name}…`);
         addVideoResult(
           videoFile,
           `Video from paired Live Photo (${stillFile.name} + ${videoFile.name})`,
-          suggestedName
+          `${base}${ext}`
         );
         extractedCount++;
+      }
+
+      // Leftover standalone videos in the same group
+      for (let i = pairCount; i < videos.length; i++) {
+        addVideoResult(videos[i], `Video: ${videos[i].name}`, videos[i].name);
+        extractedCount++;
+      }
+
+      // Leftover stills: attempt embedded extraction
+      for (let i = pairCount; i < stills.length; i++) {
+        const count = await handleEmbeddedStill(stills[i]);
+        extractedCount += count;
+        if (count === 0) stillOnlyCount++;
       }
       continue;
     }
 
-    // Standalone video files (e.g. exported via "Save as Video")
+    // Case B: standalone videos
     if (videos.length > 0) {
       for (const videoFile of videos) {
         addVideoResult(videoFile, `Video: ${videoFile.name}`, videoFile.name);
@@ -451,7 +548,7 @@ async function processFiles(inputFiles) {
       continue;
     }
 
-    // Still images only — attempt embedded extraction, otherwise explain iOS limitation
+    // Case C: stills only — try embedded track, otherwise explain iOS limitation
     if (stills.length > 0) {
       let foundInGroup = 0;
       for (const stillFile of stills) {
@@ -465,7 +562,7 @@ async function processFiles(inputFiles) {
     }
   }
 
-  // 4) Report unsupported files
+  // 4) Unsupported files only
   if (unsupportedFiles.length > 0 && extractedCount === 0 && stillOnlyCount === 0) {
     setStatus(
       `Unsupported file type: ${unsupportedFiles.map((f) => f.name).join(', ')}`,
@@ -474,10 +571,10 @@ async function processFiles(inputFiles) {
     return;
   }
 
-  // 5) Final status summary
+  // 5) Final summary
   if (extractedCount > 0 && stillOnlyCount === 0) {
     setStatus(
-      `✅ Done — extracted ${extractedCount} video${extractedCount === 1 ? '' : 's'} below.`,
+      `✅ Done — extracted ${extractedCount} video${extractedCount === 1 ? '' : 's'} below. Use Share to send to Photos or a video editor.`,
       'success'
     );
   } else if (extractedCount > 0 && stillOnlyCount > 0) {
@@ -532,7 +629,6 @@ if (dropZone) {
 
 // ===== Bootstrap =====
 (async function init() {
-  // Register service worker
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js');
@@ -542,8 +638,10 @@ if (dropZone) {
     }
   }
 
-  // Load extraction libraries
   await loadLibraries();
 
-  setStatus('Ready. Choose or drop Live Photo files (.livp, HEIC+MOV, or MOV/MP4).', 'info');
+  setStatus(
+    'Ready. Choose or drop Live Photo files (.livp, HEIC+MOV, or MOV/MP4).',
+    'info'
+  );
 })();
