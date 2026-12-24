@@ -1,302 +1,2152 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f2b22">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Recite Prayer Times</title>
-<style>
-  :root {
-    --bg: #0f2b22;
-    --bg-deep: #091914;
-    --page-bg: #071410;
-    --gold: #d9b86c;
-    --text-main: #f4f1ea;
-    --text-muted: #9ab0a7;
-    --active-pill: #1c4a3a;
-    --border: rgba(217, 184, 108, 0.28);
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    min-height: 100%;
-    background: var(--page-bg);
-    color: var(--text-main);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px 16px;
-    gap: 14px;
-  }
-  .sizes {
-    display: flex;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    padding: 4px;
-  }
-  .sizes button {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .sizes button.active {
-    background: var(--gold);
-    color: var(--bg);
-  }
-  a.widget {
-    display: block;
-    width: 100%;
-    max-width: 390px;
-    text-decoration: none;
-    color: inherit;
-    background: linear-gradient(160deg, var(--bg), var(--bg-deep));
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 16px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-    transition: max-width 0.2s ease;
-  }
-  a.widget.size-small { max-width: 210px; padding: 14px; }
-  a.widget.size-medium { max-width: 390px; }
-  a.widget.size-large { max-width: 440px; padding: 18px; }
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 10.5px;
-  }
-  .brand {
-    color: var(--gold);
-    font-weight: 700;
-    letter-spacing: 0.09em;
-  }
-  .city {
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .hero-label {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-  }
-  .hero {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-top: 2px;
-  }
-  .hero-time {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--text-main);
-  }
-  .hero-cd {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gold);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .cell {
-    text-align: center;
-    padding: 6px 2px;
-    border-radius: 10px;
-  }
-  .cell.active {
-    background: var(--active-pill);
-  }
-  .cell .name {
-    display: block;
-    font-size: 9px;
-    color: var(--text-muted);
-  }
-  .cell.active .name {
-    color: var(--gold);
-    font-weight: 700;
-  }
-  .cell .time {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    margin-top: 2px;
-    color: var(--text-main);
-  }
-  .cell.active .time {
-    font-weight: 700;
-  }
-  .foot {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 10px;
-    color: var(--text-muted);
-  }
-  .status {
-    font-size: 11px;
-    color: var(--text-muted);
-    text-align: center;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaveSense Observatory — Wi-Fi CSI Presence Sensing</title>
+  <style>
+    :root {
+      --bg-0: #060a13;
+      --bg-1: #0c1322;
+      --bg-2: #121c30;
+      --border: #1e2d48;
+      --border-hi: #2d446e;
+      --text: #e6edf7;
+      --text-muted: #8b9db9;
+      --text-dim: #5e7291;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.18);
+      --violet: #a78bfa;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle atmospheric grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.05), transparent 45%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(12, 19, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(16,185,129,0.16));
+      border: 1px solid rgba(34,211,238,0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--cyan);
+    }
+
+    .brand-text h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(34,211,238,0.35);
+      text-transform: uppercase;
+    }
+    .source-pill.calibrating {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(245,158,11,0.4);
+    }
+    .source-pill.imported {
+      background: rgba(167,139,250,0.16);
+      color: var(--violet);
+      border-color: rgba(167,139,250,0.4);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, button, .btn-label {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    select:hover, button:hover, .btn-label:hover {
+      background: #17243d;
+      border-color: var(--border-hi);
+    }
+
+    button.primary {
+      background: var(--cyan-soft);
+      border-color: rgba(34,211,238,0.45);
+      color: var(--cyan);
+    }
+    button.primary:hover {
+      background: rgba(34,211,238,0.22);
+    }
+    button.warn {
+      background: var(--amber-soft);
+      border-color: rgba(245,158,11,0.45);
+      color: var(--amber);
+    }
+    button.active {
+      background: var(--emerald-soft);
+      border-color: rgba(16,185,129,0.5);
+      color: var(--emerald);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] { display: none; }
+
+    /* KPI / Verdict Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 3px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verdict-card {
+      border-color: var(--border-hi);
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .verdict-card.absent {
+      background: var(--bg-1);
+    }
+    .verdict-card.static {
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(12,19,34,0.95));
+      border-color: rgba(16,185,129,0.5);
+    }
+    .verdict-card.motion {
+      background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(12,19,34,0.95));
+      border-color: rgba(245,158,11,0.55);
+    }
+    .verdict-card.fall {
+      background: linear-gradient(135deg, rgba(244,63,94,0.25), rgba(12,19,34,0.95));
+      border-color: rgba(244,63,94,0.75);
+      animation: pulse-alert 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes pulse-alert {
+      from { box-shadow: 0 0 0 rgba(244,63,94,0); }
+      to { box-shadow: 0 0 18px rgba(244,63,94,0.35); }
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 3px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .absent .status-dot { background: var(--text-dim); }
+    .static .status-dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .motion .status-dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .fall .status-dot { background: var(--rose); box-shadow: 0 0 12px var(--rose); }
+
+    .verdict-text {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .absent .verdict-text { color: var(--text-muted); }
+    .static .verdict-text { color: var(--emerald); }
+    .motion .verdict-text { color: var(--amber); }
+    .fall .verdict-text { color: var(--rose); }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-head {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(18, 28, 48, 0.55);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .panel-actions button {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      background: #070c17;
+    }
+    .canvas-wrap.sm {
+      min-height: 170px;
+      height: 175px;
+      flex: none;
+    }
+    .canvas-wrap.md {
+      min-height: 195px;
+      height: 205px;
+      flex: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: rgba(6, 10, 19, 0.78);
+      border: 1px solid rgba(30, 45, 72, 0.9);
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .legend-row {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(6, 10, 19, 0.78);
+      border: 1px solid rgba(30, 45, 72, 0.9);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Bottom Row: Controls + Event Log + Pipeline Info */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.95fr;
+      gap: 12px;
+    }
+
+    .controls-body {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .ctrl-label span:last-child {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      border: 2px solid var(--bg-0);
+    }
+
+    .toggle-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--cyan); cursor: pointer; }
+    .toggle-chip.on {
+      color: var(--text);
+      border-color: rgba(34,211,238,0.4);
+      background: rgba(34,211,238,0.08);
+    }
+
+    .log-list {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 195px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .log-item {
+      display: grid;
+      grid-template-columns: 62px 72px 1fr;
+      gap: 8px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(18, 28, 48, 0.55);
+      border-left: 2px solid var(--border-hi);
+      align-items: center;
+    }
+    .log-item.static { border-left-color: var(--emerald); }
+    .log-item.motion { border-left-color: var(--amber); }
+    .log-item.fall { border-left-color: var(--rose); background: rgba(244,63,94,0.09); }
+    .log-item.cal { border-left-color: var(--cyan); }
+    .log-item.sys { border-left-color: var(--violet); }
+    .log-ts { color: var(--text-dim); }
+    .log-tag { font-weight: 700; font-size: 10px; }
+    .log-item.static .log-tag { color: var(--emerald); }
+    .log-item.motion .log-tag { color: var(--amber); }
+    .log-item.fall .log-tag { color: var(--rose); }
+    .log-item.cal .log-tag { color: var(--cyan); }
+    .log-item.sys .log-tag { color: var(--violet); }
+    .log-msg { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .pipeline-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stage {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(18,28,48,0.45);
+      border: 1px solid var(--border);
+    }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34,211,238,0.3);
+      border-radius: 5px;
+      padding: 1px 5px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .stage-body strong { font-size: 11.5px; color: var(--text); display: block; }
+    .stage-body span { font-size: 10.5px; color: var(--text-muted); }
+
+    .notice-bar {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(18,28,48,0.5);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0f1c33;
+      border: 1px solid rgba(34,211,238,0.45);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); }
+      .verdict-card { grid-column: span 2; }
+      .main-grid { grid-template-columns: 1fr; }
+      .canvas-wrap { min-height: 340px; }
+      .bottom-grid { grid-template-columns: 1fr 1fr; }
+      .bottom-grid .panel:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 8px 10px 16px; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .verdict-card { grid-column: span 2; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .controls-body { grid-template-columns: 1fr; }
+      .kpi-val { font-size: 16px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="sizes" role="group" aria-label="Widget size">
-    <button type="button" data-size="small">Small</button>
-    <button type="button" data-size="medium" class="active">Medium</button>
-    <button type="button" data-size="large">Large</button>
+  <div class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <circle cx="12" cy="20" r="1.4" fill="currentColor"/>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>WaveSense Observatory <span id="sourcePill" class="source-pill">DEMO CSI</span></h1>
+          <p>Browser-based Wi-Fi Channel State Information (CSI) &amp; presence-detection DSP simulator</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="scenarioSelect" aria-label="Select sensing scenario">
+          <option value="single">Scenario: Single Person (Static)</option>
+          <option value="walking">Scenario: Walking / Motion</option>
+          <option value="multi">Scenario: Multi-Person (3 ppl)</option>
+          <option value="empty">Scenario: Empty Room (Baseline)</option>
+          <option value="fall">Scenario: Fall Event Test</option>
+        </select>
+
+        <button id="calibrateBtn" class="warn" title="Measure ambient room noise for 3 seconds">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Calibrate
+        </button>
+
+        <button id="playPauseBtn" class="primary">Pause</button>
+
+        <label class="btn-label" for="importFile" title="Import CSV or JSON containing RSSI or CSI subcarrier arrays">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import Data
+        </label>
+        <input type="file" id="importFile" accept=".csv,.json" />
+
+        <button id="exportBtn" title="Download current telemetry log as JSON">Export JSON</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-strip" aria-label="Live Wi-Fi sensing telemetry">
+      <div id="verdictCard" class="kpi-card verdict-card static">
+        <div class="kpi-label"><span>Presence State</span><span id="calTag">CAL: OK</span></div>
+        <div class="verdict-row">
+          <span class="status-dot"></span>
+          <span id="verdictText" class="verdict-text">PRESENT</span>
+        </div>
+        <div id="verdictSub" class="kpi-sub">Breathing-band modulation detected</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">RSSI</div>
+        <div id="kpiRssi" class="kpi-val">-44.2 <span style="font-size:11px;color:var(--text-muted)">dBm</span></div>
+        <div class="kpi-sub">Composite link strength</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Phase Variance</div>
+        <div id="kpiVar" class="kpi-val">0.000</div>
+        <div id="kpiThresh" class="kpi-sub">Threshold: 0.045</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Motion Power</div>
+        <div id="kpiMotion" class="kpi-val">0.00</div>
+        <div id="kpiAccel" class="kpi-sub">Phase accel: 0.00</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Persons</div>
+        <div id="kpiPersons" class="kpi-val">1</div>
+        <div class="kpi-sub">Heuristic energy count</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Breathing Est.</div>
+        <div id="kpiBreath" class="kpi-val">-- <span style="font-size:11px;color:var(--text-muted)">RPM</span></div>
+        <div class="kpi-sub">0.1–0.5 Hz zero-cross</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Confidence</div>
+        <div id="kpiConf" class="kpi-val">84%</div>
+        <div id="kpiOutliers" class="kpi-sub">Hampel rej: 0</div>
+      </div>
+    </section>
+
+    <!-- Main Visuals -->
+    <main class="main-grid">
+      <!-- Left: Spatial Room RF Field -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+              Room RF Field &amp; Fresnel Interference Map
+            </div>
+            <div class="panel-meta">2.4 GHz · Ch 6 · 56 OFDM subcarriers · 1 Tx Router → 3 Rx ESP32-S3 Nodes</div>
+          </div>
+          <div class="panel-actions">
+            <button id="addPersonBtn">+ Add Person</button>
+            <button id="toggleWalkBtn">Auto-Walk: Off</button>
+            <button id="triggerFallBtn">Simulate Fall</button>
+            <button id="clearPeopleBtn">Clear</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="roomWrap">
+          <canvas id="roomCanvas"></canvas>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Router (Tx)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>ESP32 Node (Rx)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Person (drag)</span>
+          </div>
+          <div class="canvas-hint">Drag people or Rx nodes to perturb Fresnel zones · Click empty floor to place a person · Double-click person to remove</div>
+        </div>
+      </section>
+
+      <!-- Right: CSI Signal Charts -->
+      <div class="right-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">CSI Subcarrier Waterfall (56 Subcarriers × Time)</div>
+            <div class="panel-meta" id="waterfallMeta">ΔAmplitude vs baseline (dB)</div>
+          </div>
+          <div class="canvas-wrap sm" id="waterfallWrap">
+            <canvas id="waterfallCanvas"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Subcarrier Amplitude Profile &amp; Hampel Outlier Filter</div>
+            <div class="panel-meta">Current (cyan) · Baseline (dashed) · Rejected spike (rose)</div>
+          </div>
+          <div class="canvas-wrap sm" id="profileWrap">
+            <canvas id="profileCanvas"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Phase Variance vs 3σ Threshold &amp; Breathing Band (0.1–0.5 Hz)</div>
+            <div class="panel-meta">Variance (amber) · Threshold (dashed) · Breath wave (emerald)</div>
+          </div>
+          <div class="canvas-wrap sm" id="waveWrap">
+            <canvas id="waveCanvas"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Row: Controls + Event Log + Pipeline Reference -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">DSP Pipeline Tuning</div>
+          <div class="panel-meta">Real-time Welford + Hampel + Debounce</div>
+        </div>
+        <div class="controls-body">
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>Presence Threshold (k·σ)</span><span id="threshVal">3.0σ</span></div>
+            <input type="range" id="threshSlider" min="1.5" max="6.0" step="0.1" value="3.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>Ambient Noise / Multipath</span><span id="noiseVal">1.0×</span></div>
+            <input type="range" id="noiseSlider" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>Spike Injection (Test Hampel)</span><span id="spikeVal">8%</span></div>
+            <input type="range" id="spikeSlider" min="0" max="35" step="1" value="8" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>Wave Speed / Rate</span><span id="speedVal">20 Hz</span></div>
+            <input type="range" id="speedSlider" min="5" max="30" step="1" value="20" />
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-chip on"><input type="checkbox" id="hampelToggle" checked /> Hampel Outlier Filter</label>
+            <label class="toggle-chip on"><input type="checkbox" id="fresnelToggle" checked /> Show Fresnel Zones</label>
+            <label class="toggle-chip on"><input type="checkbox" id="heatmapToggle" checked /> RF Disturbance Heatmap</label>
+            <label class="toggle-chip on"><input type="checkbox" id="wavesToggle" checked /> Animated Radio Waves</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Detection Event Log</div>
+          <button id="clearLogBtn" style="padding:3px 7px;font-size:10.5px;">Clear</button>
+        </div>
+        <div id="eventLog" class="log-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">How RuView-Style Sensing Works</div>
+          <div class="panel-meta">4-Stage Pipeline</div>
+        </div>
+        <div class="pipeline-body">
+          <div class="stage">
+            <span class="stage-num">01</span>
+            <div class="stage-body">
+              <strong>Subcarrier CSI Capture</strong>
+              <span>Samples amplitude &amp; phase across 56 OFDM subcarriers per link (ESP32-S3 UDP :5005 in hardware setups).</span>
+            </div>
+          </div>
+          <div class="stage">
+            <span class="stage-num">02</span>
+            <div class="stage-body">
+              <strong>Hampel Filter &amp; Baseline</strong>
+              <span>Rejects impulsive radio spikes via median absolute deviation (MAD); learns empty-room σ using Welford's algorithm.</span>
+            </div>
+          </div>
+          <div class="stage">
+            <span class="stage-num">03</span>
+            <div class="stage-body">
+              <strong>Presence, Motion &amp; Fall Gate</strong>
+              <span>Compares top-K phase variance to k·σ threshold; detects falls from sharp phase-acceleration with 3-frame debounce.</span>
+            </div>
+          </div>
+          <div class="stage">
+            <span class="stage-num">04</span>
+            <div class="stage-body">
+              <strong>Breathing Band Extraction</strong>
+              <span>Isolates 0.1–0.5 Hz chest-motion ripples and estimates RPM via smoothed zero-crossings (stationary subjects).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice-bar">
+      <span><strong>Note:</strong> Standard browsers cannot access raw Wi-Fi CSI frames or connect to a private local sensing server from this preview. This app runs a live client-side physics &amp; DSP simulation and lets you import your own recorded CSV/JSON logs via <em>Import Data</em>.</span>
+      <span id="fpsReadout" style="font-family:var(--font-mono);color:var(--text-dim)">-- FPS</span>
+    </div>
   </div>
 
-  <a class="widget size-medium" id="widget" href="https://recite-hazel.vercel.app/#prayer">
-    <div class="top">
-      <span class="brand">RECITE</span>
-      <span class="city" id="city">Loading…</span>
-    </div>
-    <div class="hero-label" id="heroLabel">NEXT PRAYER</div>
-    <div class="hero">
-      <span class="hero-time" id="heroTime">--:--</span>
-      <span class="hero-cd" id="heroCd"></span>
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="foot" id="foot" hidden></div>
-  </a>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div class="status" id="status">Tap the card to open Prayer Times in Recite</div>
+  <script>
+    (() => {
+      'use strict';
 
-<script>
-const DEFAULT_API_URL = "https://recite-hazel.vercel.app/api/prayer-times?lat=-34.0419&lng=18.5067&method=Egypt&asr=Standard&tz=Africa%2FJohannesburg";
-const APP_URL = "https://recite-hazel.vercel.app/#prayer";
-const REFRESH_MS = 900000;
-const CACHE_KEY = "recite.kwgt.html.cache";
-const FARDH = [
-  ["fajr", "Fajr"],
-  ["dhuhr", "Dhuhr"],
-  ["asr", "Asr"],
-  ["maghrib", "Maghrib"],
-  ["isha", "Isha"],
-];
+      // ============================================================
+      // Configuration & Constants
+      // ============================================================
+      const SUBCARRIERS = 56;
+      const HISTORY_LEN = 160;
+      const FALL_DEBOUNCE_FRAMES = 3;
+      const FALL_COOLDOWN_MS = 5000;
+      const CALIBRATE_MS = 3000;
 
-const params = new URLSearchParams(location.search);
-let currentSize = (params.get("size") || localStorage.getItem("recite.widget.size") || "medium").toLowerCase();
-if (!["small", "medium", "large"].includes(currentSize)) currentSize = "medium";
+      // Normalized room coordinates: [0, 1] x [0, 1] (~6m x 4.5m room)
+      const ROOM_W_METERS = 6.0;
+      const ROOM_H_METERS = 4.5;
 
-function resolveApiUrl() {
-  const base = new URL(DEFAULT_API_URL);
-  ["lat", "lng", "city", "method", "asr", "tz", "o_fajr", "o_sunrise", "o_dhuhr", "o_asr", "o_maghrib", "o_isha"].forEach((k) => {
-    if (params.has(k)) base.searchParams.set(k, params.get(k));
-  });
-  return base.toString();
-}
+      // ============================================================
+      // Mutable App State
+      // ============================================================
+      const state = {
+        running: true,
+        sourceMode: 'demo', // 'demo' | 'imported'
+        scenario: 'single',
+        autoWalk: false,
+        simTime: 0,
+        lastFrameTime: performance.now(),
+        lastSampleTime: 0,
+        sampleCount: 0,
+        fpsSmooth: 60,
 
-let lastData = null;
+        // DSP params
+        kSigma: 3.0,
+        noiseScale: 1.0,
+        spikePct: 8,
+        sampleHz: 20,
+        useHampel: true,
+        showFresnel: true,
+        showHeatmap: true,
+        showWaves: true,
 
-function render(data) {
-  if (data) lastData = data;
-  const widget = document.getElementById("widget");
-  widget.className = "widget size-" + currentSize;
-  widget.href = (lastData && lastData.deepLink) || APP_URL;
+        // Hardware layout (normalized 0..1)
+        tx: { x: 0.10, y: 0.50, label: 'Tx Router' },
+        rxNodes: [
+          { id: 'RX1', x: 0.90, y: 0.22, label: 'ESP32-1' },
+          { id: 'RX2', x: 0.90, y: 0.50, label: 'ESP32-2' },
+          { id: 'RX3', x: 0.90, y: 0.78, label: 'ESP32-3' }
+        ],
 
-  document.querySelectorAll(".sizes button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.size === currentSize);
-  });
+        // Virtual people in the room
+        people: [],
+        nextPersonId: 1,
 
-  if (!lastData || !lastData.times) return;
+        // Dragging state
+        dragTarget: null,
 
-  document.getElementById("city").textContent = lastData.city || "";
-  document.getElementById("heroLabel").textContent = "NEXT • " + String(lastData.nextName || "").toUpperCase();
-  document.getElementById("heroTime").textContent = lastData.nextTime || "--:--";
-  document.getElementById("heroCd").textContent = lastData.countdown ? "in " + lastData.countdown : "";
+        // Calibration (Welford online stats on empty-room variance)
+        calibrating: false,
+        calEndTime: 0,
+        calSamples: [],
+        baselineMean: 0.018,
+        baselineStd: 0.008,
+        baselineAmp: new Float32Array(SUBCARRIERS),
 
-  const grid = document.getElementById("grid");
-  if (currentSize === "small") {
-    grid.hidden = true;
-    grid.innerHTML = "";
-  } else {
-    grid.hidden = false;
-    grid.innerHTML = FARDH.map(([key, label]) => {
-      const active = lastData.nextKey === key;
-      return `<div class="cell${active ? " active" : ""}"><span class="name">${label}</span><span class="time">${lastData.times[key] || "--:--"}</span></div>`;
-    }).join("");
-  }
+        // Current frame arrays
+        rawAmp: new Float32Array(SUBCARRIERS),
+        cleanAmp: new Float32Array(SUBCARRIERS),
+        outliers: new Uint8Array(SUBCARRIERS),
+        lastOutlierCount: 0,
 
-  const foot = document.getElementById("foot");
-  if (currentSize === "small") {
-    foot.hidden = false;
-    foot.innerHTML = `<span>${lastData.method || ""}</span><span>${lastData.asr || ""}</span>`;
-  } else if (currentSize === "large") {
-    foot.hidden = false;
-    foot.innerHTML = `<span>Sunrise ${lastData.times.sunrise || "--:--"}</span><span>${lastData.method || ""} • ${lastData.asr || ""}</span>`;
-  } else {
-    foot.hidden = true;
-    foot.innerHTML = "";
-  }
-}
+        // Rolling histories
+        waterfall: [], // array of Float32Array(SUBCARRIERS) delta dB
+        varHistory: [],
+        breathHistory: [],
+        breathBandBuf: [], // smoothed band values for zero-crossing
 
-async function sync() {
-  const status = document.getElementById("status");
-  try {
-    const res = await fetch(resolveApiUrl());
-    const data = await res.json();
-    if (data && data.times) {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      render(data);
-      status.textContent = "Synced • " + (data.date || "") + " • Tap card to open Recite";
-      return;
-    }
-  } catch (_) {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (cached) {
-      render(JSON.parse(cached));
-      status.textContent = "Showing cached prayer times • Tap card to open Recite";
-      return;
-    }
-    status.textContent = "Could not reach /api/prayer-times. Deploy api/prayer-times.js to sync live.";
-  }
-}
+        // Derived metrics
+        rssi: -44.2,
+        phaseVar: 0.0,
+        prevPhaseVar: 0.0,
+        phaseAccel: 0.0,
+        motionPower: 0.0,
+        estPersons: 0,
+        breathRpm: null,
+        confidence: 80,
 
-document.querySelectorAll(".sizes button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    currentSize = btn.dataset.size;
-    localStorage.setItem("recite.widget.size", currentSize);
-    render(lastData);
-  });
-});
+        // Presence / fall state machine
+        verdict: 'absent', // 'absent' | 'static' | 'motion' | 'fall'
+        fallDebounce: 0,
+        fallCooldownUntil: 0,
+        fallFlashUntil: 0,
 
-const cached = localStorage.getItem(CACHE_KEY);
-if (cached) {
-  try { render(JSON.parse(cached)); } catch (_) {}
-} else {
-  render(null);
-}
+        // Imported data replay
+        importedFrames: [],
+        importedIdx: 0,
+        importedName: '',
 
-sync();
-setInterval(sync, Math.max(60000, REFRESH_MS));
-</script>
+        // Exportable session log
+        telemetryLog: [],
+        events: []
+      };
+
+      // Initialize realistic OFDM baseline envelope (rolloff at band edges + slight multipath)
+      function initBaselineAmp() {
+        for (let k = 0; k < SUBCARRIERS; k++) {
+          const norm = (k - (SUBCARRIERS - 1) / 2) / (SUBCARRIERS / 2);
+          const envelope = 1.0 - 0.28 * norm * norm;
+          const notch = 0.09 * Math.sin(k * 0.42 + 0.5) + 0.05 * Math.cos(k * 0.91);
+          state.baselineAmp[k] = 18.0 * envelope + notch * 6.0;
+        }
+      }
+      initBaselineAmp();
+
+      // ============================================================
+      // DOM References
+      // ============================================================
+      const el = {
+        sourcePill: document.getElementById('sourcePill'),
+        scenarioSelect: document.getElementById('scenarioSelect'),
+        calibrateBtn: document.getElementById('calibrateBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        importFile: document.getElementById('importFile'),
+        exportBtn: document.getElementById('exportBtn'),
+
+        verdictCard: document.getElementById('verdictCard'),
+        verdictText: document.getElementById('verdictText'),
+        verdictSub: document.getElementById('verdictSub'),
+        calTag: document.getElementById('calTag'),
+        kpiRssi: document.getElementById('kpiRssi'),
+        kpiVar: document.getElementById('kpiVar'),
+        kpiThresh: document.getElementById('kpiThresh'),
+        kpiMotion: document.getElementById('kpiMotion'),
+        kpiAccel: document.getElementById('kpiAccel'),
+        kpiPersons: document.getElementById('kpiPersons'),
+        kpiBreath: document.getElementById('kpiBreath'),
+        kpiConf: document.getElementById('kpiConf'),
+        kpiOutliers: document.getElementById('kpiOutliers'),
+
+        addPersonBtn: document.getElementById('addPersonBtn'),
+        toggleWalkBtn: document.getElementById('toggleWalkBtn'),
+        triggerFallBtn: document.getElementById('triggerFallBtn'),
+        clearPeopleBtn: document.getElementById('clearPeopleBtn'),
+
+        threshSlider: document.getElementById('threshSlider'),
+        threshVal: document.getElementById('threshVal'),
+        noiseSlider: document.getElementById('noiseSlider'),
+        noiseVal: document.getElementById('noiseVal'),
+        spikeSlider: document.getElementById('spikeSlider'),
+        spikeVal: document.getElementById('spikeVal'),
+        speedSlider: document.getElementById('speedSlider'),
+        speedVal: document.getElementById('speedVal'),
+
+        hampelToggle: document.getElementById('hampelToggle'),
+        fresnelToggle: document.getElementById('fresnelToggle'),
+        heatmapToggle: document.getElementById('heatmapToggle'),
+        wavesToggle: document.getElementById('wavesToggle'),
+
+        eventLog: document.getElementById('eventLog'),
+        clearLogBtn: document.getElementById('clearLogBtn'),
+        fpsReadout: document.getElementById('fpsReadout'),
+        waterfallMeta: document.getElementById('waterfallMeta'),
+        toast: document.getElementById('toast'),
+
+        roomCanvas: document.getElementById('roomCanvas'),
+        waterfallCanvas: document.getElementById('waterfallCanvas'),
+        profileCanvas: document.getElementById('profileCanvas'),
+        waveCanvas: document.getElementById('waveCanvas')
+      };
+
+      const ctxRoom = el.roomCanvas.getContext('2d');
+      const ctxWater = el.waterfallCanvas.getContext('2d');
+      const ctxProf = el.profileCanvas.getContext('2d');
+      const ctxWave = el.waveCanvas.getContext('2d');
+
+      // ============================================================
+      // Utilities
+      // ============================================================
+      function toast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+      }
+
+      function nowStamp() {
+        const d = new Date();
+        return d.toTimeString().slice(0, 8);
+      }
+
+      function addLog(kind, tag, msg) {
+        const item = { ts: nowStamp(), kind, tag, msg };
+        state.events.unshift(item);
+        if (state.events.length > 40) state.events.pop();
+        renderLog();
+      }
+
+      function renderLog() {
+        el.eventLog.innerHTML = '';
+        if (state.events.length === 0) {
+          el.eventLog.innerHTML = '<div style="color:var(--text-dim);padding:6px;">No events recorded yet.</div>';
+          return;
+        }
+        for (const ev of state.events) {
+          const row = document.createElement('div');
+          row.className = `log-item ${ev.kind}`;
+          row.innerHTML = `
+            <span class="log-ts">${ev.ts}</span>
+            <span class="log-tag">${ev.tag}</span>
+            <span class="log-msg" title="${ev.msg}">${ev.msg}</span>
+          `;
+          el.eventLog.appendChild(row);
+        }
+      }
+
+      function gaussianNoise() {
+        let u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+      function median(arr) {
+        const s = arr.slice().sort((a, b) => a - b);
+        const mid = Math.floor(s.length / 2);
+        return s.length % 2 ? s[mid] : 0.5 * (s[mid - 1] + s[mid]);
+      }
+
+      function resizeCanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, Math.round(rect.width * dpr));
+        const h = Math.max(10, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { w, h, dpr, cw: rect.width, ch: rect.height };
+      }
+
+      // ============================================================
+      // Scenario & People Management
+      // ============================================================
+      function createPerson(x, y, vx = 0, vy = 0, breathHz = 0.25) {
+        return {
+          id: state.nextPersonId++,
+          x: clamp(x, 0.08, 0.92),
+          y: clamp(y, 0.1, 0.9),
+          vx,
+          vy,
+          breathHz: breathHz + (Math.random() - 0.5) * 0.04,
+          breathPhase: Math.random() * Math.PI * 2,
+          speed: 0,
+          falling: 0 // remaining fall impulse energy
+        };
+      }
+
+      function applyScenario(name) {
+        state.sourceMode = 'demo';
+        state.importedFrames = [];
+        updateSourcePill();
+        state.scenario = name;
+        state.people = [];
+        state.autoWalk = false;
+        state.fallDebounce = 0;
+
+        if (name === 'empty') {
+          addLog('sys', 'SCENARIO', 'Empty room — baseline ambient RF');
+        } else if (name === 'single') {
+          state.people.push(createPerson(0.48, 0.48, 0, 0, 0.25));
+          addLog('sys', 'SCENARIO', 'Single stationary person (~15 RPM breathing)');
+        } else if (name === 'walking') {
+          state.people.push(createPerson(0.32, 0.34, 0.11, 0.07, 0.30));
+          state.autoWalk = true;
+          addLog('sys', 'SCENARIO', 'Person walking across Fresnel zones');
+        } else if (name === 'multi') {
+          state.people.push(createPerson(0.36, 0.32, 0.04, 0.02, 0.24));
+          state.people.push(createPerson(0.56, 0.52, -0.02, 0.03, 0.28));
+          state.people.push(createPerson(0.66, 0.72, 0.03, -0.02, 0.22));
+          state.autoWalk = true;
+          addLog('sys', 'SCENARIO', 'Multi-person occupancy (3 people)');
+        } else if (name === 'fall') {
+          const p = createPerson(0.50, 0.50, 0, 0, 0.27);
+          p.falling = 1.0;
+          state.people.push(p);
+          addLog('fall', 'SCENARIO', 'Fall impulse triggered on center target');
+        }
+
+        el.toggleWalkBtn.textContent = `Auto-Walk: ${state.autoWalk ? 'On' : 'Off'}`;
+        el.toggleWalkBtn.classList.toggle('active', state.autoWalk);
+      }
+
+      function updateSourcePill() {
+        el.sourcePill.className = 'source-pill';
+        if (state.calibrating) {
+          el.sourcePill.textContent = 'CALIBRATING';
+          el.sourcePill.classList.add('calibrating');
+        } else if (state.sourceMode === 'imported') {
+          el.sourcePill.textContent = 'IMPORTED';
+          el.sourcePill.classList.add('imported');
+        } else {
+          el.sourcePill.textContent = 'DEMO CSI';
+        }
+      }
+
+      // ============================================================
+      // Fresnel-Zone Attenuation & CSI Frame Synthesis
+      // ============================================================
+      // Returns Fresnel perturbation weight for point p relative to link (a -> b)
+      function fresnelInfluence(p, a, b) {
+        const dx = (b.x - a.x) * ROOM_W_METERS;
+        const dy = (b.y - a.y) * ROOM_H_METERS;
+        const dLine = Math.hypot(dx, dy);
+        if (dLine < 0.01) return 0;
+
+        const d1 = Math.hypot((p.x - a.x) * ROOM_W_METERS, (p.y - a.y) * ROOM_H_METERS);
+        const d2 = Math.hypot((p.x - b.x) * ROOM_W_METERS, (p.y - b.y) * ROOM_H_METERS);
+        const excess = d1 + d2 - dLine; // path difference in meters
+
+        // Wavelength at 2.437 GHz (Ch 6) ≈ 0.123 m
+        const lambda = 0.123;
+        // Smooth envelope around the first few Fresnel zones
+        const env = Math.exp(-excess / 0.85);
+        // Alternating constructive/destructive interference ripples
+        const phase = Math.cos((2 * Math.PI * excess) / lambda);
+        return { env, phase, excess };
+      }
+
+      function stepPeople(dt) {
+        for (const p of state.people) {
+          p.breathPhase += dt * 2 * Math.PI * p.breathHz;
+
+          if (p.falling > 0) {
+            p.falling = Math.max(0, p.falling - dt * 0.55);
+          }
+
+          if (state.autoWalk) {
+            if (Math.hypot(p.vx, p.vy) < 0.015) {
+              const ang = Math.random() * Math.PI * 2;
+              p.vx = Math.cos(ang) * 0.08;
+              p.vy = Math.sin(ang) * 0.07;
+            }
+            // Gentle wander
+            p.vx += gaussianNoise() * dt * 0.025;
+            p.vy += gaussianNoise() * dt * 0.025;
+            const spd = Math.hypot(p.vx, p.vy);
+            const maxSpd = 0.14;
+            if (spd > maxSpd) { p.vx = (p.vx / spd) * maxSpd; p.vy = (p.vy / spd) * maxSpd; }
+
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.x < 0.16 || p.x > 0.84) { p.vx *= -1; p.x = clamp(p.x, 0.16, 0.84); }
+            if (p.y < 0.12 || p.y > 0.88) { p.vy *= -1; p.y = clamp(p.y, 0.12, 0.88); }
+            p.speed = Math.hypot(p.vx, p.vy);
+          } else {
+            p.speed *= 0.86;
+          }
+        }
+      }
+
+      // Hampel Outlier Rejection Filter across subcarriers (window radius = 2, nSigma = 3.0)
+      function applyHampelFilter(src, dst, outFlags) {
+        const half = 2;
+        const nSig = 3.0;
+        let rejected = 0;
+        const win = [];
+        for (let i = 0; i < src.length; i++) {
+          win.length = 0;
+          for (let j = Math.max(0, i - half); j <= Math.min(src.length - 1, i + half); j++) {
+            win.push(src[j]);
+          }
+          const med = median(win);
+          const absDevs = win.map(v => Math.abs(v - med));
+          const mad = median(absDevs) * 1.4826 + 1e-4;
+          if (Math.abs(src[i] - med) > nSig * mad) {
+            dst[i] = med;
+            outFlags[i] = 1;
+            rejected++;
+          } else {
+            dst[i] = src[i];
+            outFlags[i] = 0;
+          }
+        }
+        return rejected;
+      }
+
+      function computeCsiSample(nowMs) {
+        let totalStaticEnv = 0;
+        let totalMotionEnergy = 0;
+        let totalFallEnergy = 0;
+        let breathSum = 0;
+        let breathWeight = 0;
+
+        if (state.sourceMode === 'imported' && state.importedFrames.length > 0) {
+          const fr = state.importedFrames[state.importedIdx % state.importedFrames.length];
+          state.importedIdx++;
+          for (let k = 0; k < SUBCARRIERS; k++) {
+            if (fr.amp && fr.amp.length > 0) {
+              state.rawAmp[k] = fr.amp[k % fr.amp.length];
+            } else {
+              // RSSI-only imported file: distribute RSSI shift across baseline shape
+              const delta = (fr.rssi - (-45)) * 0.65;
+              state.rawAmp[k] = state.baselineAmp[k] + delta + gaussianNoise() * 0.4;
+            }
+          }
+          state.rssi = fr.rssi != null ? fr.rssi : -45;
+          totalMotionEnergy = fr.motion != null ? fr.motion : Math.abs(state.rssi + 45) * 0.08;
+        } else {
+          // Physics-inspired simulation across Tx -> Rx links
+          const baseNoise = 0.22 * state.noiseScale;
+          const perSubPerturb = new Float32Array(SUBCARRIERS);
+
+          for (const p of state.people) {
+            const chest = Math.sin(p.breathPhase); // -1..1
+            let pEnvMax = 0;
+            for (let r = 0; r < state.rxNodes.length; r++) {
+              const inf = fresnelInfluence(p, state.tx, state.rxNodes[r]);
+              if (inf.env > pEnvMax) pEnvMax = inf.env;
+
+              const breathAmp = 0.95 * inf.env * chest;
+              const motionAmp = p.speed * 18.0 * inf.env;
+              const fallAmp = p.falling * 4.8 * inf.env;
+
+              // Subcarrier frequency selectivity: each subcarrier sees a slightly different phase shift
+              for (let k = 0; k < SUBCARRIERS; k++) {
+                const subFreqFactor = 1.0 + (k - 28) * 0.008;
+                const scPhase = Math.sin(k * 0.31 * subFreqFactor + inf.excess * 14.0 + r * 1.1);
+                const bodyShadow = -2.4 * inf.env * (0.65 + 0.35 * scPhase);
+                const dynMotion = motionAmp * Math.sin(state.simTime * 7.5 + k * 0.38 + p.id * 2.3);
+                const dynFall = fallAmp * Math.sin(state.simTime * 19.0 + k * 0.55);
+                perSubPerturb[k] += (bodyShadow + breathAmp * (0.7 + 0.3 * scPhase) + dynMotion + dynFall) * 0.55;
+              }
+            }
+            totalStaticEnv += pEnvMax;
+            totalMotionEnergy += p.speed * 3.2 * pEnvMax;
+            totalFallEnergy += p.falling * 1.8;
+            breathSum += chest * pEnvMax;
+            breathWeight += pEnvMax;
+          }
+
+          // Compose raw subcarrier amplitudes with realistic noise + optional impulsive RF spikes
+          const spikeProb = state.spikePct / 100 / 8; // probability per subcarrier
+          let sumAmp = 0;
+          for (let k = 0; k < SUBCARRIERS; k++) {
+            let v = state.baselineAmp[k] + perSubPerturb[k] + gaussianNoise() * baseNoise;
+            if (Math.random() < spikeProb) {
+              v += (Math.random() > 0.5 ? 1 : -1) * (5.0 + Math.random() * 6.0);
+            }
+            state.rawAmp[k] = Math.max(1, v);
+            sumAmp += state.rawAmp[k];
+          }
+
+          const avgAmp = sumAmp / SUBCARRIERS;
+          state.rssi = -56.0 + avgAmp * 0.72 + gaussianNoise() * 0.25 * state.noiseScale;
+        }
+
+        // Apply Hampel filter (or bypass if toggled off)
+        if (state.useHampel) {
+          state.lastOutlierCount = applyHampelFilter(state.rawAmp, state.cleanAmp, state.outliers);
+        } else {
+          state.cleanAmp.set(state.rawAmp);
+          state.outliers.fill(0);
+          state.lastOutlierCount = 0;
+        }
+
+        // Compute normalized subcarrier delta (dB proxy) & Welford-style variance metric
+        const deltaRow = new Float32Array(SUBCARRIERS);
+        let sqSum = 0;
+        for (let k = 0; k < SUBCARRIERS; k++) {
+          const d = state.cleanAmp[k] - state.baselineAmp[k];
+          deltaRow[k] = d;
+          sqSum += d * d;
+        }
+        const rmsDelta = Math.sqrt(sqSum / SUBCARRIERS);
+        const instantVar = (rmsDelta * rmsDelta) * 0.045;
+
+        state.prevPhaseVar = state.phaseVar;
+        state.phaseVar = state.phaseVar * 0.58 + instantVar * 0.42;
+        state.phaseAccel = Math.abs(state.phaseVar - state.prevPhaseVar) * 14.0 + totalFallEnergy * 0.9;
+        state.motionPower = state.motionPower * 0.65 + (totalMotionEnergy + Math.max(0, rmsDelta - 0.8) * 0.14) * 0.35;
+
+        // Baseline calibration mode
+        if (state.calibrating) {
+          state.calSamples.push(state.phaseVar);
+          if (nowMs >= state.calEndTime) {
+            state.calibrating = false;
+            if (state.calSamples.length >= 5) {
+              const mean = state.calSamples.reduce((a, b) => a + b, 0) / state.calSamples.length;
+              const vSum = state.calSamples.reduce((a, b) => a + (b - mean) ** 2, 0);
+              const std = Math.sqrt(vSum / Math.max(1, state.calSamples.length - 1));
+              state.baselineMean = mean;
+              state.baselineStd = Math.max(0.004, std);
+              state.baselineAmp.set(state.cleanAmp);
+            }
+            updateSourcePill();
+            el.calTag.textContent = 'CAL: OK';
+            addLog('cal', 'CALIBRATE', `Baseline locked (μ=${state.baselineMean.toFixed(3)}, σ=${state.baselineStd.toFixed(3)})`);
+            toast('Ambient baseline calibration complete');
+          }
+        }
+
+        // Dynamic threshold
+        const threshold = state.baselineMean + state.kSigma * state.baselineStd;
+
+        // Push histories
+        state.waterfall.push(deltaRow);
+        if (state.waterfall.length > HISTORY_LEN) state.waterfall.shift();
+
+        state.varHistory.push({ v: state.phaseVar, th: threshold });
+        if (state.varHistory.length > HISTORY_LEN) state.varHistory.shift();
+
+        // Breathing signal extraction (low-pass smoothed chest ripple)
+        const breathRaw = breathWeight > 0.05 ? (breathSum / breathWeight) : (deltaRow[27] * 0.18);
+        const prevB = state.breathHistory.length ? state.breathHistory[state.breathHistory.length - 1] : 0;
+        const breathSmoothed = prevB * 0.72 + breathRaw * 0.28;
+        state.breathHistory.push(breathSmoothed);
+        if (state.breathHistory.length > HISTORY_LEN) state.breathHistory.shift();
+
+        // Zero-crossing BPM estimation over recent window when calm & present
+        if (state.breathHistory.length >= 40 && state.motionPower < 0.28 && state.phaseVar > threshold) {
+          const win = state.breathHistory.slice(-100);
+          let crossings = 0;
+          for (let i = 1; i < win.length; i++) {
+            if ((win[i - 1] <= 0 && win[i] > 0) || (win[i - 1] >= 0 && win[i] < 0)) {
+              crossings++;
+            }
+          }
+          const durationSec = win.length / state.sampleHz;
+          const estRpm = ((crossings / 2) / durationSec) * 60;
+          state.breathRpm = estRpm >= 6 && estRpm <= 32 ? Math.round(estRpm) : null;
+        } else {
+          state.breathRpm = null;
+        }
+
+        // Fall detection (phase acceleration + 3-frame debounce + 5s cooldown)
+        const fallTriggered = state.phaseAccel > 0.85 || totalFallEnergy > 0.55;
+        if (fallTriggered && nowMs > state.fallCooldownUntil) {
+          state.fallDebounce++;
+          if (state.fallDebounce >= FALL_DEBOUNCE_FRAMES) {
+            state.fallCooldownUntil = nowMs + FALL_COOLDOWN_MS;
+            state.fallFlashUntil = nowMs + 3200;
+            state.fallDebounce = 0;
+            addLog('fall', 'FALL ALERT', `High phase accel (${state.phaseAccel.toFixed(2)}) · 3-frame debounce`);
+            toast('Fall alert detected! (5s cooldown active)');
+          }
+        } else if (!fallTriggered) {
+          state.fallDebounce = 0;
+        }
+
+        // Presence verdict state machine
+        const prevVerdict = state.verdict;
+        if (nowMs < state.fallFlashUntil) {
+          state.verdict = 'fall';
+        } else if (state.phaseVar > threshold * 2.1 || state.motionPower > 0.22) {
+          state.verdict = 'motion';
+        } else if (state.phaseVar > threshold) {
+          state.verdict = 'static';
+        } else {
+          state.verdict = 'absent';
+        }
+
+        if (state.verdict !== prevVerdict && state.verdict !== 'fall') {
+          const map = {
+            absent: ['sys', 'ABSENT', 'Signal returned below threshold'],
+            static: ['static', 'PRESENT', 'Static occupancy / breathing detected'],
+            motion: ['motion', 'MOTION', `Active movement (power ${state.motionPower.toFixed(2)})`]
+          };
+          const [k, t, m] = map[state.verdict];
+          addLog(k, t, m);
+        }
+
+        // Heuristic multi-person estimate (adaptive energy proxy, capped)
+        if (state.verdict === 'absent') {
+          state.estPersons = 0;
+        } else if (state.sourceMode === 'imported') {
+          state.estPersons = Math.max(1, Math.min(5, Math.round(state.phaseVar / Math.max(0.05, threshold * 1.4))));
+        } else {
+          const energyEstimate = Math.round(totalStaticEnv * 1.15);
+          state.estPersons = Math.max(1, Math.min(6, energyEstimate || 1));
+        }
+
+        // Confidence heuristic from SNR above threshold
+        const snr = Math.abs(state.phaseVar - threshold) / Math.max(0.005, state.baselineStd);
+        state.confidence = Math.round(clamp(58 + snr * 9.5, 52, 97));
+
+        // Append periodic snapshot for export
+        if (state.sampleCount % 4 === 0) {
+          state.telemetryLog.push({
+            t: new Date().toISOString(),
+            verdict: state.verdict,
+            rssi: Number(state.rssi.toFixed(2)),
+            phaseVar: Number(state.phaseVar.toFixed(4)),
+            threshold: Number(threshold.toFixed(4)),
+            motionPower: Number(state.motionPower.toFixed(3)),
+            estPersons: state.estPersons,
+            breathRpm: state.breathRpm,
+            hampelRejected: state.lastOutlierCount
+          });
+          if (state.telemetryLog.length > 300) state.telemetryLog.shift();
+        }
+        state.sampleCount++;
+
+        updateKpis(threshold);
+      }
+
+      function updateKpis(threshold) {
+        const card = el.verdictCard;
+        card.className = `kpi-card verdict-card ${state.verdict}`;
+        const labels = {
+          absent: ['ABSENT', 'No disturbance above baseline'],
+          static: ['PRESENT', 'Static presence · breathing ripple'],
+          motion: ['MOTION', 'Active Fresnel zone disturbance'],
+          fall: ['FALL ALERT', 'Sudden phase-accel spike!']
+        };
+        el.verdictText.textContent = labels[state.verdict][0];
+        el.verdictSub.textContent = labels[state.verdict][1];
+
+        el.kpiRssi.innerHTML = `${state.rssi.toFixed(1)} <span style="font-size:11px;color:var(--text-muted)">dBm</span>`;
+        el.kpiVar.textContent = state.phaseVar.toFixed(3);
+        el.kpiThresh.textContent = `Threshold: ${threshold.toFixed(3)}`;
+        el.kpiMotion.textContent = state.motionPower.toFixed(2);
+        el.kpiAccel.textContent = `Phase accel: ${state.phaseAccel.toFixed(2)}`;
+        el.kpiPersons.textContent = String(state.estPersons);
+        el.kpiBreath.innerHTML = state.breathRpm != null
+          ? `${state.breathRpm} <span style="font-size:11px;color:var(--text-muted)">RPM</span>`
+          : `-- <span style="font-size:11px;color:var(--text-muted)">RPM</span>`;
+        el.kpiConf.textContent = `${state.confidence}%`;
+        el.kpiOutliers.textContent = `Hampel rej: ${state.lastOutlierCount}`;
+      }
+
+      // ============================================================
+      // Rendering: 1) Room RF Field & Fresnel Map
+      // ============================================================
+      function drawRoom() {
+        const { w, h, dpr } = resizeCanvas(el.roomCanvas);
+        const ctx = ctxRoom;
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = 26 * dpr;
+        const rx = pad, ry = pad, rw = w - pad * 2, rh = h - pad * 2;
+        const toX = nx => rx + nx * rw;
+        const toY = ny => ry + ny * rh;
+
+        // Floor fill & architectural grid
+        ctx.fillStyle = '#08101f';
+        ctx.fillRect(rx, ry, rw, rh);
+
+        ctx.strokeStyle = 'rgba(45, 68, 110, 0.28)';
+        ctx.lineWidth = 1 * dpr;
+        const cols = 12, rows = 9;
+        for (let i = 1; i < cols; i++) {
+          const x = rx + (rw * i) / cols;
+          ctx.beginPath(); ctx.moveTo(x, ry); ctx.lineTo(x, ry + rh); ctx.stroke();
+        }
+        for (let j = 1; j < rows; j++) {
+          const y = ry + (rh * j) / rows;
+          ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.stroke();
+        }
+
+        // RF disturbance heatmap around people (soft radial glow scaled by motion/presence)
+        if (state.showHeatmap) {
+          for (const p of state.people) {
+            const px = toX(p.x), py = toY(p.y);
+            const energy = clamp(0.45 + p.speed * 4.5 + p.falling * 0.9, 0.35, 1.3);
+            const rad = (72 + 28 * Math.sin(p.breathPhase) * 0.15 + p.speed * 220) * dpr;
+            const g = ctx.createRadialGradient(px, py, 4 * dpr, px, py, rad);
+            if (p.falling > 0.2) {
+              g.addColorStop(0, 'rgba(244, 63, 94, 0.48)');
+              g.addColorStop(0.55, 'rgba(244, 63, 94, 0.16)');
+              g.addColorStop(1, 'rgba(244, 63, 94, 0)');
+            } else if (p.speed > 0.03) {
+              g.addColorStop(0, `rgba(245, 158, 11, ${0.34 * energy})`);
+              g.addColorStop(0.55, 'rgba(34, 211, 238, 0.12)');
+              g.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            } else {
+              g.addColorStop(0, 'rgba(16, 185, 129, 0.32)');
+              g.addColorStop(0.55, 'rgba(34, 211, 238, 0.10)');
+              g.addColorStop(1, 'rgba(34, 211, 238, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(px, py, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Animated radio wave rings from Tx Router
+        if (state.showWaves) {
+          const txX = toX(state.tx.x), txY = toY(state.tx.y);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
+          const maxR = Math.hypot(rw, rh);
+          const count = 6;
+          for (let i = 0; i < count; i++) {
+            const frac = ((state.simTime * 0.22 + i / count) % 1);
+            const r = frac * maxR;
+            const alpha = (1 - frac) * 0.22;
+            ctx.strokeStyle = `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.4 * dpr;
+            ctx.beginPath();
+            ctx.arc(txX, txY, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Fresnel zones & Tx->Rx links
+        const txX = toX(state.tx.x), txY = toY(state.tx.y);
+        for (const node of state.rxNodes) {
+          const nx = toX(node.x), ny = toY(node.y);
+          let disturbed = 0;
+          for (const p of state.people) {
+            const inf = fresnelInfluence(p, state.tx, node);
+            disturbed = Math.max(disturbed, inf.env * (0.55 + p.speed * 4 + p.falling));
+          }
+
+          if (state.showFresnel) {
+            const cx = (txX + nx) / 2, cy = (txY + ny) / 2;
+            const dist = Math.hypot(nx - txX, ny - txY);
+            const angle = Math.atan2(ny - txY, nx - txX);
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, dist * 0.51, dist * 0.115, 0, 0, Math.PI * 2);
+            ctx.fillStyle = disturbed > 0.35
+              ? `rgba(245, 158, 11, ${(0.04 + disturbed * 0.09).toFixed(3)})`
+              : 'rgba(34, 211, 238, 0.035)';
+            ctx.fill();
+            ctx.strokeStyle = disturbed > 0.35
+              ? 'rgba(245, 158, 11, 0.38)'
+              : 'rgba(34, 211, 238, 0.16)';
+            ctx.lineWidth = 1 * dpr;
+            ctx.setLineDash([4 * dpr, 4 * dpr]);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Center LoS ray
+          ctx.strokeStyle = disturbed > 0.35
+            ? 'rgba(245, 158, 11, 0.58)'
+            : 'rgba(34, 211, 238, 0.25)';
+          ctx.lineWidth = 1.4 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(txX, txY);
+          ctx.lineTo(nx, ny);
+          ctx.stroke();
+        }
+
+        // Room boundary
+        ctx.strokeStyle = '#2c4166';
+        ctx.lineWidth = 2 * dpr;
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        // Draw dimension labels
+        ctx.fillStyle = '#5e7291';
+        ctx.font = `${10 * dpr}px ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('6.0 m', rx + rw / 2, ry - 9 * dpr);
+        ctx.save();
+        ctx.translate(rx - 10 * dpr, ry + rh / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('4.5 m', 0, 0);
+        ctx.restore();
+
+        // Draw Tx Router
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath(); ctx.arc(txX, txY, 9 * dpr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2 * dpr; ctx.stroke();
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = `600 ${10 * dpr}px Inter, sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText('Tx', txX + 12 * dpr, txY + 3 * dpr);
+
+        // Draw Rx ESP32 Nodes
+        for (const node of state.rxNodes) {
+          const nx = toX(node.x), ny = toY(node.y);
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath(); ctx.rect(nx - 7 * dpr, ny - 7 * dpr, 14 * dpr, 14 * dpr); ctx.fill();
+          ctx.strokeStyle = '#d1fae5'; ctx.lineWidth = 1.6 * dpr; ctx.stroke();
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = `600 ${9.5 * dpr}px ui-monospace, monospace`;
+          ctx.textAlign = 'right';
+          ctx.fillText(node.id, nx - 11 * dpr, ny + 3 * dpr);
+        }
+
+        // Draw People
+        for (const p of state.people) {
+          const px = toX(p.x), py = toY(p.y);
+          const breathPulse = 1 + 0.14 * Math.sin(p.breathPhase);
+
+          // Outer breathing ring
+          ctx.strokeStyle = p.falling > 0.2
+            ? 'rgba(244, 63, 94, 0.85)'
+            : p.speed > 0.03 ? 'rgba(245, 158, 11, 0.7)' : 'rgba(16, 185, 129, 0.65)';
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.arc(px, py, 16 * dpr * breathPulse, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Body core
+          ctx.fillStyle = p.falling > 0.2 ? '#f43f5e' : '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(px, py, 9.5 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#060a13';
+          ctx.lineWidth = 2 * dpr;
+          ctx.stroke();
+
+          // Label
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = `700 ${9.5 * dpr}px ui-monospace, monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText(`P${p.id}`, px, py + 3.2 * dpr);
+        }
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // Rendering: 2) CSI Subcarrier Waterfall
+      // ============================================================
+      function colorForDelta(d) {
+        const mag = clamp(Math.abs(d) / 3.8, 0, 1);
+        // Dark blue -> Cyan -> Emerald -> Amber -> Rose
+        if (mag < 0.35) {
+          const t = mag / 0.35;
+          return `rgb(${Math.round(8 + t * 14)}, ${Math.round(20 + t * 110)}, ${Math.round(45 + t * 115)})`;
+        } else if (mag < 0.7) {
+          const t = (mag - 0.35) / 0.35;
+          return `rgb(${Math.round(22 + t * 215)}, ${Math.round(130 + t * 28)}, ${Math.round(160 - t * 120)})`;
+        } else {
+          const t = (mag - 0.7) / 0.3;
+          return `rgb(${Math.round(237 + t * 7)}, ${Math.round(158 - t * 95)}, ${Math.round(40 + t * 54)})`;
+        }
+      }
+
+      function drawWaterfall() {
+        const { w, h, dpr } = resizeCanvas(el.waterfallCanvas);
+        const ctx = ctxWater;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#060c18';
+        ctx.fillRect(0, 0, w, h);
+
+        const hist = state.waterfall;
+        if (!hist.length) return;
+
+        const colW = w / HISTORY_LEN;
+        const rowH = h / SUBCARRIERS;
+
+        for (let t = 0; t < hist.length; t++) {
+          const frame = hist[t];
+          const x = w - (hist.length - t) * colW;
+          for (let k = 0; k < SUBCARRIERS; k++) {
+            ctx.fillStyle = colorForDelta(frame[k]);
+            ctx.fillRect(x, h - (k + 1) * rowH, colW + 0.8, rowH + 0.6);
+          }
+        }
+
+        // Axis ticks
+        ctx.fillStyle = 'rgba(230,237,247,0.75)';
+        ctx.font = `${9.5 * dpr}px ui-monospace, monospace`;
+        ctx.fillText('SC 55', 6 * dpr, 12 * dpr);
+        ctx.fillText('SC 0', 6 * dpr, h - 6 * dpr);
+        ctx.textAlign = 'right';
+        ctx.fillText('now →', w - 6 * dpr, h - 6 * dpr);
+        ctx.textAlign = 'left';
+      }
+
+      // ============================================================
+      // Rendering: 3) Subcarrier Amplitude Profile
+      // ============================================================
+      function drawProfile() {
+        const { w, h, dpr } = resizeCanvas(el.profileCanvas);
+        const ctx = ctxProf;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#060c18';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 32 * dpr, padR = 10 * dpr, padT = 12 * dpr, padB = 18 * dpr;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const minV = 6, maxV = 28;
+        const xOf = k => padL + (k / (SUBCARRIERS - 1)) * pw;
+        const yOf = v => padT + (1 - clamp((v - minV) / (maxV - minV), 0, 1)) * ph;
+
+        // Horizontal grid
+        ctx.strokeStyle = 'rgba(45,68,110,0.32)';
+        ctx.lineWidth = 1 * dpr;
+        ctx.font = `${9 * dpr}px ui-monospace, monospace`;
+        ctx.fillStyle = '#5e7291';
+        for (const v of [10, 15, 20, 25]) {
+          const y = yOf(v);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.fillText(String(v), 6 * dpr, y + 3 * dpr);
+        }
+
+        // Baseline (dashed)
+        ctx.save();
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = 'rgba(148,163,184,0.6)';
+        ctx.lineWidth = 1.3 * dpr;
+        ctx.beginPath();
+        for (let k = 0; k < SUBCARRIERS; k++) {
+          const x = xOf(k), y = yOf(state.baselineAmp[k]);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Current cleaned amplitude
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2 * dpr;
+        ctx.beginPath();
+        for (let k = 0; k < SUBCARRIERS; k++) {
+          const x = xOf(k), y = yOf(state.cleanAmp[k]);
+          if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Rejected Hampel outliers (show raw dot + tiny stem)
+        for (let k = 0; k < SUBCARRIERS; k++) {
+          if (!state.outliers[k]) continue;
+          const x = xOf(k);
+          const yRaw = yOf(state.rawAmp[k]);
+          const yClean = yOf(state.cleanAmp[k]);
+          ctx.strokeStyle = 'rgba(244,63,94,0.6)';
+          ctx.lineWidth = 1 * dpr;
+          ctx.beginPath(); ctx.moveTo(x, yClean); ctx.lineTo(x, yRaw); ctx.stroke();
+
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath(); ctx.arc(x, yRaw, 3 * dpr, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // ============================================================
+      // Rendering: 4) Phase Variance & Breathing Wave
+      // ============================================================
+      function drawWaves() {
+        const { w, h, dpr } = resizeCanvas(el.waveCanvas);
+        const ctx = ctxWave;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#060c18';
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 32 * dpr, padR = 10 * dpr, padT = 12 * dpr, padB = 14 * dpr;
+        const pw = w - padL - padR, ph = h - padT - padB;
+
+        const vh = state.varHistory;
+        const bh = state.breathHistory;
+        if (vh.length < 2) return;
+
+        let maxVar = 0.25;
+        for (const p of vh) {
+          if (p.v > maxVar) maxVar = p.v;
+          if (p.th * 1.25 > maxVar) maxVar = p.th * 1.25;
+        }
+
+        // Top half: Phase variance & threshold
+        const topH = ph * 0.56;
+        const yVar = v => padT + (1 - clamp(v / maxVar, 0, 1)) * topH;
+
+        ctx.strokeStyle = 'rgba(45,68,110,0.35)';
+        ctx.lineWidth = 1 * dpr;
+        ctx.beginPath(); ctx.moveTo(padL, padT + topH); ctx.lineTo(w - padR, padT + topH); ctx.stroke();
+
+        // Threshold dashed line
+        ctx.save();
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = 'rgba(244,63,94,0.75)';
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath();
+        for (let i = 0; i < vh.length; i++) {
+          const x = padL + (i / (HISTORY_LEN - 1)) * pw;
+          const y = yVar(vh[i].th);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Variance curve
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.9 * dpr;
+        ctx.beginPath();
+        for (let i = 0; i < vh.length; i++) {
+          const x = padL + (i / (HISTORY_LEN - 1)) * pw;
+          const y = yVar(vh[i].v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Bottom lane: Breathing band wave (0.1–0.5 Hz)
+        const bMid = padT + topH + (ph - topH) * 0.55;
+        const bAmp = (ph - topH) * 0.38;
+        ctx.strokeStyle = 'rgba(16,185,129,0.22)';
+        ctx.lineWidth = 1 * dpr;
+        ctx.beginPath(); ctx.moveTo(padL, bMid); ctx.lineTo(w - padR, bMid); ctx.stroke();
+
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.8 * dpr;
+        ctx.beginPath();
+        for (let i = 0; i < bh.length; i++) {
+          const x = padL + (i / (HISTORY_LEN - 1)) * pw;
+          const y = bMid - clamp(bh[i], -1.2, 1.2) * bAmp;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Labels
+        ctx.fillStyle = '#5e7291';
+        ctx.font = `${9 * dpr}px ui-monospace, monospace`;
+        ctx.fillText('σ²', 8 * dpr, padT + 10 * dpr);
+        ctx.fillText('BR', 8 * dpr, bMid + 3 * dpr);
+      }
+
+      // ============================================================
+      // Main Animation Loop
+      // ============================================================
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - state.lastFrameTime) / 1000));
+        state.lastFrameTime = now;
+
+        const instFps = 1 / dt;
+        state.fpsSmooth = state.fpsSmooth * 0.9 + instFps * 0.1;
+
+        if (state.running) {
+          state.simTime += dt;
+          stepPeople(dt);
+
+          const intervalMs = 1000 / state.sampleHz;
+          if (now - state.lastSampleTime >= intervalMs) {
+            state.lastSampleTime = now;
+            computeCsiSample(now);
+          }
+        }
+
+        drawRoom();
+        drawWaterfall();
+        drawProfile();
+        drawWaves();
+
+        if (state.sampleCount % 8 === 0) {
+          el.fpsReadout.textContent = `${Math.round(state.fpsSmooth)} FPS · ${state.sampleHz} Hz CSI`;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // ============================================================
+      // Canvas Pointer Interaction (Drag People / Rx Nodes, Click to Add)
+      // ============================================================
+      function pointerToNorm(evt) {
+        const rect = el.roomCanvas.getBoundingClientRect();
+        const pad = 26;
+        const rw = rect.width - pad * 2;
+        const rh = rect.height - pad * 2;
+        const nx = (evt.clientX - rect.left - pad) / rw;
+        const ny = (evt.clientY - rect.top - pad) / rh;
+        return { nx, ny };
+      }
+
+      function findHit(nx, ny) {
+        for (let i = state.people.length - 1; i >= 0; i--) {
+          const p = state.people[i];
+          if (Math.hypot(nx - p.x, ny - p.y) < 0.055) return { type: 'person', obj: p };
+        }
+        for (const n of state.rxNodes) {
+          if (Math.hypot(nx - n.x, ny - n.y) < 0.055) return { type: 'rx', obj: n };
+        }
+        return null;
+      }
+
+      el.roomCanvas.addEventListener('pointerdown', (e) => {
+        const { nx, ny } = pointerToNorm(e);
+        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+        const hit = findHit(nx, ny);
+        if (hit) {
+          state.dragTarget = hit;
+          el.roomCanvas.setPointerCapture(e.pointerId);
+        } else {
+          // Click empty floor to add a person
+          if (state.people.length < 8) {
+            state.people.push(createPerson(nx, ny, 0, 0, 0.25));
+            addLog('static', 'ROOM', `Added person P${state.nextPersonId - 1} at (${(nx * ROOM_W_METERS).toFixed(1)}m, ${(ny * ROOM_H_METERS).toFixed(1)}m)`);
+          } else {
+            toast('Maximum 8 virtual people in room');
+          }
+        }
+      });
+
+      el.roomCanvas.addEventListener('pointermove', (e) => {
+        if (!state.dragTarget) return;
+        const { nx, ny } = pointerToNorm(e);
+        const obj = state.dragTarget.obj;
+        const oldX = obj.x, oldY = obj.y;
+        obj.x = clamp(nx, 0.05, 0.95);
+        obj.y = clamp(ny, 0.08, 0.92);
+        if (state.dragTarget.type === 'person') {
+          obj.speed = clamp(Math.hypot(obj.x - oldX, obj.y - oldY) * 14, 0, 0.28);
+        }
+      });
+
+      el.roomCanvas.addEventListener('pointerup', () => { state.dragTarget = null; });
+      el.roomCanvas.addEventListener('dblclick', (e) => {
+        const { nx, ny } = pointerToNorm(e);
+        const hit = findHit(nx, ny);
+        if (hit && hit.type === 'person') {
+          state.people = state.people.filter(p => p.id !== hit.obj.id);
+          addLog('sys', 'ROOM', `Removed person P${hit.obj.id}`);
+        }
+      });
+
+      // ============================================================
+      // Controls & Event Wiring
+      // ============================================================
+      el.scenarioSelect.addEventListener('change', (e) => applyScenario(e.target.value));
+
+      el.playPauseBtn.addEventListener('click', () => {
+        state.running = !state.running;
+        el.playPauseBtn.textContent = state.running ? 'Pause' : 'Resume';
+        el.playPauseBtn.classList.toggle('primary', state.running);
+      });
+
+      el.calibrateBtn.addEventListener('click', () => {
+        state.calibrating = true;
+        state.calEndTime = performance.now() + CALIBRATE_MS;
+        state.calSamples = [];
+        el.calTag.textContent = 'CAL: RUN';
+        updateSourcePill();
+        addLog('cal', 'CALIBRATE', 'Sampling ambient room noise for 3s...');
+        toast('Calibrating baseline (3s)... keep room empty for best threshold.');
+      });
+
+      el.addPersonBtn.addEventListener('click', () => {
+        if (state.people.length >= 8) { toast('Maximum 8 virtual people'); return; }
+        const x = 0.28 + Math.random() * 0.44;
+        const y = 0.2 + Math.random() * 0.6;
+        state.people.push(createPerson(x, y, 0.05, 0.03, 0.24));
+        addLog('static', 'ROOM', `Added person P${state.nextPersonId - 1}`);
+      });
+
+      el.toggleWalkBtn.addEventListener('click', () => {
+        state.autoWalk = !state.autoWalk;
+        el.toggleWalkBtn.textContent = `Auto-Walk: ${state.autoWalk ? 'On' : 'Off'}`;
+        el.toggleWalkBtn.classList.toggle('active', state.autoWalk);
+      });
+
+      el.triggerFallBtn.addEventListener('click', () => {
+        if (state.people.length === 0) {
+          state.people.push(createPerson(0.5, 0.5, 0, 0, 0.26));
+        }
+        state.people[0].falling = 1.0;
+        state.fallCooldownUntil = 0;
+        addLog('fall', 'TEST', 'Manual fall impulse injected');
+      });
+
+      el.clearPeopleBtn.addEventListener('click', () => {
+        state.people = [];
+        el.scenarioSelect.value = 'empty';
+        addLog('sys', 'ROOM', 'Cleared all people from room');
+      });
+
+      el.clearLogBtn.addEventListener('click', () => {
+        state.events = [];
+        renderLog();
+      });
+
+      // Sliders & toggles
+      el.threshSlider.addEventListener('input', (e) => {
+        state.kSigma = parseFloat(e.target.value);
+        el.threshVal.textContent = `${state.kSigma.toFixed(1)}σ`;
+      });
+      el.noiseSlider.addEventListener('input', (e) => {
+        state.noiseScale = parseFloat(e.target.value);
+        el.noiseVal.textContent = `${state.noiseScale.toFixed(1)}×`;
+      });
+      el.spikeSlider.addEventListener('input', (e) => {
+        state.spikePct = parseInt(e.target.value, 10);
+        el.spikeVal.textContent = `${state.spikePct}%`;
+      });
+      el.speedSlider.addEventListener('input', (e) => {
+        state.sampleHz = parseInt(e.target.value, 10);
+        el.speedVal.textContent = `${state.sampleHz} Hz`;
+      });
+
+      function bindToggle(checkbox, prop) {
+        checkbox.addEventListener('change', () => {
+          state[prop] = checkbox.checked;
+          checkbox.closest('.toggle-chip').classList.toggle('on', checkbox.checked);
+        });
+      }
+      bindToggle(el.hampelToggle, 'useHampel');
+      bindToggle(el.fresnelToggle, 'showFresnel');
+      bindToggle(el.heatmapToggle, 'showHeatmap');
+      bindToggle(el.wavesToggle, 'showWaves');
+
+      // Import CSV / JSON real or recorded Wi-Fi logs
+      el.importFile.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          let frames = [];
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.frames || parsed.data || [parsed]);
+            frames = arr.map(row => ({
+              rssi: Number(row.rssi ?? row.RSSI ?? -45),
+              motion: row.motion ?? row.motionPower ?? null,
+              amp: Array.isArray(row.amp ?? row.amplitude ?? row.csi)
+                ? (row.amp ?? row.amplitude ?? row.csi).map(Number)
+                : null
+            })).filter(f => Number.isFinite(f.rssi));
+          } else {
+            // CSV: look for rssi / amplitude columns
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error('CSV needs a header and data rows');
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            const rssiIdx = headers.findIndex(h => h.includes('rssi'));
+            const ampCols = headers.map((h, i) => (h.startsWith('sc') || h.startsWith('amp') || h.startsWith('sub')) ? i : -1).filter(i => i >= 0);
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(',').map(Number);
+              const rssi = rssiIdx >= 0 && Number.isFinite(cols[rssiIdx]) ? cols[rssiIdx] : -45;
+              const amp = ampCols.length > 0 ? ampCols.map(c => Number.isFinite(cols[c]) ? cols[c] : 15) : null;
+              frames.push({ rssi, amp, motion: null });
+            }
+          }
+          if (frames.length === 0) throw new Error('No valid RSSI/CSI frames found');
+          state.importedFrames = frames;
+          state.importedIdx = 0;
+          state.sourceMode = 'imported';
+          state.importedName = file.name;
+          updateSourcePill();
+          addLog('sys', 'IMPORT', `Loaded ${frames.length} frames from ${file.name}`);
+          toast(`Imported ${frames.length} frames from ${file.name}`);
+        } catch (err) {
+          toast(`Import failed: ${err.message}`);
+          addLog('fall', 'ERROR', `Import failed: ${err.message}`);
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // Export telemetry snapshot JSON
+      el.exportBtn.addEventListener('click', () => {
+        const payload = {
+          app: 'WaveSense Observatory',
+          exportedAt: new Date().toISOString(),
+          sourceMode: state.sourceMode,
+          scenario: state.scenario,
+          calibration: {
+            baselineMean: state.baselineMean,
+            baselineStd: state.baselineStd,
+            kSigma: state.kSigma
+          },
+          samples: state.telemetryLog
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wavesense-telemetry-${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('Exported telemetry JSON');
+      });
+
+      // Keyboard shortcuts: Space pause/resume
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          el.playPauseBtn.click();
+        }
+      });
+
+      // ============================================================
+      // Boot
+      // ============================================================
+      applyScenario('single');
+      addLog('cal', 'READY', 'Baseline loaded · Welford + Hampel active');
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
