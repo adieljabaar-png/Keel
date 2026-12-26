@@ -86,37 +86,68 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-navy-950/95 border-b border-white/10 sticky top-0 z-50 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-aero-blue to-aero-teal flex items-center justify-center shadow-lg shadow-aero-blue/25">
-                    <i class="fa-solid fa-plane-departure text-navy-950 text-lg"></i>
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-aero-blue to-aero-teal flex items-center justify-center shadow-lg shadow-aero-blue/25">
+                    <i class="fa-solid fa-plane-departure text-navy-950 text-base sm:text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="text-white font-bold text-lg tracking-tight leading-none flex items-center gap-1.5">
-                        AeroMind <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-aero-teal/15 text-aero-teal border border-aero-teal/30">AI</span>
+                    <h1 class="text-white font-bold text-base sm:text-lg tracking-tight leading-none flex items-center gap-1.5">
+                        AeroMind <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-aero-teal/15 text-aero-teal border border-aero-teal/30">AI</span>
                     </h1>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">Smart Fare Intelligence & Multi-City Planner</p>
+                    <p class="text-[11px] text-slate-400 hidden lg:block">Flights • Hotels & Lodges • Visas</p>
                 </div>
             </div>
 
-            <!-- Right Controls: Currency Toggle & Disclaimer Pill -->
-            <div class="flex items-center gap-2 sm:gap-4">
-                <div class="hidden md:flex items-center gap-1.5 text-xs text-slate-300 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-                    <i class="fa-solid fa-circle-info text-aero-teal"></i>
-                    <span>AI-estimated fares for planning</span>
-                </div>
+            <!-- 3-Page Navigation Tabs (Desktop) -->
+            <nav class="hidden md:flex items-center bg-navy-800/80 p-1 rounded-2xl border border-white/10" role="tablist" aria-label="Main navigation">
+                <button type="button" data-page="flights" class="nav-page-btn px-4 py-1.5 rounded-xl text-xs font-bold transition bg-aero-blue text-white shadow flex items-center gap-2">
+                    <i class="fa-solid fa-plane"></i> Flights
+                </button>
+                <button type="button" data-page="hotels" class="nav-page-btn px-4 py-1.5 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-hotel"></i> Hotels & Lodges
+                </button>
+                <button type="button" data-page="visas" class="nav-page-btn px-4 py-1.5 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-passport"></i> Visas
+                </button>
+            </nav>
 
+            <!-- Right Controls: Currency Toggle & My Bookings -->
+            <div class="flex items-center gap-2 sm:gap-3">
                 <div class="flex items-center bg-navy-800 p-1 rounded-xl border border-white/10" role="group" aria-label="Currency selector">
-                    <button type="button" data-currency="USD" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition bg-aero-blue text-white shadow">USD</button>
-                    <button type="button" data-currency="ZAR" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition text-slate-300 hover:text-white">ZAR</button>
-                    <button type="button" data-currency="EUR" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition text-slate-300 hover:text-white">EUR</button>
-                    <button type="button" data-currency="GBP" class="currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition text-slate-300 hover:text-white">GBP</button>
+                    <button type="button" data-currency="USD" class="currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition bg-aero-blue text-white shadow">USD</button>
+                    <button type="button" data-currency="ZAR" class="currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition text-slate-300 hover:text-white">ZAR</button>
+                    <button type="button" data-currency="EUR" class="currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition text-slate-300 hover:text-white">EUR</button>
+                    <button type="button" data-currency="GBP" class="currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition text-slate-300 hover:text-white">GBP</button>
                 </div>
+
+                <button type="button" id="open-bookings-btn" class="relative px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-suitcase-rolling text-aero-teal"></i>
+                    <span class="hidden sm:inline">My Bookings</span>
+                    <span id="bookings-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-aero-teal text-navy-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
+                </button>
             </div>
+        </div>
+
+        <!-- Mobile 3-Page Navigation Bar -->
+        <div class="md:hidden border-t border-white/10 px-3 py-2 flex items-center justify-center gap-1.5 bg-navy-900">
+            <button type="button" data-page="flights" class="nav-page-btn flex-1 py-2 rounded-xl text-[11px] font-bold transition bg-aero-blue text-white shadow flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plane"></i> Flights
+            </button>
+            <button type="button" data-page="hotels" class="nav-page-btn flex-1 py-2 rounded-xl text-[11px] font-bold transition text-slate-300 hover:text-white flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-hotel"></i> Hotels
+            </button>
+            <button type="button" data-page="visas" class="nav-page-btn flex-1 py-2 rounded-xl text-[11px] font-bold transition text-slate-300 hover:text-white flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-passport"></i> Visas
+            </button>
         </div>
     </header>
 
+    <!-- ============================================================ -->
+    <!-- PAGE 1: FLIGHTS                                              -->
+    <!-- ============================================================ -->
+    <div id="page-flights" class="page-view flex-1 flex flex-col">
     <!-- Hero & Search Form Section -->
     <section class="hero-gradient relative pt-8 pb-16 sm:pt-12 sm:pb-24 px-4 sm:px-6 lg:px-8">
         <!-- Decorative SVG Flight Arc -->
@@ -484,6 +515,322 @@
             </div>
         </div>
     </main>
+    </div><!-- END PAGE 1: FLIGHTS -->
+
+    <!-- ============================================================ -->
+    <!-- PAGE 2: HOTELS & LODGES                                      -->
+    <!-- ============================================================ -->
+    <div id="page-hotels" class="page-view hidden flex-1 flex flex-col">
+        <section class="hero-gradient relative pt-8 pb-14 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-aero-teal text-xs font-medium border border-white/10 mb-3">
+                            <i class="fa-solid fa-bed"></i> Synced from Your Flight Itinerary
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Hotels & <span class="text-transparent bg-clip-text bg-gradient-to-r from-aero-blue to-aero-teal">Lodges</span></h2>
+                        <p class="mt-2 text-slate-300 text-sm max-w-2xl">Explore AI-curated luxury hotels, boutique lodges, eco/safari stays, and resorts across your destination and multi-city stopovers.</p>
+                    </div>
+                    <button type="button" id="refresh-hotels-ai-btn" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-aero-blue to-aero-teal text-navy-950 font-bold text-xs sm:text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> AI Refresh Recommendations
+                    </button>
+                </div>
+
+                <!-- City Leg Sub-Tabs -->
+                <div id="hotel-city-tabs" class="flex flex-wrap items-center gap-2">
+                    <!-- Dynamic city leg tabs -->
+                </div>
+            </div>
+        </section>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-20 space-y-6 relative z-20">
+            <!-- Filter & Search Controls Card -->
+            <div class="glass-card rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Property Type</label>
+                    <select id="hotel-type-filter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue">
+                        <option value="all">All Types</option>
+                        <option value="Luxury Hotel">Luxury Hotel</option>
+                        <option value="Boutique Lodge">Boutique Lodge</option>
+                        <option value="Safari/Eco Lodge">Safari/Eco Lodge</option>
+                        <option value="Resort">Resort</option>
+                        <option value="Budget Stay">Budget Stay</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Check-in</label>
+                    <input type="date" id="hotel-checkin" value="2027-03-16" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Check-out</label>
+                    <input type="date" id="hotel-checkout" value="2027-03-21" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue" />
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Guests</label>
+                    <select id="hotel-guests" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue">
+                        <option value="1">1 Guest</option>
+                        <option value="2">2 Guests</option>
+                        <option value="3">3 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="5">5 Guests</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Sort By</label>
+                    <select id="hotel-sort" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue">
+                        <option value="value">AI Best Value</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="rating-desc">Rating: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- AI Best Stay Window & Neighborhood Insight Card -->
+            <div id="hotel-ai-insight" class="bg-navy-950 text-white rounded-3xl p-6 border border-white/10 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-2xl bg-aero-teal/15 text-aero-teal flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-sparkles text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-aero-teal mb-1">AI Best Stay Window & Neighborhood</p>
+                        <h3 id="hotel-insight-title" class="text-lg font-bold">Best Neighborhood: Shinjuku & Ginza, Tokyo</h3>
+                        <p id="hotel-insight-text" class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">Book mid-week check-ins for 12–18% lower nightly rates. Shinjuku offers fast airport transit, while Ginza is ideal for luxury boutique stays.</p>
+                    </div>
+                </div>
+                <span id="hotel-nights-badge" class="px-4 py-2 rounded-2xl bg-white/10 text-aero-glow text-xs font-bold border border-white/10 shrink-0 self-start md:self-center">5 Nights • 1 Guest</span>
+            </div>
+
+            <!-- Hotels Loading -->
+            <div id="hotels-loading" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center">
+                <i class="fa-solid fa-hotel text-3xl text-aero-blue fa-bounce mb-3"></i>
+                <p class="font-bold text-navy-900">AI is curating the best hotels & lodges...</p>
+                <p class="text-xs text-slate-500 mt-1">Comparing neighborhoods, amenities, and seasonal nightly rates.</p>
+            </div>
+
+            <!-- Hotel Cards Grid -->
+            <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamic hotel cards -->
+            </div>
+        </main>
+    </div><!-- END PAGE 2: HOTELS & LODGES -->
+
+    <!-- ============================================================ -->
+    <!-- PAGE 3: VISAS                                                -->
+    <!-- ============================================================ -->
+    <div id="page-visas" class="page-view hidden flex-1 flex flex-col">
+        <section class="hero-gradient relative pt-8 pb-14 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto relative z-10">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-aero-teal text-xs font-medium border border-white/10 mb-3">
+                            <i class="fa-solid fa-passport"></i> Route-Aware Visa Checker & Application Wizard
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Visa <span class="text-transparent bg-clip-text bg-gradient-to-r from-aero-blue to-aero-teal">Requirements & Booking</span></h2>
+                        <p class="mt-2 text-slate-300 text-sm max-w-2xl">We automatically detect every country on your itinerary—including multi-city diversions—and estimate visa requirements, fees, and document checklists.</p>
+                    </div>
+
+                    <!-- Passport / Citizenship Selector -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div>
+                            <label for="passport-country-select" class="block text-[10px] font-bold uppercase tracking-wider text-aero-teal mb-1">Your Passport / Citizenship</label>
+                            <select id="passport-country-select" class="px-3.5 py-2 rounded-xl bg-navy-900 text-white border border-white/20 text-sm font-semibold outline-none focus:border-aero-teal">
+                                <option value="South Africa" selected>South Africa 🇿🇦</option>
+                                <option value="United Kingdom">United Kingdom 🇬🇧</option>
+                                <option value="United States">United States 🇺🇸</option>
+                                <option value="Germany">Germany 🇩🇪</option>
+                                <option value="France">France 🇫🇷</option>
+                                <option value="Australia">Australia 🇦🇺</option>
+                                <option value="India">India 🇮🇳</option>
+                                <option value="Nigeria">Nigeria 🇳🇬</option>
+                                <option value="Kenya">Kenya 🇰🇪</option>
+                                <option value="Brazil">Brazil 🇧🇷</option>
+                            </select>
+                        </div>
+                        <button type="button" id="analyze-visas-btn" class="px-5 py-2.5 sm:mt-4 rounded-xl bg-gradient-to-r from-aero-blue to-aero-teal text-navy-950 font-bold text-xs shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-sparkles"></i> Check Requirements
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-20 space-y-6 relative z-20">
+            <!-- Visas Loading -->
+            <div id="visas-loading" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center">
+                <i class="fa-solid fa-passport text-3xl text-aero-teal fa-pulse mb-3"></i>
+                <p class="font-bold text-navy-900">AI is checking entry rules & transit visas...</p>
+                <p class="text-xs text-slate-500 mt-1">Analyzing every country on your itinerary for your passport.</p>
+            </div>
+
+            <!-- Visa Cards Grid -->
+            <div id="visas-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Dynamic visa cards -->
+            </div>
+
+            <!-- Visa Disclaimer -->
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+                <p><strong>Important Disclaimer:</strong> Visa requirements, processing times, validity periods, and government/service fees displayed in AeroMind AI are AI-estimated guidance only. Always verify official entry rules with the relevant embassy, consulate, or authorized visa application center before booking or traveling.</p>
+            </div>
+        </main>
+    </div><!-- END PAGE 3: VISAS -->
+
+    <!-- ============================================================ -->
+    <!-- SLIDE-OVER DRAWER: MY BOOKINGS                               -->
+    <!-- ============================================================ -->
+    <div id="bookings-drawer-overlay" class="hidden fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-[60] transition-opacity"></div>
+    <aside id="bookings-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-[70] transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-navy-950 text-white p-5 flex items-center justify-between border-b border-white/10">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-aero-teal/15 text-aero-teal flex items-center justify-center">
+                    <i class="fa-solid fa-suitcase-rolling"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base leading-none">My Bookings</h3>
+                    <p class="text-[11px] text-slate-400 mt-1">Saved flights, stays & visa applications</p>
+                </div>
+            </div>
+            <button type="button" id="close-bookings-btn" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <div id="bookings-drawer-content" class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- Dynamic saved items -->
+        </div>
+
+        <div class="p-5 border-t border-slate-200 bg-slate-50">
+            <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Estimated Trip Total</span>
+                <span id="bookings-total-price" class="text-xl font-extrabold text-navy-900">$0</span>
+            </div>
+            <p class="text-[11px] text-slate-400">All amounts dynamically converted to your selected currency.</p>
+        </div>
+    </aside>
+
+    <!-- ============================================================ -->
+    <!-- MODAL: HOTEL / LODGE BOOKING                                 -->
+    <!-- ============================================================ -->
+    <div id="hotel-modal" class="hidden fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-slide-up">
+            <div class="bg-navy-950 text-white p-5 flex items-center justify-between rounded-t-3xl">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-aero-teal">Confirm Hotel / Lodge Stay</p>
+                    <h3 id="hm-name" class="text-lg font-bold">Property Name</h3>
+                </div>
+                <button type="button" id="hm-close" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="hotel-booking-form" class="p-5 sm:p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Guest Full Name</label>
+                        <input id="hm-guest-name" type="text" required placeholder="e.g., Thabo Mokoena" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Email Address</label>
+                        <input id="hm-guest-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Room Type</label>
+                    <select id="hm-room-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue">
+                        <option value="Standard Suite" data-mult="1">Standard Suite (Included)</option>
+                        <option value="Deluxe King / Twin" data-mult="1.2">Deluxe King / Twin (+20%)</option>
+                        <option value="Executive Lodge / Panorama View" data-mult="1.45">Executive Lodge / Panorama View (+45%)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Special Requests</label>
+                    <textarea id="hm-requests" rows="2" placeholder="Late check-in, airport shuttle, dietary needs..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue"></textarea>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-sm">
+                    <div class="flex justify-between text-slate-600"><span id="hm-calc-label">Base stay</span><span id="hm-subtotal">$0</span></div>
+                    <div class="flex justify-between text-slate-600"><span>Estimated taxes & fees (10%)</span><span id="hm-taxes">$0</span></div>
+                    <div class="flex justify-between font-extrabold text-navy-900 text-base pt-2 border-t border-slate-200"><span>Total Estimated</span><span id="hm-total">$0</span></div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-navy-900 to-aero-blue text-white font-bold text-sm shadow-lg hover:opacity-95 transition">
+                    Confirm & Save Stay to My Bookings
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL: VISA APPLICATION WIZARD                               -->
+    <!-- ============================================================ -->
+    <div id="visa-modal" class="hidden fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-slide-up">
+            <div class="bg-navy-950 text-white p-5 flex items-center justify-between rounded-t-3xl">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-aero-teal">Visa Application Wizard</p>
+                    <h3 id="vm-country" class="text-lg font-bold">Country Name</h3>
+                </div>
+                <button type="button" id="vm-close" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="visa-booking-form" class="p-5 sm:p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Applicant Full Name</label>
+                        <input id="vm-name" type="text" required placeholder="As shown on passport" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Travel Purpose</label>
+                        <select id="vm-purpose" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue">
+                            <option value="Tourism">Tourism</option>
+                            <option value="Business">Business</option>
+                            <option value="Transit / Stopover">Transit / Stopover</option>
+                            <option value="Family Visit">Family Visit</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Passport Number</label>
+                        <input id="vm-passport" type="text" required placeholder="e.g., M00123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Passport Expiry Date</label>
+                        <input id="vm-expiry" type="date" required value="2031-08-15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Biometrics / Submission Date</label>
+                        <input id="vm-appt-date" type="date" required value="2027-01-20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Preferred Time Slot</label>
+                        <select id="vm-appt-time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-aero-blue">
+                            <option value="09:00 AM">09:00 AM</option>
+                            <option value="11:30 AM">11:30 AM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Document Readiness Checklist</label>
+                    <div id="vm-checklist" class="space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-700">
+                        <!-- Dynamic checkboxes -->
+                    </div>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Visa Fee (Gov + Service)</p>
+                        <p class="text-[11px] text-slate-400">AI-estimated per applicant</p>
+                    </div>
+                    <span id="vm-total-fee" class="text-xl font-extrabold text-navy-900">$0</span>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-navy-900 to-aero-teal text-white font-bold text-sm shadow-lg hover:opacity-95 transition">
+                    Submit Application & Save to My Bookings
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-navy-950 text-slate-400 py-6 px-4 text-center text-xs border-t border-white/10 mt-auto">
@@ -506,6 +853,7 @@
         };
 
         let appState = {
+            currentPage: 'flights',
             tripType: 'round-trip',
             currency: 'USD',
             sortBy: 'cheapest',
@@ -518,16 +866,39 @@
             flights: [],
             aiData: null,
             priceAlerts: new Set(),
-            lastSearch: null
+            lastSearch: null,
+            // Hotels state
+            activeHotelCity: 'Tokyo (HND)',
+            hotelsByCity: {},
+            hotelInsightsByCity: {},
+            selectedHotelForModal: null,
+            // Visas state
+            passportCountry: 'South Africa',
+            visasData: [],
+            selectedVisaForModal: null,
+            // Saved Bookings
+            savedBookings: []
         };
 
-        // ============================================================
-        // Helper Utilities
-        // ============================================================
-        function formatPrice(usdAmount) {
-            const cfg = CURRENCY_RATES[appState.currency] || CURRENCY_RATES.USD;
-            const converted = Math.round(usdAmount * cfg.rate);
-            return `${cfg.symbol}${converted.toLocaleString()}`;
+        const AIRPORT_COUNTRY_MAP = {
+            CPT: 'South Africa', JNB: 'South Africa', DUR: 'South Africa',
+            HND: 'Japan', NRT: 'Japan',
+            DXB: 'United Arab Emirates',
+            DOH: 'Qatar',
+            IST: 'Turkey',
+            LHR: 'United Kingdom', LGW: 'United Kingdom',
+            CDG: 'France',
+            AMS: 'Netherlands',
+            FRA: 'Germany',
+            JFK: 'United States', LAX: 'United States', MIA: 'United States',
+            SIN: 'Singapore', BKK: 'Thailand', HKG: 'Hong Kong',
+            SYD: 'Australia', LIS: 'Portugal', FCO: 'Italy', MAD: 'Spain',
+            CAI: 'Egypt', NBO: 'Kenya'
+        };
+
+        function getCountryFromCity(cityStr) {
+            const code = extractCode(cityStr);
+            return AIRPORT_COUNTRY_MAP[code] || cityStr.replace(/\([A-Z]{3}\)/i, '').trim() || 'Unknown';
         }
 
         function extractCode(airportStr) {
@@ -667,427 +1038,129 @@
             btn.addEventListener('click', () => {
                 appState.currency = btn.dataset.currency;
                 document.querySelectorAll('.currency-btn').forEach(b => {
-                    b.className = 'currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition text-slate-300 hover:text-white';
+                    b.className = 'currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition text-slate-300 hover:text-white';
                 });
-                btn.className = 'currency-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition bg-aero-blue text-white shadow';
+                btn.className = 'currency-btn px-2 py-1 text-[11px] font-semibold rounded-lg transition bg-aero-blue text-white shadow';
                 if (appState.aiData) renderPriceChart(appState.aiData.priceTrend);
                 renderFlights();
+                renderHotels();
+                renderVisas();
+                renderBookingsDrawer();
+                if (appState.selectedHotelForModal) updateHotelModalTotals();
+                if (appState.selectedVisaForModal) {
+                    document.getElementById('vm-total-fee').textContent = formatPrice(appState.selectedVisaForModal.govFeeUsd + appState.selectedVisaForModal.serviceFeeUsd);
+                }
             });
         });
 
-        document.querySelectorAll('.sort-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                appState.sortBy = btn.dataset.sort;
-                document.querySelectorAll('.sort-btn').forEach(b => {
-                    b.className = 'sort-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-                });
-                btn.className = 'sort-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-navy-900 text-white';
-                renderFlights();
+        // 3-Page Navigation Switcher
+        function switchPage(pageName) {
+            appState.currentPage = pageName;
+            document.querySelectorAll('.page-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById(`page-${pageName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-page-btn').forEach(btn => {
+                const isActive = btn.dataset.page === pageName;
+                if (btn.closest('nav')) {
+                    btn.className = isActive
+                        ? 'nav-page-btn px-4 py-1.5 rounded-xl text-xs font-bold transition bg-aero-blue text-white shadow flex items-center gap-2'
+                        : 'nav-page-btn px-4 py-1.5 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-2';
+                } else {
+                    btn.className = isActive
+                        ? 'nav-page-btn flex-1 py-2 rounded-xl text-[11px] font-bold transition bg-aero-blue text-white shadow flex items-center justify-center gap-1.5'
+                        : 'nav-page-btn flex-1 py-2 rounded-xl text-[11px] font-bold transition text-slate-300 hover:text-white flex items-center justify-center gap-1.5';
+                }
             });
-        });
 
-        document.getElementById('direct-only-toggle').addEventListener('change', (e) => {
-            appState.directOnly = e.target.checked;
-            renderFlights();
-        });
-
-        document.getElementById('airline-filter').addEventListener('change', (e) => {
-            appState.airlineFilter = e.target.value;
-            renderFlights();
-        });
-
-        // ============================================================
-        // Gemini AI API Integration (with Exponential Backoff + Fallback)
-        // ============================================================
-        async function fetchGeminiAnalysis(searchParams) {
-            const apiKey = ""; // Provided automatically in Canvas runtime
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const diversionsText = searchParams.tripType === 'multi-city' && searchParams.diversions.length
-                ? `Multi-city diversions: ${searchParams.diversions.map(d => `${d.city} (${d.days} days)`).join(', ')}.`
-                : 'No fixed diversions requested, suggest a smart hub diversion if cheaper.';
-
-            const prompt = `Analyze flight pricing trends and create a realistic estimated flight search for:
-Origin: ${searchParams.origin}
-Destination: ${searchParams.destination}
-Trip Type: ${searchParams.tripType}
-Travel Month: ${searchParams.month}
-Passengers: ${searchParams.passengers}
-Cabin Class: ${searchParams.cabin}
-Budget Preference: ${searchParams.budget}
-${diversionsText}
-
-Return STRICT JSON matching this schema:
-{
-  "bestDays": "e.g. Tuesday / Wednesday",
-  "bestDaysNote": "1 concise sentence explaining why",
-  "optimalDates": "e.g. Mar 16 – Mar 28, 2027",
-  "bookingWindow": "1 concise sentence on optimal booking lead time",
-  "diversionTip": "1-2 sentences suggesting a specific hub diversion to save money",
-  "priceTrend": [
-    { "dayLabel": "Mar 10", "priceUsd": 820, "level": "high" }
-  ],
-  "flights": [
-    {
-      "id": "fl-1",
-      "airline": "Qatar Airways",
-      "flightNumbers": "QR1370 / QR812",
-      "badge": "Cheapest",
-      "depTime": "18:45",
-      "arrTime": "16:20 +1",
-      "totalDuration": "19h 35m",
-      "durationMins": 1175,
-      "stops": 1,
-      "stopSummary": "1 stop via DOH (2h 15m)",
-      "priceUsdPerPax": 790,
-      "baggage": "2x 23kg checked + 7kg carry-on",
-      "legs": [
-        { "from": "CPT", "to": "DOH", "airline": "Qatar Airways", "duration": "9h 35m", "stayAfter": "2h 15m layover" },
-        { "from": "DOH", "to": "HND", "airline": "Qatar Airways", "duration": "9h 55m", "stayAfter": "" }
-      ]
-    }
-  ]
-}
-Provide exactly 14 items in priceTrend (levels: "low", "medium", or "high") and 5 varied flight options in flights (mix of Cheapest, Best Value, Fastest, and multi-city diversion options if applicable).`;
-
-            const payload = {
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                    responseMimeType: "application/json"
-                }
-            };
-
-            const delays = [1000, 2000, 4000];
-            for (let attempt = 0; attempt < delays.length; attempt++) {
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    const result = await response.json();
-                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error('Empty AI response');
-                    return { data: JSON.parse(text), source: 'gemini' };
-                } catch (err) {
-                    if (attempt < delays.length - 1) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    }
-                }
-            }
-
-            // Fallback realistic estimation model if offline or API key unavailable
-            return { data: generateSmartFallback(searchParams), source: 'local-ai' };
+            if (pageName === 'hotels') syncHotelsWithFlight();
+            if (pageName === 'visas') syncVisasWithFlight();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function generateSmartFallback(p) {
-            const oCode = extractCode(p.origin);
-            const dCode = extractCode(p.destination);
-            const monthShort = p.month.split(' ')[0].slice(0, 3);
-            const cabinMult = { 'Economy': 1, 'Premium Economy': 1.65, 'Business': 3.1, 'First': 4.8 }[p.cabin] || 1;
-            const tripMult = p.tripType === 'one-way' ? 0.58 : (p.tripType === 'multi-city' ? 1.12 : 1);
-            const baseUsd = Math.round((680 + ((oCode.charCodeAt(0) + dCode.charCodeAt(0)) % 5) * 95) * cabinMult * tripMult);
+        document.querySelectorAll('.nav-page-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchPage(btn.dataset.page));
+        });
 
-            const priceTrend = [];
-            for (let i = 1; i <= 14; i++) {
-                const dayNum = i + 9;
-                const isDip = (i === 5 || i === 6 || i === 12);
-                const isPeak = (i === 2 || i === 3 || i === 9 || i === 10);
-                const factor = isDip ? 0.84 : (isPeak ? 1.22 : 1.0 + (i % 3) * 0.04);
-                priceTrend.push({
-                    dayLabel: `${monthShort} ${dayNum}`,
-                    priceUsd: Math.round(baseUsd * factor),
-                    level: isDip ? 'low' : (isPeak ? 'high' : 'medium')
-                });
-            }
+        // My Bookings Drawer Toggle
+        function openBookingsDrawer() {
+            renderBookingsDrawer();
+            document.getElementById('bookings-drawer-overlay').classList.remove('hidden');
+            document.getElementById('bookings-drawer').classList.remove('translate-x-full');
+        }
+        function closeBookingsDrawer() {
+            document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+            document.getElementById('bookings-drawer').classList.add('translate-x-full');
+        }
+        document.getElementById('open-bookings-btn').addEventListener('click', openBookingsDrawer);
+        document.getElementById('close-bookings-btn').addEventListener('click', closeBookingsDrawer);
+        document.getElementById('bookings-drawer-overlay').addEventListener('click', closeBookingsDrawer);
 
-            const firstDiv = (p.tripType === 'multi-city' && p.diversions.length > 0)
-                ? p.diversions[0]
-                : { city: 'Doha (DOH)', days: 2 };
-            const divCode = extractCode(firstDiv.city);
-
-            const flights = [
-                {
-                    id: 'fl-1',
-                    airline: 'Qatar Airways',
-                    flightNumbers: 'QR1370 / QR812',
-                    badge: 'Cheapest',
-                    depTime: '18:45',
-                    arrTime: '16:20 +1',
-                    totalDuration: '19h 35m',
-                    durationMins: 1175,
-                    stops: 1,
-                    stopSummary: `1 stop via ${divCode} (${p.tripType === 'multi-city' ? `${firstDiv.days}d stay` : '2h 15m'})`,
-                    priceUsdPerPax: Math.round(baseUsd * 0.84),
-                    baggage: '2x 23kg checked + 7kg carry-on',
-                    legs: [
-                        { from: oCode, to: divCode, airline: 'Qatar Airways', duration: '9h 35m', stayAfter: p.tripType === 'multi-city' ? `${firstDiv.days} day diversion stop` : '2h 15m layover' },
-                        { from: divCode, to: dCode, airline: 'Qatar Airways', duration: '9h 55m', stayAfter: '' }
-                    ]
-                },
-                {
-                    id: 'fl-2',
-                    airline: 'Emirates',
-                    flightNumbers: 'EK771 / EK312',
-                    badge: 'Best Value',
-                    depTime: '18:10',
-                    arrTime: '14:55 +1',
-                    totalDuration: '18h 45m',
-                    durationMins: 1125,
-                    stops: 1,
-                    stopSummary: '1 stop via DXB (1h 50m)',
-                    priceUsdPerPax: Math.round(baseUsd * 0.93),
-                    baggage: '30kg checked + 7kg carry-on',
-                    legs: [
-                        { from: oCode, to: 'DXB', airline: 'Emirates', duration: '9h 25m', stayAfter: '1h 50m layover' },
-                        { from: 'DXB', to: dCode, airline: 'Emirates', duration: '9h 20m', stayAfter: '' }
-                    ]
-                },
-                {
-                    id: 'fl-3',
-                    airline: 'Singapore Airlines',
-                    flightNumbers: 'SQ479 / SQ634',
-                    badge: 'Fastest',
-                    depTime: '10:40',
-                    arrTime: '06:30 +1',
-                    totalDuration: '16h 50m',
-                    durationMins: 1010,
-                    stops: 0,
-                    stopSummary: 'Direct (Smart Corridor)',
-                    priceUsdPerPax: Math.round(baseUsd * 1.18),
-                    baggage: '2x 23kg checked + 7kg carry-on',
-                    legs: [
-                        { from: oCode, to: dCode, airline: 'Singapore Airlines', duration: '16h 50m', stayAfter: '' }
-                    ]
-                },
-                {
-                    id: 'fl-4',
-                    airline: 'Turkish Airlines',
-                    flightNumbers: 'TK45 / TK198',
-                    badge: 'Diversion Deal',
-                    depTime: '17:20',
-                    arrTime: '19:40 +1',
-                    totalDuration: '23h 20m',
-                    durationMins: 1400,
-                    stops: 1,
-                    stopSummary: '1 stop via IST (Free stopover tour)',
-                    priceUsdPerPax: Math.round(baseUsd * 0.89),
-                    baggage: '2x 23kg checked + 8kg carry-on',
-                    legs: [
-                        { from: oCode, to: 'IST', airline: 'Turkish Airlines', duration: '11h 10m', stayAfter: '4h 10m layover' },
-                        { from: 'IST', to: dCode, airline: 'Turkish Airlines', duration: '10h 00m', stayAfter: '' }
-                    ]
-                },
-                {
-                    id: 'fl-5',
-                    airline: 'KLM / Air France',
-                    flightNumbers: 'KL598 / AF274',
-                    badge: 'Flexible',
-                    depTime: '23:15',
-                    arrTime: '08:10 +2',
-                    totalDuration: '25h 55m',
-                    durationMins: 1555,
-                    stops: 2,
-                    stopSummary: '2 stops via AMS & CDG',
-                    priceUsdPerPax: Math.round(baseUsd * 0.96),
-                    baggage: '1x 23kg checked + 12kg carry-on',
-                    legs: [
-                        { from: oCode, to: 'AMS', airline: 'KLM', duration: '11h 30m', stayAfter: '2h 40m layover' },
-                        { from: 'AMS', to: 'CDG', airline: 'Air France', duration: '1h 20m', stayAfter: '1h 55m layover' },
-                        { from: 'CDG', to: dCode, airline: 'Air France', duration: '11h 10m', stayAfter: '' }
-                    ]
-                }
-            ];
-
-            return {
-                bestDays: 'Tuesday / Wednesday',
-                bestDaysNote: `Mid-week departures in ${p.month} average 16–20% cheaper than Friday–Sunday peaks on the ${oCode}–${dCode} corridor.`,
-                optimalDates: `${monthShort} 14 – ${monthShort} 26, 2027`,
-                bookingWindow: 'Booking 6–8 weeks ahead typically unlocks the lowest fare bucket before shoulder-season spikes.',
-                diversionTip: `Routing via ${divCode} or IST with a 2-day stopover can unlock split-ticket savings of up to 14–22% compared to non-stop or peak-weekend itineraries.`,
-                priceTrend,
-                flights
-            };
+        function addBooking(item) {
+            appState.savedBookings.unshift(item);
+            document.getElementById('bookings-badge').textContent = appState.savedBookings.length;
+            renderBookingsDrawer();
         }
 
-        // ============================================================
-        // Rendering Functions
-        // ============================================================
-        function renderPriceChart(trend) {
-            const chart = document.getElementById('price-chart');
-            if (!trend || !trend.length) return;
-            const maxPrice = Math.max(...trend.map(t => t.priceUsd));
-            const minPrice = Math.min(...trend.map(t => t.priceUsd));
-            const range = Math.max(maxPrice - minPrice, 1);
+        function renderBookingsDrawer() {
+            const container = document.getElementById('bookings-drawer-content');
+            const badge = document.getElementById('bookings-badge');
+            badge.textContent = appState.savedBookings.length;
 
-            chart.innerHTML = trend.map(item => {
-                const heightPct = Math.round(28 + ((item.priceUsd - minPrice) / range) * 68);
-                let barColor = 'bg-aero-blue/80 hover:bg-aero-blue';
-                if (item.level === 'low') barColor = 'bg-aero-teal shadow-[0_0_16px_rgba(0,212,200,0.45)]';
-                else if (item.level === 'high') barColor = 'bg-rose-400/75 hover:bg-rose-400';
-
-                return `
-                    <div class="flex flex-col items-center justify-end h-full group cursor-pointer" title="${item.dayLabel}: ${formatPrice(item.priceUsd)}">
-                        <span class="text-[10px] font-bold text-slate-300 opacity-0 group-hover:opacity-100 transition mb-1 whitespace-nowrap">${formatPrice(item.priceUsd)}</span>
-                        <div class="w-full rounded-t-lg transition-all duration-500 ${barColor}" style="height: ${heightPct}%"></div>
-                        <span class="text-[9px] text-slate-400 mt-1.5 font-medium truncate max-w-full">${item.dayLabel.split(' ')[1] || item.dayLabel}</span>
+            if (appState.savedBookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-300 flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid fa-suitcase-rolling"></i>
+                        </div>
+                        <p class="font-bold text-navy-900 text-sm">No bookings saved yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Save flights, confirm hotels/lodges, or submit visa applications to build your complete itinerary.</p>
                     </div>
                 `;
-            }).join('');
-        }
-
-        function populateAirlineFilter(flights) {
-            const select = document.getElementById('airline-filter');
-            const airlines = [...new Set(flights.map(f => f.airline))];
-            select.innerHTML = `<option value="all">All Airlines (${airlines.length})</option>` +
-                airlines.map(a => `<option value="${a}">${a}</option>`).join('');
-            appState.airlineFilter = 'all';
-        }
-
-        function renderFlights() {
-            const list = document.getElementById('flights-list');
-            let items = [...appState.flights];
-
-            // Filters
-            if (appState.directOnly) items = items.filter(f => f.stops === 0);
-            if (appState.airlineFilter !== 'all') items = items.filter(f => f.airline === appState.airlineFilter);
-
-            // Sort
-            if (appState.sortBy === 'cheapest') items.sort((a, b) => a.priceUsdPerPax - b.priceUsdPerPax);
-            else if (appState.sortBy === 'fastest') items.sort((a, b) => a.durationMins - b.durationMins);
-            else if (appState.sortBy === 'stops') items.sort((a, b) => a.stops - b.stops || a.priceUsdPerPax - b.priceUsdPerPax);
-
-            document.getElementById('results-count').textContent = `${items.length} ${items.length === 1 ? 'flight' : 'flights'} found`;
-
-            if (items.length === 0) {
-                list.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
-                        <i class="fa-solid fa-plane-slash text-3xl text-slate-300 mb-3"></i>
-                        <h4 class="text-base font-bold text-navy-900">No flights match your current filters</h4>
-                        <p class="text-xs text-slate-500 mt-1">Try unchecking "Direct only" or resetting the airline filter.</p>
-                    </div>
-                `;
+                document.getElementById('bookings-total-price').textContent = formatPrice(0);
                 return;
             }
 
-            const pax = appState.lastSearch ? appState.lastSearch.passengers : 1;
-
-            list.innerHTML = items.map(fl => {
-                const totalUsd = fl.priceUsdPerPax * pax;
-                const isAlertOn = appState.priceAlerts.has(fl.id);
-                let badgeClass = 'bg-slate-100 text-slate-700';
-                if (fl.badge === 'Cheapest') badgeClass = 'bg-teal-100 text-teal-800 border border-teal-200';
-                else if (fl.badge === 'Best Value') badgeClass = 'bg-sky-100 text-sky-800 border border-sky-200';
-                else if (fl.badge === 'Fastest') badgeClass = 'bg-indigo-100 text-indigo-800 border border-indigo-200';
-                else if (fl.badge === 'Diversion Deal') badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
-
+            let totalUsd = 0;
+            container.innerHTML = appState.savedBookings.map(b => {
+                totalUsd += b.priceUsd || 0;
+                const iconMap = {
+                    flight: { icon: 'fa-plane', cls: 'bg-sky-100 text-sky-700' },
+                    hotel: { icon: 'fa-hotel', cls: 'bg-teal-100 text-teal-700' },
+                    visa: { icon: 'fa-passport', cls: 'bg-amber-100 text-amber-700' }
+                };
+                const style = iconMap[b.type] || iconMap.flight;
                 return `
-                    <article class="bg-white rounded-3xl border border-slate-200 hover:border-aero-blue/50 shadow-sm hover:shadow-lg transition-all overflow-hidden">
-                        <div class="p-5 sm:p-6 cursor-pointer flight-card-header" data-id="${fl.id}">
-                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                                <!-- Airline & Badge -->
-                                <div class="flex items-center gap-4 lg:w-1/4">
-                                    <div class="w-12 h-12 rounded-2xl bg-navy-900 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
-                                        ${fl.airline.split(' ').map(w => w[0]).slice(0,2).join('')}
-                                    </div>
-                                    <div>
-                                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1 ${badgeClass}">${fl.badge}</span>
-                                        <h4 class="font-bold text-navy-900 text-sm sm:text-base leading-tight">${fl.airline}</h4>
-                                        <p class="text-[11px] text-slate-400">${fl.flightNumbers}</p>
-                                    </div>
-                                </div>
-
-                                <!-- Times & Route Line -->
-                                <div class="flex items-center justify-between sm:justify-center gap-4 sm:gap-8 flex-1">
-                                    <div class="text-left sm:text-right">
-                                        <p class="text-lg sm:text-xl font-extrabold text-navy-900">${fl.depTime}</p>
-                                        <p class="text-xs font-semibold text-slate-500">${fl.legs?.[0]?.from || 'ORG'}</p>
-                                    </div>
-
-                                    <div class="flex-1 max-w-[200px] text-center">
-                                        <p class="text-[11px] font-semibold text-slate-500 mb-1">${fl.totalDuration}</p>
-                                        <div class="relative flex items-center">
-                                            <div class="w-full h-0.5 bg-slate-200 rounded-full"></div>
-                                            <i class="fa-solid fa-plane text-aero-blue text-xs absolute left-1/2 -translate-x-1/2 bg-white px-1.5"></i>
-                                        </div>
-                                        <p class="text-[11px] font-medium ${fl.stops === 0 ? 'text-teal-600' : 'text-amber-600'} mt-1 truncate">${fl.stopSummary}</p>
-                                    </div>
-
-                                    <div class="text-right sm:text-left">
-                                        <p class="text-lg sm:text-xl font-extrabold text-navy-900">${fl.arrTime}</p>
-                                        <p class="text-xs font-semibold text-slate-500">${fl.legs?.[fl.legs.length - 1]?.to || 'DST'}</p>
-                                    </div>
-                                </div>
-
-                                <!-- Price & Expand -->
-                                <div class="flex items-center justify-between lg:flex-col lg:items-end gap-2 lg:w-1/5 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                                    <div class="text-left lg:text-right">
-                                        <p class="text-2xl font-extrabold text-navy-900 leading-none">${formatPrice(totalUsd)}</p>
-                                        <p class="text-[11px] text-slate-400 mt-1">${pax > 1 ? `${formatPrice(fl.priceUsdPerPax)} / pax` : 'Est. total fare'}</p>
-                                    </div>
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-aero-blue">
-                                        Details <i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="chev-${fl.id}"></i>
-                                    </span>
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${style.cls}">
+                                    <i class="fa-solid ${style.icon} text-xs"></i>
+                                </span>
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${b.type} • Ref ${b.ref}</span>
+                                    <h4 class="font-bold text-navy-900 text-sm leading-snug">${b.title}</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">${b.subtitle}</p>
                                 </div>
                             </div>
+                            <button type="button" data-ref="${b.ref}" class="remove-booking-btn text-slate-300 hover:text-rose-500 p-1" title="Remove">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
                         </div>
-
-                        <!-- Expandable Breakdown Panel -->
-                        <div id="detail-${fl.id}" class="hidden bg-slate-50 border-t border-slate-200 p-5 sm:p-6 space-y-4">
-                            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Leg-by-Leg Itinerary Breakdown</h5>
-                            <div class="space-y-3">
-                                ${(fl.legs || []).map((leg, i) => `
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-200">
-                                        <div class="flex items-center gap-3">
-                                            <span class="w-7 h-7 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
-                                            <div>
-                                                <p class="text-sm font-bold text-navy-900">${leg.from} → ${leg.to}</p>
-                                                <p class="text-xs text-slate-500">${leg.airline} • Flight duration: ${leg.duration}</p>
-                                            </div>
-                                        </div>
-                                        ${leg.stayAfter ? `<span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 self-start sm:self-center"><i class="fa-regular fa-clock mr-1"></i>${leg.stayAfter}</span>` : `<span class="text-[11px] font-semibold text-teal-600">Final arrival</span>`}
-                                    </div>
-                                `).join('')}
-                            </div>
-
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
-                                <p class="text-xs text-slate-600"><i class="fa-solid fa-suitcase-rolling text-aero-blue mr-1.5"></i><strong>Baggage:</strong> ${fl.baggage}</p>
-                                <button type="button" data-id="${fl.id}" class="alert-toggle-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${isAlertOn ? 'bg-aero-teal text-navy-950' : 'bg-navy-900 text-white hover:bg-aero-blue'}">
-                                    <i class="fa-${isAlertOn ? 'solid' : 'regular'} fa-bell"></i>
-                                    <span>${isAlertOn ? 'Price Alert Active' : 'Track Price Drop'}</span>
-                                </button>
-                            </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 text-xs">
+                            <span class="font-semibold text-teal-600"><i class="fa-solid fa-circle-check mr-1"></i>${b.status}</span>
+                            <span class="font-extrabold text-navy-900">${formatPrice(b.priceUsd || 0)}</span>
                         </div>
-                    </article>
+                    </div>
                 `;
             }).join('');
 
-            // Bind expand/collapse
-            list.querySelectorAll('.flight-card-header').forEach(hdr => {
-                hdr.addEventListener('click', () => {
-                    const id = hdr.dataset.id;
-                    const panel = document.getElementById(`detail-${id}`);
-                    const chev = document.getElementById(`chev-${id}`);
-                    const isHidden = panel.classList.contains('hidden');
-                    panel.classList.toggle('hidden');
-                    if (chev) chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-                });
-            });
+            document.getElementById('bookings-total-price').textContent = formatPrice(totalUsd);
 
-            // Bind price alert buttons
-            list.querySelectorAll('.alert-toggle-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const id = btn.dataset.id;
-                    if (appState.priceAlerts.has(id)) {
-                        appState.priceAlerts.delete(id);
-                        showNotification('Price alert removed for this itinerary.', 'info');
-                    } else {
-                        appState.priceAlerts.add(id);
-                        showNotification('Price alert activated! AeroMind AI will notify you on estimated dips.', 'success');
-                    }
-                    renderFlights();
+            container.querySelectorAll('.remove-booking-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.savedBookings = appState.savedBookings.filter(item => item.ref !== btn.dataset.ref);
+                    renderBookingsDrawer();
                 });
             });
         }
@@ -1128,40 +1201,40 @@ Provide exactly 14 items in priceTrend (levels: "low", "medium", or "high") and 
                 renderPriceChart(data.priceTrend);
                 populateAirlineFilter(appState.flights);
                 renderFlights();
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                                <p class="text-xs text-slate-600"><i class="fa-solid fa-suitcase-rolling text-aero-blue mr-1.5"></i><strong>Baggage:</strong> ${fl.baggage}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" data-id="${fl.id}" class="save-flight-btn px-4 py-2 rounded-xl text-xs font-bold bg-aero-blue/10 text-aero-blue hover:bg-aero-blue hover:text-white transition flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-bookmark"></i> Save Flight
+                                    </button>
+                                    <button type="button" data-id="${fl.id}" class="alert-toggle-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${isAlertOn ? 'bg-aero-teal text-navy-950' : 'bg-navy-900 text-white hover:bg-aero-blue'}">
+                                        <i class="fa-${isAlertOn ? 'solid' : 'regular'} fa-bell"></i>
+                                        <span>${isAlertOn ? 'Price Alert Active' : 'Track Price Drop'}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
 
-                loading.classList.add('hidden');
-                wrapper.classList.remove('hidden');
-                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } catch (err) {
-                loading.classList.add('hidden');
-                showNotification('Unable to complete flight analysis. Please try again.', 'error');
-            } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-70');
-            }
-        }
-
-        document.getElementById('flight-search-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const origin = document.getElementById('origin-input').value.trim();
-            const destination = document.getElementById('destination-input').value.trim();
-            if (!origin || !destination) {
-                showNotification('Please enter both an origin and destination airport or city.', 'error');
-                return;
-            }
-            if (origin.toLowerCase() === destination.toLowerCase()) {
-                showNotification('Origin and destination must be different.', 'error');
-                return;
-            }
-            runSearch({
-                origin,
-                destination,
-                tripType: appState.tripType,
-                month: document.getElementById('month-select').value,
-                passengers: Number(document.getElementById('passengers-select').value),
-                cabin: document.getElementById('cabin-select').value,
-                budget: document.getElementById('budget-select').value,
-                diversions: appState.diversions.filter(d => d.city.trim() !== '')
+            // Bind save flight buttons
+            list.querySelectorAll('.save-flight-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const fl = appState.flights.find(f => f.id === btn.dataset.id);
+                    if (!fl) return;
+                    const pax = appState.lastSearch ? appState.lastSearch.passengers : 1;
+                    addBooking({
+                        type: 'flight',
+                        ref: `FL-${Math.floor(100000 + Math.random() * 900000)}`,
+                        title: `${fl.airline} (${fl.legs?.[0]?.from || 'ORG'} → ${fl.legs?.[fl.legs.length - 1]?.to || 'DST'})`,
+                        subtitle: `${fl.depTime} – ${fl.arrTime} • ${fl.stopSummary} • ${pax} pax`,
+                        status: 'Saved Itinerary',
+                        priceUsd: fl.priceUsdPerPax * pax
+                    });
+                    showNotification('Flight saved to My Bookings!', 'success');
+                });
             });
         });
 
@@ -1193,6 +1266,440 @@ Provide exactly 14 items in priceTrend (levels: "low", "medium", or "high") and 
             populateAirlineFilter(appState.flights);
             renderFlights();
             document.getElementById('results-wrapper').classList.remove('hidden');
+
+            // Preload sample Hotels & Visas data
+            syncHotelsWithFlight(true);
+            syncVisasWithFlight(true);
+        });
+
+        // ============================================================
+        // PAGE 2: HOTELS & LODGES LOGIC
+        // ============================================================
+        function getHotelCityLegs() {
+            const p = appState.lastSearch || { destination: 'Tokyo (HND)', tripType: 'round-trip', diversions: [] };
+            const legs = [];
+            if (p.tripType === 'multi-city' && p.diversions && p.diversions.length > 0) {
+                p.diversions.forEach(d => {
+                    if (d.city.trim()) legs.push({ label: `${d.city} (Stopover)`, city: d.city.trim(), days: d.days || 2 });
+                });
+            }
+            legs.push({ label: `${p.destination} (Destination)`, city: p.destination, days: 5 });
+            return legs;
+        }
+
+        function getStayNights() {
+            const ci = new Date(document.getElementById('hotel-checkin').value);
+            const co = new Date(document.getElementById('hotel-checkout').value);
+            const diff = Math.round((co - ci) / (1000 * 60 * 60 * 24));
+            return isNaN(diff) || diff < 1 ? 1 : diff;
+        }
+
+        function syncHotelsWithFlight(skipSwitch = false) {
+            const legs = getHotelCityLegs();
+            const pax = appState.lastSearch ? appState.lastSearch.passengers : 1;
+            document.getElementById('hotel-guests').value = String(Math.min(Math.max(pax, 1), 5));
+
+            if (!legs.some(l => l.city === appState.activeHotelCity)) {
+                appState.activeHotelCity = legs[legs.length - 1].city;
+            }
+
+            const tabsContainer = document.getElementById('hotel-city-tabs');
+            tabsContainer.innerHTML = legs.map(l => {
+                const active = l.city === appState.activeHotelCity;
+                return `<button type="button" data-city="${l.city}" class="hotel-leg-tab px-4 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-aero-teal text-navy-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20 border border-white/10'}">
+                    <i class="fa-solid fa-location-dot mr-1.5"></i>${l.label}
+                </button>`;
+            }).join('');
+
+            tabsContainer.querySelectorAll('.hotel-leg-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.activeHotelCity = btn.dataset.city;
+                    syncHotelsWithFlight(true);
+                });
+            });
+
+            if (!appState.hotelsByCity[appState.activeHotelCity]) {
+                appState.hotelsByCity[appState.activeHotelCity] = generateFallbackHotels(appState.activeHotelCity);
+            }
+            if (!appState.hotelInsightsByCity[appState.activeHotelCity]) {
+                appState.hotelInsightsByCity[appState.activeHotelCity] = {
+                    title: `Best Neighborhood: Central District, ${appState.activeHotelCity}`,
+                    text: `Mid-week check-ins in ${appState.activeHotelCity} average 12–18% lower nightly rates. Stay near main rail or airport express links to cut transfer time.`
+                };
+            }
+            renderHotels();
+        }
+
+        function generateFallbackHotels(city) {
+            const isTokyo = city.toLowerCase().includes('tokyo');
+            const isDubai = city.toLowerCase().includes('dubai');
+            if (isTokyo) {
+                return [
+                    { id: 'h-1', name: 'Park Hyatt Shinjuku View', type: 'Luxury Hotel', neighborhood: 'Shinjuku', stars: 5, rating: 9.4, amenities: ['Wi-Fi', 'Breakfast', 'Pool', 'Airport Shuttle'], nightlyUsd: 385, imgColor: '071326' },
+                    { id: 'h-2', name: 'Ginza Lantern Boutique Lodge', type: 'Boutique Lodge', neighborhood: 'Ginza', stars: 4, rating: 9.1, amenities: ['Wi-Fi', 'Breakfast', 'Spa'], nightlyUsd: 215, imgColor: '0D213F' },
+                    { id: 'h-3', name: 'Hakone Pine Eco Retreat', type: 'Safari/Eco Lodge', neighborhood: 'West Tokyo Hills', stars: 4, rating: 9.3, amenities: ['Wi-Fi', 'Onsen Pool', 'Breakfast'], nightlyUsd: 245, imgColor: '115E59' },
+                    { id: 'h-4', name: 'Odaiba Bayfront Resort', type: 'Resort', neighborhood: 'Odaiba', stars: 5, rating: 8.9, amenities: ['Wi-Fi', 'Pool', 'Airport Shuttle', 'Gym'], nightlyUsd: 290, imgColor: '0369A1' },
+                    { id: 'h-5', name: 'Asakusa Smart Capsule & Inn', type: 'Budget Stay', neighborhood: 'Asakusa', stars: 3, rating: 8.6, amenities: ['Wi-Fi', 'Breakfast'], nightlyUsd: 78, imgColor: '334155' },
+                    { id: 'h-6', name: 'Shibuya Horizon Suites', type: 'Luxury Hotel', neighborhood: 'Shibuya', stars: 5, rating: 9.2, amenities: ['Wi-Fi', 'Pool', 'Gym', 'Lounge'], nightlyUsd: 340, imgColor: '1E293B' }
+                ];
+            }
+            if (isDubai) {
+                return [
+                    { id: 'd-1', name: 'Creekside Sovereign Hotel', type: 'Luxury Hotel', neighborhood: 'Downtown Dubai', stars: 5, rating: 9.5, amenities: ['Wi-Fi', 'Pool', 'Airport Shuttle', 'Breakfast'], nightlyUsd: 310, imgColor: '071326' },
+                    { id: 'd-2', name: 'Al Maha Desert Eco Lodge', type: 'Safari/Eco Lodge', neighborhood: 'Dubai Conservation Reserve', stars: 5, rating: 9.7, amenities: ['Wi-Fi', 'Breakfast', 'Private Pool', 'Safari Drive'], nightlyUsd: 420, imgColor: '115E59' },
+                    { id: 'd-3', name: 'Jumeirah Palm Resort', type: 'Resort', neighborhood: 'Palm Jumeirah', stars: 5, rating: 9.0, amenities: ['Wi-Fi', 'Beach Pool', 'Spa'], nightlyUsd: 265, imgColor: '0369A1' },
+                    { id: 'd-4', name: 'Al Seef Heritage Boutique', type: 'Boutique Lodge', neighborhood: 'Dubai Creek', stars: 4, rating: 8.8, amenities: ['Wi-Fi', 'Breakfast', 'Shuttle'], nightlyUsd: 135, imgColor: '0D213F' },
+                    { id: 'd-5', name: 'Deira Transit Budget Inn', type: 'Budget Stay', neighborhood: 'Deira', stars: 3, rating: 8.2, amenities: ['Wi-Fi', 'Airport Shuttle'], nightlyUsd: 68, imgColor: '334155' }
+                ];
+            }
+            const cityName = city.split('(')[0].trim();
+            return [
+                { id: 'g-1', name: `Grand ${cityName} Plaza`, type: 'Luxury Hotel', neighborhood: 'City Center', stars: 5, rating: 9.2, amenities: ['Wi-Fi', 'Breakfast', 'Pool', 'Airport Shuttle'], nightlyUsd: 260, imgColor: '071326' },
+                { id: 'g-2', name: `The ${cityName} Boutique Lodge`, type: 'Boutique Lodge', neighborhood: 'Arts Quarter', stars: 4, rating: 9.0, amenities: ['Wi-Fi', 'Breakfast', 'Lounge'], nightlyUsd: 165, imgColor: '0D213F' },
+                { id: 'g-3', name: `${cityName} Eco Sanctuary Lodge`, type: 'Safari/Eco Lodge', neighborhood: 'Greenbelt', stars: 4, rating: 9.3, amenities: ['Wi-Fi', 'Nature Tours', 'Breakfast'], nightlyUsd: 210, imgColor: '115E59' },
+                { id: 'g-4', name: `${cityName} Coastal Resort`, type: 'Resort', neighborhood: 'Waterfront', stars: 5, rating: 8.9, amenities: ['Wi-Fi', 'Pool', 'Spa'], nightlyUsd: 230, imgColor: '0369A1' },
+                { id: 'g-5', name: `${cityName} Express Budget Stay`, type: 'Budget Stay', neighborhood: 'Transit Hub', stars: 3, rating: 8.3, amenities: ['Wi-Fi', 'Airport Shuttle'], nightlyUsd: 72, imgColor: '334155' }
+            ];
+        }
+
+        function renderHotels() {
+            const grid = document.getElementById('hotels-grid');
+            const city = appState.activeHotelCity;
+            const nights = getStayNights();
+            const guests = Number(document.getElementById('hotel-guests').value) || 1;
+            const typeFilter = document.getElementById('hotel-type-filter').value;
+            const sortVal = document.getElementById('hotel-sort').value;
+
+            const insight = appState.hotelInsightsByCity[city];
+            if (insight) {
+                document.getElementById('hotel-insight-title').textContent = insight.title;
+                document.getElementById('hotel-insight-text').textContent = insight.text;
+            }
+            document.getElementById('hotel-nights-badge').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} • ${guests} ${guests === 1 ? 'Guest' : 'Guests'}`;
+
+            let items = [...(appState.hotelsByCity[city] || [])];
+            if (typeFilter !== 'all') items = items.filter(h => h.type === typeFilter);
+
+            if (sortVal === 'price-asc') items.sort((a, b) => a.nightlyUsd - b.nightlyUsd);
+            else if (sortVal === 'rating-desc') items.sort((a, b) => b.rating - a.rating);
+            else items.sort((a, b) => (b.rating / b.nightlyUsd) - (a.rating / a.nightlyUsd));
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm">No properties match this filter. Try selecting "All Types".</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(h => {
+                const totalUsd = h.nightlyUsd * nights;
+                return `
+                    <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col">
+                        <div class="relative h-44 bg-navy-900 overflow-hidden">
+                            <img src="https://placehold.co/600x320/${h.imgColor || '0D213F'}/00D4C8?text=${encodeURIComponent(h.type)}" alt="${h.name}" class="w-full h-full object-cover" />
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-navy-950/85 text-aero-teal text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">${h.type}</span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white text-navy-900 text-xs font-extrabold shadow">${h.rating.toFixed(1)}</span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col">
+                            <div class="flex items-center gap-1 text-amber-400 text-xs mb-1">
+                                ${'<i class="fa-solid fa-star"></i>'.repeat(h.stars || 4)}
+                            </div>
+                            <h4 class="font-bold text-navy-900 text-base leading-snug">${h.name}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-aero-blue mr-1"></i>${h.neighborhood}</p>
+                            <div class="flex flex-wrap gap-1.5 mt-3">
+                                ${(h.amenities || []).map(a => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${a}</span>`).join('')}
+                            </div>
+                            <div class="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] text-slate-400">${formatPrice(h.nightlyUsd)} / night</p>
+                                    <p class="text-xl font-extrabold text-navy-900 leading-none">${formatPrice(totalUsd)}</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">${nights} nights total</p>
+                                </div>
+                                <button type="button" data-id="${h.id}" class="book-hotel-btn px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-aero-blue text-white text-xs font-bold transition shadow-sm">
+                                    Book Stay
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.book-hotel-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const h = (appState.hotelsByCity[city] || []).find(item => item.id === btn.dataset.id);
+                    if (h) openHotelModal(h);
+                });
+            });
+        }
+
+        function openHotelModal(hotel) {
+            appState.selectedHotelForModal = hotel;
+            document.getElementById('hm-name').textContent = `${hotel.name} (${appState.activeHotelCity})`;
+            document.getElementById('hm-room-type').selectedIndex = 0;
+            updateHotelModalTotals();
+            document.getElementById('hotel-modal').classList.remove('hidden');
+        }
+
+        function updateHotelModalTotals() {
+            const h = appState.selectedHotelForModal;
+            if (!h) return;
+            const nights = getStayNights();
+            const roomSel = document.getElementById('hm-room-type');
+            const mult = Number(roomSel.options[roomSel.selectedIndex].dataset.mult) || 1;
+            const subUsd = Math.round(h.nightlyUsd * nights * mult);
+            const taxUsd = Math.round(subUsd * 0.1);
+            document.getElementById('hm-calc-label').textContent = `${nights} nights × ${formatPrice(Math.round(h.nightlyUsd * mult))}`;
+            document.getElementById('hm-subtotal').textContent = formatPrice(subUsd);
+            document.getElementById('hm-taxes').textContent = formatPrice(taxUsd);
+            document.getElementById('hm-total').textContent = formatPrice(subUsd + taxUsd);
+        }
+
+        document.getElementById('hm-close').addEventListener('click', () => document.getElementById('hotel-modal').classList.add('hidden'));
+        document.getElementById('hm-room-type').addEventListener('change', updateHotelModalTotals);
+        ['hotel-type-filter', 'hotel-checkin', 'hotel-checkout', 'hotel-guests', 'hotel-sort'].forEach(id => {
+            document.getElementById(id).addEventListener('change', renderHotels);
+        });
+
+        document.getElementById('hotel-booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const h = appState.selectedHotelForModal;
+            if (!h) return;
+            const nights = getStayNights();
+            const roomSel = document.getElementById('hm-room-type');
+            const mult = Number(roomSel.options[roomSel.selectedIndex].dataset.mult) || 1;
+            const totalUsd = Math.round(h.nightlyUsd * nights * mult * 1.1);
+            addBooking({
+                type: 'hotel',
+                ref: `HT-${Math.floor(100000 + Math.random() * 900000)}`,
+                title: h.name,
+                subtitle: `${appState.activeHotelCity} • ${nights} nights • ${roomSel.value}`,
+                status: 'Confirmed Stay',
+                priceUsd: totalUsd
+            });
+            document.getElementById('hotel-modal').classList.add('hidden');
+            showNotification(`Stay at ${h.name} saved to My Bookings!`, 'success');
+            openBookingsDrawer();
+        });
+
+        document.getElementById('refresh-hotels-ai-btn').addEventListener('click', async () => {
+            const city = appState.activeHotelCity;
+            const loading = document.getElementById('hotels-loading');
+            const grid = document.getElementById('hotels-grid');
+            grid.classList.add('hidden');
+            loading.classList.remove('hidden');
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Suggest 5 diverse hotels and lodges in ${city} (mix of Luxury Hotel, Boutique Lodge, Safari/Eco Lodge, Resort, Budget Stay). Return STRICT JSON: { "insightTitle": "...", "insightText": "...", "hotels": [ { "id": "ai-1", "name": "...", "type": "Luxury Hotel", "neighborhood": "...", "stars": 5, "rating": 9.2, "amenities": ["Wi-Fi", "Breakfast", "Pool"], "nightlyUsd": 220 } ] }` }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const json = await res.json();
+                const parsed = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                if (parsed.hotels && parsed.hotels.length) {
+                    appState.hotelsByCity[city] = parsed.hotels;
+                    appState.hotelInsightsByCity[city] = { title: parsed.insightTitle || `Best Areas in ${city}`, text: parsed.insightText || '' };
+                }
+            } catch (err) {
+                appState.hotelsByCity[city] = generateFallbackHotels(city);
+            } finally {
+                loading.classList.add('hidden');
+                grid.classList.remove('hidden');
+                renderHotels();
+            }
+        });
+
+        // ============================================================
+        // PAGE 3: VISAS LOGIC
+        // ============================================================
+        function getRouteCountries() {
+            const p = appState.lastSearch || { origin: 'Cape Town (CPT)', destination: 'Tokyo (HND)', tripType: 'round-trip', diversions: [] };
+            const list = [];
+            if (p.tripType === 'multi-city' && p.diversions && p.diversions.length > 0) {
+                p.diversions.forEach(d => {
+                    const c = getCountryFromCity(d.city);
+                    if (c && !list.includes(c)) list.push(c);
+                });
+            }
+            const destCountry = getCountryFromCity(p.destination);
+            if (destCountry && !list.includes(destCountry)) list.push(destCountry);
+            return list;
+        }
+
+        function generateFallbackVisas(passport, countries) {
+            return countries.map((country, idx) => {
+                const isJapan = country === 'Japan';
+                const isUAE = country === 'United Arab Emirates';
+                if (isJapan && passport === 'South Africa') {
+                    return {
+                        id: `v-${idx}`, country, status: 'Embassy Sticker Visa', statusColor: 'rose',
+                        processingTime: '5–10 business days', validity: '90 days (single entry)',
+                        govFeeUsd: 24, serviceFeeUsd: 35,
+                        checklist: ['Valid passport (6+ months remaining)', 'Completed visa application form & photo', 'Confirmed flight itinerary', 'Hotel booking confirmation', '3 months stamped bank statements']
+                    };
+                }
+                if (isUAE && passport === 'South Africa') {
+                    return {
+                        id: `v-${idx}`, country, status: 'e-Visa Required', statusColor: 'amber',
+                        processingTime: '3–5 business days', validity: '30 days tourist / 48h–96h transit',
+                        govFeeUsd: 85, serviceFeeUsd: 25,
+                        checklist: ['Passport bio-page scan', 'Passport-size color photo', 'Confirmed onward flight ticket', 'Hotel confirmation in UAE']
+                    };
+                }
+                const freePassports = ['United Kingdom', 'United States', 'Germany', 'France', 'Australia'];
+                if (freePassports.includes(passport) && (isJapan || isUAE)) {
+                    return {
+                        id: `v-${idx}`, country, status: 'Visa-Free', statusColor: 'teal',
+                        processingTime: 'Instant on arrival', validity: 'Up to 90 days',
+                        govFeeUsd: 0, serviceFeeUsd: 0,
+                        checklist: ['Valid passport (6+ months remaining)', 'Return/onward ticket', 'Proof of accommodation']
+                    };
+                }
+                return {
+                    id: `v-${idx}`, country, status: 'e-Visa / Transit Visa Check', statusColor: 'amber',
+                    processingTime: '4–7 business days', validity: '30 days',
+                    govFeeUsd: 55, serviceFeeUsd: 25,
+                    checklist: ['Valid passport (6+ months)', 'Digital passport photo', 'Flight & hotel confirmations', 'Proof of sufficient funds']
+                };
+            });
+        }
+
+        function syncVisasWithFlight(skipLoad = false) {
+            appState.passportCountry = document.getElementById('passport-country-select').value;
+            const countries = getRouteCountries();
+            appState.visasData = generateFallbackVisas(appState.passportCountry, countries);
+            renderVisas();
+        }
+
+        function renderVisas() {
+            const grid = document.getElementById('visas-grid');
+            if (!appState.visasData.length) {
+                grid.innerHTML = `<div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm">No destination countries detected.</div>`;
+                return;
+            }
+            grid.innerHTML = appState.visasData.map(v => {
+                const badgeCls = v.statusColor === 'teal'
+                    ? 'bg-teal-100 text-teal-800 border-teal-200'
+                    : v.statusColor === 'rose'
+                        ? 'bg-rose-100 text-rose-800 border-rose-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200';
+                const totalFee = (v.govFeeUsd || 0) + (v.serviceFeeUsd || 0);
+                return `
+                    <article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Passport: ${appState.passportCountry}</p>
+                                <h3 class="text-xl font-extrabold text-navy-900 mt-0.5">${v.country}</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeCls}">${v.status}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 text-xs">
+                            <div>
+                                <span class="text-slate-400 block font-semibold">Processing Time</span>
+                                <span class="font-bold text-navy-900">${v.processingTime}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block font-semibold">Typical Validity</span>
+                                <span class="font-bold text-navy-900">${v.validity}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block font-semibold">Gov + Service Fee</span>
+                                <span class="font-bold text-navy-900">${formatPrice(v.govFeeUsd)} + ${formatPrice(v.serviceFeeUsd)}</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block font-semibold">Estimated Total</span>
+                                <span class="font-extrabold text-aero-blue text-sm">${formatPrice(totalFee)}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Document Checklist</h4>
+                            <ul class="space-y-1.5 text-xs text-slate-700">
+                                ${(v.checklist || []).map(c => `<li class="flex items-start gap-2"><i class="fa-regular fa-circle-check text-aero-teal mt-0.5"></i><span>${c}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                        <button type="button" data-id="${v.id}" class="start-visa-btn mt-auto w-full py-3 rounded-2xl bg-navy-900 hover:bg-aero-blue text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-signature"></i> Start Visa Application
+                        </button>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.start-visa-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const v = appState.visasData.find(item => item.id === btn.dataset.id);
+                    if (v) openVisaModal(v);
+                });
+            });
+        }
+
+        function openVisaModal(visa) {
+            appState.selectedVisaForModal = visa;
+            document.getElementById('vm-country').textContent = `${visa.country} — ${visa.status}`;
+            document.getElementById('vm-total-fee').textContent = formatPrice((visa.govFeeUsd || 0) + (visa.serviceFeeUsd || 0));
+            document.getElementById('vm-checklist').innerHTML = (visa.checklist || []).map(c => `
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" class="rounded text-aero-teal focus:ring-aero-teal" />
+                    <span>${c}</span>
+                </label>
+            `).join('');
+            document.getElementById('visa-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('vm-close').addEventListener('click', () => document.getElementById('visa-modal').classList.add('hidden'));
+        document.getElementById('passport-country-select').addEventListener('change', () => syncVisasWithFlight());
+
+        document.getElementById('visa-booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const v = appState.selectedVisaForModal;
+            if (!v) return;
+            const totalUsd = (v.govFeeUsd || 0) + (v.serviceFeeUsd || 0);
+            const apptDate = document.getElementById('vm-appt-date').value;
+            const apptTime = document.getElementById('vm-appt-time').value;
+            addBooking({
+                type: 'visa',
+                ref: `VS-${Math.floor(100000 + Math.random() * 900000)}`,
+                title: `${v.country} — ${v.status}`,
+                subtitle: `Passport: ${appState.passportCountry} • Appt: ${apptDate} ${apptTime}`,
+                status: 'Application Submitted',
+                priceUsd: totalUsd
+            });
+            document.getElementById('visa-modal').classList.add('hidden');
+            showNotification(`Visa application for ${v.country} saved to My Bookings!`, 'success');
+            openBookingsDrawer();
+        });
+
+        document.getElementById('analyze-visas-btn').addEventListener('click', async () => {
+            const loading = document.getElementById('visas-loading');
+            const grid = document.getElementById('visas-grid');
+            const countries = getRouteCountries();
+            const passport = document.getElementById('passport-country-select').value;
+            appState.passportCountry = passport;
+            grid.classList.add('hidden');
+            loading.classList.remove('hidden');
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Analyze visa requirements for a ${passport} passport holder visiting: ${countries.join(', ')}. Return STRICT JSON: { "visas": [ { "id": "v-0", "country": "...", "status": "e-Visa / Visa-Free / Embassy Sticker Visa", "statusColor": "teal|amber|rose", "processingTime": "...", "validity": "...", "govFeeUsd": 50, "serviceFeeUsd": 25, "checklist": ["..."] } ] }` }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const json = await res.json();
+                const parsed = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                if (parsed.visas && parsed.visas.length) appState.visasData = parsed.visas;
+                else appState.visasData = generateFallbackVisas(passport, countries);
+            } catch (err) {
+                appState.visasData = generateFallbackVisas(passport, countries);
+            } finally {
+                loading.classList.add('hidden');
+                grid.classList.remove('hidden');
+                renderVisas();
+            }
         });
     </script>
 </body>
