@@ -544,6 +544,11 @@
                     </button>
                 </div>
 
+                <form id="hotel-location-form" class="flex flex-wrap gap-2">
+                    <input id="hotel-location" type="text" aria-label="Hotel location" placeholder="Other town, area or landmark, e.g. Hakone, Japan" class="flex-1 min-w-0 basis-60 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-aero-teal text-navy-950 text-xs font-bold">Search here</button>
+                </form>
+
                 <!-- City Leg Sub-Tabs -->
                 <div id="hotel-city-tabs" class="flex flex-wrap items-center gap-2">
                     <!-- Dynamic city leg tabs -->
@@ -1760,8 +1765,18 @@
                 });
             }
             legs.push({ label: `${p.destination} (Destination)`, city: p.destination, days: 5 });
+            const custom = appState.customHotelCity;
+            if (custom && !legs.some(l => l.city === custom)) legs.push({ label: custom, city: custom, days: 5 });
             return legs;
         }
+
+        document.getElementById('hotel-location-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const value = document.getElementById('hotel-location').value.trim();
+            if (!value) return showNotification('Type a town, area or landmark first.', 'error');
+            appState.customHotelCity = appState.activeHotelCity = value;
+            syncHotelsWithFlight();
+        });
 
         function getStayNights() {
             const ci = new Date(document.getElementById('hotel-checkin').value);
@@ -1782,8 +1797,8 @@
             const tabsContainer = document.getElementById('hotel-city-tabs');
             tabsContainer.innerHTML = legs.map(l => {
                 const active = l.city === appState.activeHotelCity;
-                return `<button type="button" data-city="${l.city}" class="hotel-leg-tab px-4 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-aero-teal text-navy-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20 border border-white/10'}">
-                    <i class="fa-solid fa-location-dot mr-1.5"></i>${l.label}
+                return `<button type="button" data-city="${esc(l.city)}" class="hotel-leg-tab px-4 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-aero-teal text-navy-950 shadow' : 'bg-white/10 text-slate-200 hover:bg-white/20 border border-white/10'}">
+                    <i class="fa-solid fa-location-dot mr-1.5"></i>${esc(l.label)}
                 </button>`;
             }).join('');
 
@@ -1960,9 +1975,11 @@
             loading.classList.remove('hidden');
             try {
                 const name = encodeURIComponent(city.split('(')[0].trim());
-                const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${name}`)).json();
-                const place = geo.results?.[0];
-                if (!place) throw new Error('city not found.');
+                const geo = await (await fetch(`https://photon.komoot.io/api/?limit=1&lang=en&q=${name}`)).json();
+                const hit = geo.features?.[0];
+                if (!hit) throw new Error('location not found. Try adding the country.');
+                const [longitude, latitude] = hit.geometry.coordinates;
+                const place = { latitude, longitude, name: [hit.properties.name, hit.properties.country].filter(Boolean).join(', ') };
                 const query = `[out:json][timeout:25];nwr["tourism"~"^(hotel|guest_house|hostel|motel|chalet)$"]["name"](around:10000,${place.latitude},${place.longitude});out center 200;`;
                 const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: query }) });
                 if (!res.ok) throw new Error('the free listing service is busy. Try again shortly.');
