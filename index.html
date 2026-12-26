@@ -81,6 +81,8 @@
         ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748B; }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -536,6 +538,7 @@
                         <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Hotels & <span class="text-transparent bg-clip-text bg-gradient-to-r from-aero-blue to-aero-teal">Lodges</span></h2>
                         <p class="mt-2 text-slate-300 text-sm max-w-2xl">Explore AI-curated luxury hotels, boutique lodges, eco/safari stays, and resorts across your destination and multi-city stopovers.</p>
                     </div>
+                    <button type="button" id="find-cheapest-btn" class="px-5 py-3 rounded-2xl bg-white text-navy-950 font-bold text-xs sm:text-sm">Find cheapest</button>
                     <button type="button" id="refresh-hotels-ai-btn" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-aero-blue to-aero-teal text-navy-950 font-bold text-xs sm:text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2 shrink-0">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> AI Refresh Recommendations
                     </button>
@@ -555,6 +558,10 @@
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Property Type</label>
                     <select id="hotel-type-filter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-aero-blue">
                         <option value="all">All Types</option>
+                        <option value="Hotel">Hotel</option>
+                        <option value="Guest House">Guest House</option>
+                        <option value="Motel">Motel</option>
+                        <option value="Lodge">Lodge</option>
                         <option value="Luxury Hotel">Luxury Hotel</option>
                         <option value="Boutique Lodge">Boutique Lodge</option>
                         <option value="Safari/Eco Lodge">Safari/Eco Lodge</option>
@@ -608,9 +615,18 @@
             <!-- Hotels Loading -->
             <div id="hotels-loading" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center">
                 <i class="fa-solid fa-hotel text-3xl text-aero-blue fa-bounce mb-3"></i>
-                <p class="font-bold text-navy-900">AI is curating the best hotels & lodges...</p>
+                <p class="font-bold text-navy-900">Searching hotels & lodges...</p>
                 <p class="text-xs text-slate-500 mt-1">Comparing neighborhoods, amenities, and seasonal nightly rates.</p>
             </div>
+
+            <!-- Hotel Map -->
+            <div>
+                <div id="hotel-map" class="w-full h-80 sm:h-96 rounded-3xl border border-slate-200 bg-slate-100" style="position:relative;z-index:0" role="region" aria-label="Map of hotel locations"></div>
+                <p id="hotel-map-note" class="text-xs text-slate-500 mt-2">Pins show approximate areas, not exact street addresses.</p>
+            </div>
+
+            <p id="hotel-sources" class="text-xs text-slate-500 break-words"></p>
+            <iframe id="hotel-suggestions" title="Google Search suggestions" sandbox="allow-popups allow-popups-to-escape-sandbox" class="hidden w-full h-16 border-0"></iframe>
 
             <!-- Hotel Cards Grid -->
             <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1732,116 +1748,6 @@
             syncVisasWithFlight(true);
             renderBookingsDrawer();
         });
-            });
-        }
-
-        // ============================================================
-        // Form Submission Handler
-        // ============================================================
-        async function runSearch(searchParams) {
-            appState.lastSearch = searchParams;
-            const loading = document.getElementById('loading-panel');
-            const wrapper = document.getElementById('results-wrapper');
-            const btn = document.getElementById('analyze-btn');
-
-            btn.disabled = true;
-            btn.classList.add('opacity-70');
-            wrapper.classList.add('hidden');
-            loading.classList.remove('hidden');
-
-            try {
-                const { data, source } = await fetchGeminiAnalysis(searchParams);
-                appState.aiData = data;
-                appState.flights = data.flights || [];
-
-                // Populate AI Panel
-                document.getElementById('ai-route-title').textContent = `${searchParams.origin} → ${searchParams.destination}` +
-                    (searchParams.tripType === 'multi-city' && searchParams.diversions.length
-                        ? ` (via ${searchParams.diversions.map(d => extractCode(d.city)).join(', ')})`
-                        : '');
-                document.getElementById('ai-source-badge').innerHTML = source === 'gemini'
-                    ? `<i class="fa-solid fa-microchip text-aero-teal"></i> Gemini AI Live Analysis`
-                    : `<i class="fa-solid fa-bolt text-amber-300"></i> AeroMind Smart Estimator`;
-                document.getElementById('ai-best-days').textContent = data.bestDays || 'Tuesday / Wednesday';
-                document.getElementById('ai-best-days-note').textContent = data.bestDaysNote || '';
-                document.getElementById('ai-optimal-dates').textContent = data.optimalDates || searchParams.month;
-                document.getElementById('ai-booking-window').textContent = data.bookingWindow || '';
-                document.getElementById('ai-diversion-tip').textContent = data.diversionTip || '';
-
-                renderPriceChart(data.priceTrend);
-                populateAirlineFilter(appState.flights);
-                renderFlights();
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
-                                <p class="text-xs text-slate-600"><i class="fa-solid fa-suitcase-rolling text-aero-blue mr-1.5"></i><strong>Baggage:</strong> ${fl.baggage}</p>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" data-id="${fl.id}" class="save-flight-btn px-4 py-2 rounded-xl text-xs font-bold bg-aero-blue/10 text-aero-blue hover:bg-aero-blue hover:text-white transition flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid fa-bookmark"></i> Save Flight
-                                    </button>
-                                    <button type="button" data-id="${fl.id}" class="alert-toggle-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${isAlertOn ? 'bg-aero-teal text-navy-950' : 'bg-navy-900 text-white hover:bg-aero-blue'}">
-                                        <i class="fa-${isAlertOn ? 'solid' : 'regular'} fa-bell"></i>
-                                        <span>${isAlertOn ? 'Price Alert Active' : 'Track Price Drop'}</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            // Bind save flight buttons
-            list.querySelectorAll('.save-flight-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const fl = appState.flights.find(f => f.id === btn.dataset.id);
-                    if (!fl) return;
-                    const pax = appState.lastSearch ? appState.lastSearch.passengers : 1;
-                    addBooking({
-                        type: 'flight',
-                        ref: `FL-${Math.floor(100000 + Math.random() * 900000)}`,
-                        title: `${fl.airline} (${fl.legs?.[0]?.from || 'ORG'} → ${fl.legs?.[fl.legs.length - 1]?.to || 'DST'})`,
-                        subtitle: `${fl.depTime} – ${fl.arrTime} • ${fl.stopSummary} • ${pax} pax`,
-                        status: 'Saved Itinerary',
-                        priceUsd: fl.priceUsdPerPax * pax
-                    });
-                    showNotification('Flight saved to My Bookings!', 'success');
-                });
-            });
-        });
-
-        // Pre-populate an initial sample search on load for immediate visual polish
-        window.addEventListener('DOMContentLoaded', () => {
-            renderDiversions();
-            const defaultParams = {
-                origin: 'Cape Town (CPT)',
-                destination: 'Tokyo (HND)',
-                tripType: 'round-trip',
-                month: 'March 2027',
-                passengers: 1,
-                cabin: 'Economy',
-                budget: 'Best Value (Balanced)',
-                diversions: []
-            };
-            appState.lastSearch = defaultParams;
-            const initial = generateSmartFallback(defaultParams);
-            appState.aiData = initial;
-            appState.flights = initial.flights;
-            document.getElementById('ai-route-title').textContent = `${defaultParams.origin} → ${defaultParams.destination}`;
-            document.getElementById('ai-source-badge').innerHTML = `<i class="fa-solid fa-sparkles text-aero-teal"></i> Sample AI Preview`;
-            document.getElementById('ai-best-days').textContent = initial.bestDays;
-            document.getElementById('ai-best-days-note').textContent = initial.bestDaysNote;
-            document.getElementById('ai-optimal-dates').textContent = initial.optimalDates;
-            document.getElementById('ai-booking-window').textContent = initial.bookingWindow;
-            document.getElementById('ai-diversion-tip').textContent = initial.diversionTip;
-            renderPriceChart(initial.priceTrend);
-            populateAirlineFilter(appState.flights);
-            renderFlights();
-            document.getElementById('results-wrapper').classList.remove('hidden');
-
-            // Preload sample Hotels & Visas data
-            syncHotelsWithFlight(true);
-            syncVisasWithFlight(true);
-        });
-
         // ============================================================
         // PAGE 2: HOTELS & LODGES LOGIC
         // ============================================================
@@ -1888,48 +1794,49 @@
                 });
             });
 
-            if (!appState.hotelsByCity[appState.activeHotelCity]) {
-                appState.hotelsByCity[appState.activeHotelCity] = generateFallbackHotels(appState.activeHotelCity);
-            }
-            if (!appState.hotelInsightsByCity[appState.activeHotelCity]) {
-                appState.hotelInsightsByCity[appState.activeHotelCity] = {
-                    title: `Best Neighborhood: Central District, ${appState.activeHotelCity}`,
-                    text: `Mid-week check-ins in ${appState.activeHotelCity} average 12–18% lower nightly rates. Stay near main rail or airport express links to cut transfer time.`
-                };
-            }
             renderHotels();
+            const city = appState.activeHotelCity;
+            if (!skipSwitch && !appState.hotelsByCity[hotelKey(city)]) searchHotels();
         }
 
-        function generateFallbackHotels(city) {
-            const isTokyo = city.toLowerCase().includes('tokyo');
-            const isDubai = city.toLowerCase().includes('dubai');
-            if (isTokyo) {
-                return [
-                    { id: 'h-1', name: 'Park Hyatt Shinjuku View', type: 'Luxury Hotel', neighborhood: 'Shinjuku', stars: 5, rating: 9.4, amenities: ['Wi-Fi', 'Breakfast', 'Pool', 'Airport Shuttle'], nightlyUsd: 385, imgColor: '071326' },
-                    { id: 'h-2', name: 'Ginza Lantern Boutique Lodge', type: 'Boutique Lodge', neighborhood: 'Ginza', stars: 4, rating: 9.1, amenities: ['Wi-Fi', 'Breakfast', 'Spa'], nightlyUsd: 215, imgColor: '0D213F' },
-                    { id: 'h-3', name: 'Hakone Pine Eco Retreat', type: 'Safari/Eco Lodge', neighborhood: 'West Tokyo Hills', stars: 4, rating: 9.3, amenities: ['Wi-Fi', 'Onsen Pool', 'Breakfast'], nightlyUsd: 245, imgColor: '115E59' },
-                    { id: 'h-4', name: 'Odaiba Bayfront Resort', type: 'Resort', neighborhood: 'Odaiba', stars: 5, rating: 8.9, amenities: ['Wi-Fi', 'Pool', 'Airport Shuttle', 'Gym'], nightlyUsd: 290, imgColor: '0369A1' },
-                    { id: 'h-5', name: 'Asakusa Smart Capsule & Inn', type: 'Budget Stay', neighborhood: 'Asakusa', stars: 3, rating: 8.6, amenities: ['Wi-Fi', 'Breakfast'], nightlyUsd: 78, imgColor: '334155' },
-                    { id: 'h-6', name: 'Shibuya Horizon Suites', type: 'Luxury Hotel', neighborhood: 'Shibuya', stars: 5, rating: 9.2, amenities: ['Wi-Fi', 'Pool', 'Gym', 'Lounge'], nightlyUsd: 340, imgColor: '1E293B' }
-                ];
+        let hotelMap = null, hotelPins = null;
+
+        function renderHotelMap(city, items) {
+            const note = document.getElementById('hotel-map-note');
+            if (!window.L) { note.textContent = 'The map could not load. Check your connection and reload.'; return; }
+            if (!hotelMap) {
+                const el = document.getElementById('hotel-map');
+                hotelMap = L.map(el, { scrollWheelZoom: false }).setView([20, 0], 2);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(hotelMap);
+                hotelPins = L.featureGroup().addTo(hotelMap);
+                new ResizeObserver(() => {
+                    if (!el.offsetWidth) return;
+                    hotelMap.invalidateSize();
+                    fitHotelPins();
+                }).observe(el);
             }
-            if (isDubai) {
-                return [
-                    { id: 'd-1', name: 'Creekside Sovereign Hotel', type: 'Luxury Hotel', neighborhood: 'Downtown Dubai', stars: 5, rating: 9.5, amenities: ['Wi-Fi', 'Pool', 'Airport Shuttle', 'Breakfast'], nightlyUsd: 310, imgColor: '071326' },
-                    { id: 'd-2', name: 'Al Maha Desert Eco Lodge', type: 'Safari/Eco Lodge', neighborhood: 'Dubai Conservation Reserve', stars: 5, rating: 9.7, amenities: ['Wi-Fi', 'Breakfast', 'Private Pool', 'Safari Drive'], nightlyUsd: 420, imgColor: '115E59' },
-                    { id: 'd-3', name: 'Jumeirah Palm Resort', type: 'Resort', neighborhood: 'Palm Jumeirah', stars: 5, rating: 9.0, amenities: ['Wi-Fi', 'Beach Pool', 'Spa'], nightlyUsd: 265, imgColor: '0369A1' },
-                    { id: 'd-4', name: 'Al Seef Heritage Boutique', type: 'Boutique Lodge', neighborhood: 'Dubai Creek', stars: 4, rating: 8.8, amenities: ['Wi-Fi', 'Breakfast', 'Shuttle'], nightlyUsd: 135, imgColor: '0D213F' },
-                    { id: 'd-5', name: 'Deira Transit Budget Inn', type: 'Budget Stay', neighborhood: 'Deira', stars: 3, rating: 8.2, amenities: ['Wi-Fi', 'Airport Shuttle'], nightlyUsd: 68, imgColor: '334155' }
-                ];
+            hotelPins.clearLayers();
+            let missing = 0;
+            items.forEach(h => {
+                const pos = Number.isFinite(h.lat) && Number.isFinite(h.lng) && [h.lat, h.lng];
+                if (!pos) { missing++; return; }
+                const box = document.createElement('div');
+                const name = document.createElement('strong');
+                name.textContent = h.name;
+                const info = document.createElement('div');
+                info.textContent = `${h.neighborhood} • ${h.nightlyUsd ? formatPrice(h.nightlyUsd) + ' / night' : 'See live price'}`;
+                box.append(name, info);
+                L.circleMarker(pos, { radius: 10, color: '#071326', weight: 2, fillColor: '#00D4C8', fillOpacity: 1 })
+                    .bindPopup(box).addTo(hotelPins);
+            });
+            note.textContent = missing ? `${missing} without a location. Check addresses before booking.` : 'Check the address before booking. AI search pins are estimates.';
+            fitHotelPins();
+        }
+
+        function fitHotelPins() {
+            if (hotelPins.getLayers().length && document.getElementById('hotel-map').offsetWidth) {
+                hotelMap.fitBounds(hotelPins.getBounds(), { padding: [30, 30], maxZoom: 13, animate: false });
             }
-            const cityName = city.split('(')[0].trim();
-            return [
-                { id: 'g-1', name: `Grand ${cityName} Plaza`, type: 'Luxury Hotel', neighborhood: 'City Center', stars: 5, rating: 9.2, amenities: ['Wi-Fi', 'Breakfast', 'Pool', 'Airport Shuttle'], nightlyUsd: 260, imgColor: '071326' },
-                { id: 'g-2', name: `The ${cityName} Boutique Lodge`, type: 'Boutique Lodge', neighborhood: 'Arts Quarter', stars: 4, rating: 9.0, amenities: ['Wi-Fi', 'Breakfast', 'Lounge'], nightlyUsd: 165, imgColor: '0D213F' },
-                { id: 'g-3', name: `${cityName} Eco Sanctuary Lodge`, type: 'Safari/Eco Lodge', neighborhood: 'Greenbelt', stars: 4, rating: 9.3, amenities: ['Wi-Fi', 'Nature Tours', 'Breakfast'], nightlyUsd: 210, imgColor: '115E59' },
-                { id: 'g-4', name: `${cityName} Coastal Resort`, type: 'Resort', neighborhood: 'Waterfront', stars: 5, rating: 8.9, amenities: ['Wi-Fi', 'Pool', 'Spa'], nightlyUsd: 230, imgColor: '0369A1' },
-                { id: 'g-5', name: `${cityName} Express Budget Stay`, type: 'Budget Stay', neighborhood: 'Transit Hub', stars: 3, rating: 8.3, amenities: ['Wi-Fi', 'Airport Shuttle'], nightlyUsd: 72, imgColor: '334155' }
-            ];
         }
 
         function renderHotels() {
@@ -1940,61 +1847,51 @@
             const typeFilter = document.getElementById('hotel-type-filter').value;
             const sortVal = document.getElementById('hotel-sort').value;
 
-            const insight = appState.hotelInsightsByCity[city];
-            if (insight) {
+            const insight = appState.hotelInsightsByCity[hotelKey(city)] || { title: `Hotels in ${city}`, text: 'Results come from a live AI web search. Confirm prices on the booking site.' };
+            {
                 document.getElementById('hotel-insight-title').textContent = insight.title;
                 document.getElementById('hotel-insight-text').textContent = insight.text;
             }
             document.getElementById('hotel-nights-badge').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} • ${guests} ${guests === 1 ? 'Guest' : 'Guests'}`;
 
-            let items = [...(appState.hotelsByCity[city] || [])];
+            const key = hotelKey(city);
+            let items = [...(appState.hotelsByCity[key] || [])];
             if (typeFilter !== 'all') items = items.filter(h => h.type === typeFilter);
 
-            if (sortVal === 'price-asc') items.sort((a, b) => a.nightlyUsd - b.nightlyUsd);
-            else if (sortVal === 'rating-desc') items.sort((a, b) => b.rating - a.rating);
-            else items.sort((a, b) => (b.rating / b.nightlyUsd) - (a.rating / a.nightlyUsd));
+            if (sortVal === 'price-asc') items.sort((a, b) => (a.nightlyUsd || Infinity) - (b.nightlyUsd || Infinity));
+            else if (sortVal === 'rating-desc') items.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            else items.sort((a, b) => ((b.rating || 0) / (b.nightlyUsd || Infinity)) - ((a.rating || 0) / (a.nightlyUsd || Infinity)));
 
-            if (items.length === 0) {
-                grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm">No properties match this filter. Try selecting "All Types".</div>`;
+            renderHotelMap(city, items);
+
+            const msg = appState.hotelError
+                || (!appState.hotelsByCity[key] ? 'Tap the search button above to find hotels and lodges for these dates.'
+                : !items.length ? 'No properties found for this filter.' : '');
+            document.getElementById('hotel-sources').innerHTML = appState.hotelSources?.[key] || '';
+            const frame = document.getElementById('hotel-suggestions');
+            frame.srcdoc = appState.hotelSuggest?.[key] || '';
+            frame.classList.toggle('hidden', !frame.srcdoc);
+            if (msg) {
+                grid.innerHTML = `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-600 text-sm">${esc(msg)}</div>`;
                 return;
             }
 
-            grid.innerHTML = items.map(h => {
-                const totalUsd = h.nightlyUsd * nights;
-                return `
-                    <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col">
-                        <div class="relative h-44 bg-navy-900 overflow-hidden">
-                            <img src="https://placehold.co/600x320/${h.imgColor || '0D213F'}/00D4C8?text=${encodeURIComponent(h.type)}" alt="${h.name}" class="w-full h-full object-cover" />
-                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-navy-950/85 text-aero-teal text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">${h.type}</span>
-                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white text-navy-900 text-xs font-extrabold shadow">${h.rating.toFixed(1)}</span>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col">
-                            <div class="flex items-center gap-1 text-amber-400 text-xs mb-1">
-                                ${'<i class="fa-solid fa-star"></i>'.repeat(h.stars || 4)}
-                            </div>
-                            <h4 class="font-bold text-navy-900 text-base leading-snug">${h.name}</h4>
-                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-aero-blue mr-1"></i>${h.neighborhood}</p>
-                            <div class="flex flex-wrap gap-1.5 mt-3">
-                                ${(h.amenities || []).map(a => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${a}</span>`).join('')}
-                            </div>
-                            <div class="mt-auto pt-4 border-t border-slate-100 flex items-end justify-between gap-2">
-                                <div>
-                                    <p class="text-[11px] text-slate-400">${formatPrice(h.nightlyUsd)} / night</p>
-                                    <p class="text-xl font-extrabold text-navy-900 leading-none">${formatPrice(totalUsd)}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">${nights} nights total</p>
-                                </div>
-                                <button type="button" data-id="${h.id}" class="book-hotel-btn px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-aero-blue text-white text-xs font-bold transition shadow-sm">
-                                    Book Stay
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+            grid.innerHTML = items.map(h => `
+                <article class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 flex flex-col">
+                    <p class="text-xs font-bold text-aero-blue">${esc(h.type)}${h.rating ? ` • ${h.rating}/10` : ''}</p>
+                    <h4 class="font-bold text-navy-900 text-base mt-1">${esc(h.name)}</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">${esc(h.neighborhood)}</p>
+                    <p class="text-xl font-extrabold text-navy-900 mt-3">${h.nightlyUsd ? formatPrice(h.nightlyUsd * nights) : 'See live price'}</p>
+                    <p class="text-[11px] text-slate-500">${h.nightlyUsd ? `about ${formatPrice(h.nightlyUsd)} / night, ${nights} nights` : ''}</p>
+                    <div class="mt-auto pt-4 flex gap-2">
+                        <a href="https://www.google.com/travel/search?q=${encodeURIComponent(h.name + ' ' + city)}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Check live price</a>
+                        ${h.nightlyUsd ? `<button type="button" data-id="${h.id}" class="book-hotel-btn px-4 py-2.5 rounded-xl bg-slate-100 text-navy-900 text-xs font-bold">Save stay</button>` : ''}
+                    </div>
+                </article>`).join('');
 
             grid.querySelectorAll('.book-hotel-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const h = (appState.hotelsByCity[city] || []).find(item => item.id === btn.dataset.id);
+                    const h = (appState.hotelsByCity[hotelKey(city)] || []).find(item => item.id === btn.dataset.id);
                     if (h) openHotelModal(h);
                 });
             });
@@ -2049,37 +1946,111 @@
             openBookingsDrawer();
         });
 
-        document.getElementById('refresh-hotels-ai-btn').addEventListener('click', async () => {
-            const city = appState.activeHotelCity;
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+        function hotelKey(city) {
+            return [city, ...['hotel-checkin', 'hotel-checkout', 'hotel-guests'].map(id => document.getElementById(id).value)].join('|');
+        }
+
+        // Free, keyless listings from OpenStreetMap (no prices)
+        async function searchFreeListings(city, key) {
             const loading = document.getElementById('hotels-loading');
             const grid = document.getElementById('hotels-grid');
             grid.classList.add('hidden');
             loading.classList.remove('hidden');
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             try {
-                const res = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Suggest 5 diverse hotels and lodges in ${city} (mix of Luxury Hotel, Boutique Lodge, Safari/Eco Lodge, Resort, Budget Stay). Return STRICT JSON: { "insightTitle": "...", "insightText": "...", "hotels": [ { "id": "ai-1", "name": "...", "type": "Luxury Hotel", "neighborhood": "...", "stars": 5, "rating": 9.2, "amenities": ["Wi-Fi", "Breakfast", "Pool"], "nightlyUsd": 220 } ] }` }] }],
-                        generationConfig: { responseMimeType: "application/json" }
-                    })
-                });
-                const json = await res.json();
-                const parsed = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-                if (parsed.hotels && parsed.hotels.length) {
-                    appState.hotelsByCity[city] = parsed.hotels;
-                    appState.hotelInsightsByCity[city] = { title: parsed.insightTitle || `Best Areas in ${city}`, text: parsed.insightText || '' };
-                }
+                const name = encodeURIComponent(city.split('(')[0].trim());
+                const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${name}`)).json();
+                const place = geo.results?.[0];
+                if (!place) throw new Error('city not found.');
+                const query = `[out:json][timeout:25];nwr["tourism"~"^(hotel|guest_house|hostel|motel|chalet)$"]["name"](around:10000,${place.latitude},${place.longitude});out center 200;`;
+                const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: new URLSearchParams({ data: query }) });
+                if (!res.ok) throw new Error('the free listing service is busy. Try again shortly.');
+                const data = await res.json();
+                const types = { hotel: 'Hotel', guest_house: 'Guest House', hostel: 'Budget Stay', motel: 'Motel', chalet: 'Lodge' };
+                appState.hotelsByCity[key] = data.elements.map((e, i) => ({
+                    id: `osm-${i}`, name: e.tags['name:en'] || e.tags.name, type: types[e.tags.tourism],
+                    neighborhood: [e.tags['addr:street'], e.tags['addr:suburb']].filter(Boolean).join(', ') || city.split('(')[0].trim(),
+                    nightlyUsd: null, rating: null, lat: e.lat ?? e.center?.lat, lng: e.lon ?? e.center?.lon
+                }));
+                appState.hotelInsightsByCity[key] = { title: `${data.elements.length} places to stay near ${place.name}`, text: 'Free OpenStreetMap listings within 10 km. Tap Check live price for current rates.' };
+                (appState.hotelSources ||= {})[key] = 'Listings © OpenStreetMap contributors';
+                (appState.hotelSuggest ||= {})[key] = '';
             } catch (err) {
-                appState.hotelsByCity[city] = generateFallbackHotels(city);
+                appState.hotelError = `Hotel search failed: ${err.message}`;
             } finally {
                 loading.classList.add('hidden');
                 grid.classList.remove('hidden');
                 renderHotels();
+                appState.hotelError = '';
             }
+        }
+
+        async function searchHotels() {
+            const city = appState.activeHotelCity;
+            const key = hotelKey(city);
+            const [, checkin, checkout, guests] = key.split('|');
+            const apiKey = getGeminiApiKey();
+            appState.hotelError = '';
+            if (!apiKey) return searchFreeListings(city, key);
+            const loading = document.getElementById('hotels-loading');
+            const grid = document.getElementById('hotels-grid');
+            grid.classList.add('hidden');
+            loading.classList.remove('hidden');
+            const prompt = `Search the web for real, currently operating hotels and lodges in ${city} for ${guests} guest(s), ${checkin} to ${checkout}. List as many as you can verify, up to 25, across all price levels. Never invent a property or price; use null when unknown. Reply with JSON only: {"insightTitle":"","insightText":"","hotels":[{"name":"","type":"Luxury Hotel|Boutique Lodge|Safari/Eco Lodge|Resort|Budget Stay","neighborhood":"","nightlyUsd":null,"rating":null,"lat":null,"lng":null}]}. rating is out of 10.`;
+            try {
+                let res;
+                for (const model of ['gemini-3.8-flash', 'gemini-3.5-flash']) {
+                    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
+                    });
+                    if (res.status !== 404) break;
+                }
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
+                const cand = json.candidates?.[0];
+                const meta = cand?.groundingMetadata;
+                if (!meta?.groundingChunks?.length) throw new Error('the AI did not return web sources, so the results were not shown. Please try again.');
+                const text = cand.content.parts.map(p => p.text || '').join('');
+                const data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+                appState.hotelsByCity[key] = (data.hotels || []).filter(h => h.name).map((h, i) => ({
+                    ...h, id: `ai-${i}`,
+                    nightlyUsd: Number(h.nightlyUsd) > 0 ? Number(h.nightlyUsd) : null,
+                    rating: Number(h.rating) || null
+                }));
+                appState.hotelInsightsByCity[key] = { title: data.insightTitle || `Hotels in ${city}`, text: data.insightText || '' };
+                (appState.hotelSources ||= {})[key] = 'Sources: ' + meta.groundingChunks.filter(c => c.web?.uri?.startsWith('https://'))
+                    .map(c => `<a class="underline mr-2" target="_blank" rel="noopener" href="${esc(c.web.uri)}">${esc(c.web.title || 'link')}</a>`).join('');
+                (appState.hotelSuggest ||= {})[key] = meta.searchEntryPoint?.renderedContent || '';
+            } catch (err) {
+                appState.hotelError = `Hotel search failed: ${err.message}`;
+            } finally {
+                loading.classList.add('hidden');
+                grid.classList.remove('hidden');
+                renderHotels();
+                appState.hotelError = '';
+            }
+        }
+
+        document.getElementById('find-cheapest-btn').addEventListener('click', () => {
+            const checkin = document.getElementById('hotel-checkin').value;
+            const checkout = document.getElementById('hotel-checkout').value;
+            if (!checkin || !checkout || checkout <= checkin) {
+                showNotification('Choose a check-out date after your check-in date.', 'error');
+                return;
+            }
+            const params = new URLSearchParams({
+                ss: appState.activeHotelCity.split('(')[0].trim(),
+                checkin, checkout,
+                group_adults: document.getElementById('hotel-guests').value,
+                order: 'price'
+            });
+            window.open(`https://www.booking.com/searchresults.html?${params}`, '_blank', 'noopener');
         });
+
+        document.getElementById('refresh-hotels-ai-btn').addEventListener('click', searchHotels);
 
         // ============================================================
         // PAGE 3: VISAS LOGIC
