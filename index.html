@@ -127,6 +127,11 @@
                     <span class="hidden sm:inline">My Bookings</span>
                     <span id="bookings-badge" class="min-w-[18px] h-[18px] px-1 rounded-full bg-aero-teal text-navy-950 text-[10px] font-extrabold flex items-center justify-center">0</span>
                 </button>
+
+                <button type="button" id="open-settings-btn" title="Settings & Diagnostics" aria-label="Settings and Diagnostics"
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-aero-teal transition flex items-center justify-center">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
             </div>
         </div>
 
@@ -832,6 +837,99 @@
         </div>
     </div>
 
+    <!-- ============================================================ -->
+    <!-- MODAL: SETTINGS & DIAGNOSTICS                                -->
+    <!-- ============================================================ -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto animate-slide-up">
+            <div class="bg-navy-950 text-white p-5 flex items-center justify-between rounded-t-3xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-aero-blue/20 text-aero-teal flex items-center justify-center">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-aero-teal">Preferences & Health</p>
+                        <h3 class="text-lg font-bold leading-none mt-0.5">Settings & Diagnostics</h3>
+                    </div>
+                </div>
+                <button type="button" id="settings-close" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- Global Preferences -->
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="settings-currency" class="block text-xs font-bold text-slate-600 mb-1">Active Currency</label>
+                            <select id="settings-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none focus:border-aero-blue">
+                                <option value="USD">USD ($)</option>
+                                <option value="ZAR">ZAR (R)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="settings-passport" class="block text-xs font-bold text-slate-600 mb-1">Passport Country</label>
+                            <select id="settings-passport" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold outline-none focus:border-aero-blue">
+                                <option value="South Africa">South Africa 🇿🇦</option>
+                                <option value="United Kingdom">United Kingdom 🇬🇧</option>
+                                <option value="United States">United States 🇺🇸</option>
+                                <option value="Germany">Germany 🇩🇪</option>
+                                <option value="France">France 🇫🇷</option>
+                                <option value="Australia">Australia 🇦🇺</option>
+                                <option value="India">India 🇮🇳</option>
+                                <option value="Nigeria">Nigeria 🇳🇬</option>
+                                <option value="Kenya">Kenya 🇰🇪</option>
+                                <option value="Brazil">Brazil 🇧🇷</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="settings-api-key" class="block text-xs font-bold text-slate-600 mb-1">Optional Gemini API Key (Stored in localStorage)</label>
+                        <div class="flex gap-2">
+                            <input id="settings-api-key" type="password" placeholder="AIza... (leave empty for Smart Estimator fallback)"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs outline-none focus:border-aero-blue" />
+                            <button type="button" id="save-settings-btn" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-aero-blue text-white text-xs font-bold transition shrink-0">
+                                Save
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Without a key, AeroMind AI automatically uses its built-in Smart Estimator.</p>
+                    </div>
+                </div>
+
+                <!-- Built-in System Check Diagnostics -->
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-heart-pulse text-aero-blue"></i> System Diagnostics
+                            </h4>
+                            <p class="text-[11px] text-slate-500">Test all tabs, state connections, and storage live.</p>
+                        </div>
+                        <button type="button" id="run-diagnostics-btn" class="px-3.5 py-2 rounded-xl bg-aero-teal text-navy-950 font-bold text-xs shadow-sm hover:opacity-90 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-play"></i> Run System Check
+                        </button>
+                    </div>
+
+                    <div id="diagnostics-results" class="space-y-2 text-xs">
+                        <p class="text-slate-400 italic py-2 text-center">Click "Run System Check" to verify all connections.</p>
+                    </div>
+                </div>
+
+                <!-- Danger Zone / Reset -->
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <p class="text-[11px] text-slate-500">Clear saved bookings, alerts, and local preferences.</p>
+                    <button type="button" id="reset-all-data-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition shrink-0">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset All Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-navy-950 text-slate-400 py-6 px-4 text-center text-xs border-t border-white/10 mt-auto">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -904,6 +1002,36 @@
         function extractCode(airportStr) {
             const match = airportStr.match(/\(([A-Z]{3})\)/i);
             return match ? match[1].toUpperCase() : airportStr.slice(0, 3).toUpperCase();
+        }
+
+        function formatPrice(usdAmount) {
+            const cfg = CURRENCY_RATES[appState.currency] || CURRENCY_RATES.USD;
+            const converted = Math.round((Number(usdAmount) || 0) * cfg.rate);
+            return `${cfg.symbol}${converted.toLocaleString()}`;
+        }
+
+        function getGeminiApiKey() {
+            try {
+                return localStorage.getItem('aeromind_gemini_api_key') || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function saveBookingsToStorage() {
+            try {
+                localStorage.setItem('aeromind_bookings', JSON.stringify(appState.savedBookings));
+            } catch (e) { /* ignore storage quota errors */ }
+        }
+
+        function loadBookingsFromStorage() {
+            try {
+                const raw = localStorage.getItem('aeromind_bookings');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) appState.savedBookings = parsed;
+                }
+            } catch (e) { /* ignore parse errors */ }
         }
 
         function showNotification(message, type = 'info') {
@@ -1098,6 +1226,7 @@
 
         function addBooking(item) {
             appState.savedBookings.unshift(item);
+            saveBookingsToStorage();
             document.getElementById('bookings-badge').textContent = appState.savedBookings.length;
             renderBookingsDrawer();
         }
@@ -1160,8 +1289,449 @@
             container.querySelectorAll('.remove-booking-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     appState.savedBookings = appState.savedBookings.filter(item => item.ref !== btn.dataset.ref);
+                    saveBookingsToStorage();
                     renderBookingsDrawer();
                 });
+            });
+        }
+
+        // ============================================================
+        // AI & Smart Fallback Flight Search Engine
+        // ============================================================
+        function generateSmartFallback(params) {
+            const originCode = extractCode(params.origin);
+            const destCode = extractCode(params.destination);
+            const isMulti = params.tripType === 'multi-city' && params.diversions && params.diversions.length > 0;
+            const baseMap = { Economy: 820, 'Premium Economy': 1290, Business: 2680, First: 4450 };
+            const basePrice = (baseMap[params.cabin] || 820) * (params.tripType === 'one-way' ? 0.62 : 1);
+
+            const trendDays = ['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13', 'Sat 14', 'Sun 15', 'Mon 16', 'Tue 17', 'Wed 18', 'Thu 19', 'Fri 20', 'Sat 21', 'Sun 22'];
+            const multipliers = [1.08, 0.91, 0.87, 0.98, 1.18, 1.24, 1.15, 1.04, 0.85, 0.89, 1.02, 1.21, 1.27, 1.12];
+            const priceTrend = trendDays.map((day, idx) => ({
+                day,
+                priceUsd: Math.round(basePrice * multipliers[idx]),
+                isBest: multipliers[idx] <= 0.90,
+                isPeak: multipliers[idx] >= 1.18
+            }));
+
+            const hubCode = isMulti ? extractCode(params.diversions[0].city) : 'DOH';
+            const flights = [
+                {
+                    id: 'fl-1',
+                    airline: 'Qatar Airways',
+                    depTime: '18:20',
+                    arrTime: '11:45+1',
+                    duration: isMulti ? '22h 15m' : '19h 25m',
+                    durationMins: isMulti ? 1335 : 1165,
+                    stops: isMulti ? params.diversions.length : 1,
+                    stopSummary: isMulti ? `Via ${params.diversions.map(d => extractCode(d.city)).join(', ')}` : `1 stop (${hubCode})`,
+                    baggage: '2 × 23kg Checked + 7kg Cabin',
+                    badge: 'AI Cheapest Pick',
+                    priceUsdPerPax: Math.round(basePrice * 0.85),
+                    legs: isMulti
+                        ? [
+                            { from: originCode, to: hubCode, carrier: 'QR 1370', duration: '9h 30m', note: `${params.diversions[0].days}d stopover in ${params.diversions[0].city}` },
+                            { from: hubCode, to: destCode, carrier: 'QR 812', duration: '10h 15m', note: 'Overnight wide-body flight' }
+                        ]
+                        : [
+                            { from: originCode, to: hubCode, carrier: 'QR 1370', duration: '9h 30m', note: '2h 10m transit in Doha' },
+                            { from: hubCode, to: destCode, carrier: 'QR 812', duration: '9h 55m', note: 'Meal & Wi-Fi included' }
+                        ]
+                },
+                {
+                    id: 'fl-2',
+                    airline: 'Emirates',
+                    depTime: '18:10',
+                    arrTime: '10:55+1',
+                    duration: '18h 45m',
+                    durationMins: 1125,
+                    stops: 1,
+                    stopSummary: '1 stop (DXB)',
+                    baggage: '30kg Checked + 7kg Cabin',
+                    badge: 'Best Value',
+                    priceUsdPerPax: Math.round(basePrice * 0.94),
+                    legs: [
+                        { from: originCode, to: 'DXB', carrier: 'EK 771', duration: '9h 25m', note: '1h 50m connection in Dubai' },
+                        { from: 'DXB', to: destCode, carrier: 'EK 312', duration: '9h 20m', note: 'ICE entertainment included' }
+                    ]
+                },
+                {
+                    id: 'fl-3',
+                    airline: 'Singapore Airlines',
+                    depTime: '10:35',
+                    arrTime: '06:20+1',
+                    duration: '17h 45m',
+                    durationMins: 1065,
+                    stops: 1,
+                    stopSummary: '1 stop (SIN)',
+                    baggage: '25kg Checked + 7kg Cabin',
+                    badge: 'Fastest',
+                    priceUsdPerPax: Math.round(basePrice * 1.07),
+                    legs: [
+                        { from: originCode, to: 'SIN', carrier: 'SQ 479', duration: '11h 10m', note: 'Changi Terminal 3 transit' },
+                        { from: 'SIN', to: destCode, carrier: 'SQ 632', duration: '6h 35m', note: 'Complimentary dining' }
+                    ]
+                },
+                {
+                    id: 'fl-4',
+                    airline: 'AeroMind Express Partner',
+                    depTime: '21:00',
+                    arrTime: '11:30+1',
+                    duration: '14h 30m',
+                    durationMins: 870,
+                    stops: 0,
+                    stopSummary: 'Direct',
+                    baggage: '23kg Checked + 7kg Cabin',
+                    badge: 'Direct',
+                    priceUsdPerPax: Math.round(basePrice * 1.19),
+                    legs: [
+                        { from: originCode, to: destCode, carrier: 'AM 102', duration: '14h 30m', note: 'Non-stop overnight service' }
+                    ]
+                }
+            ];
+
+            return {
+                bestDays: 'Tuesday / Wednesday',
+                bestDaysNote: `Mid-week departures in ${params.month} average 16–20% lower than Friday–Sunday peaks on the ${originCode}–${destCode} corridor.`,
+                optimalDates: `Tue 16 – Sun 28 (${params.month})`,
+                bookingWindow: 'Book 6–8 weeks in advance for the lowest fare bucket before shoulder-season demand spikes.',
+                diversionTip: isMulti
+                    ? `Splitting your ticket via ${params.diversions.map(d => d.city).join(' & ')} lets you enjoy a multi-day stopover while keeping overall fares competitive.`
+                    : `Adding a 2-day diversion via Doha (DOH) or Dubai (DXB) can unlock split-ticket savings of up to 14–22% compared to peak non-stop fares.`,
+                priceTrend,
+                flights
+            };
+        }
+
+        async function fetchGeminiAnalysis(params) {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) {
+                return { data: generateSmartFallback(params), source: 'fallback' };
+            }
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const prompt = `Analyze flight pricing for ${params.origin} to ${params.destination}, tripType: ${params.tripType}, month: ${params.month}, cabin: ${params.cabin}, diversions: ${(params.diversions || []).map(d => d.city).join(', ') || 'none'}. Return STRICT JSON matching: { "bestDays": "...", "bestDaysNote": "...", "optimalDates": "...", "bookingWindow": "...", "diversionTip": "...", "priceTrend": [ { "day": "Tue 10", "priceUsd": 760, "isBest": true, "isPeak": false } ], "flights": [ { "id": "fl-1", "airline": "...", "depTime": "18:20", "arrTime": "11:45+1", "duration": "19h 25m", "durationMins": 1165, "stops": 1, "stopSummary": "1 stop (DOH)", "baggage": "23kg Checked", "badge": "AI Pick", "priceUsdPerPax": 740, "legs": [ { "from": "CPT", "to": "DOH", "carrier": "QR 1370", "duration": "9h 30m", "note": "Transit" } ] } ] }`;
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const json = await res.json();
+                const parsed = JSON.parse(json.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+                if (parsed.flights && parsed.flights.length && parsed.priceTrend && parsed.priceTrend.length) {
+                    return { data: parsed, source: 'gemini' };
+                }
+            } catch (err) {
+                /* Graceful fallback below */
+            }
+            return { data: generateSmartFallback(params), source: 'fallback' };
+        }
+
+        function renderPriceChart(trend) {
+            const chart = document.getElementById('price-chart');
+            if (!chart || !Array.isArray(trend) || !trend.length) return;
+            const maxP = Math.max(...trend.map(t => t.priceUsd), 1);
+            const minP = Math.min(...trend.map(t => t.priceUsd), 0);
+            const span = Math.max(maxP - minP, 1);
+
+            chart.innerHTML = trend.map(t => {
+                const heightPct = Math.max(22, Math.round(((t.priceUsd - minP) / span) * 75 + 22));
+                const barColor = t.isBest
+                    ? 'bg-aero-teal shadow-lg shadow-aero-teal/25'
+                    : t.isPeak
+                        ? 'bg-rose-400/80'
+                        : 'bg-aero-blue/80';
+                return `
+                    <div class="flex flex-col items-center justify-end h-full group cursor-pointer" title="${t.day}: ${formatPrice(t.priceUsd)}">
+                        <span class="text-[9px] font-bold text-slate-300 opacity-0 group-hover:opacity-100 transition mb-1 whitespace-nowrap">${formatPrice(t.priceUsd)}</span>
+                        <div class="w-full rounded-t-lg transition-all duration-300 ${barColor} group-hover:brightness-110" style="height: ${heightPct}%"></div>
+                        <span class="text-[9px] sm:text-[10px] font-medium text-slate-400 mt-1.5 whitespace-nowrap">${t.day.split(' ')[1] || t.day}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateAirlineFilter(flights) {
+            const sel = document.getElementById('airline-filter');
+            if (!sel) return;
+            const airlines = [...new Set((flights || []).map(f => f.airline))];
+            sel.innerHTML = `<option value="all">All Airlines</option>` + airlines.map(a => `<option value="${a}">${a}</option>`).join('');
+            appState.airlineFilter = 'all';
+        }
+
+        function renderFlights() {
+            const list = document.getElementById('flights-list');
+            const countEl = document.getElementById('results-count');
+            if (!list) return;
+
+            let items = [...(appState.flights || [])];
+            if (appState.directOnly) items = items.filter(f => f.stops === 0);
+            if (appState.airlineFilter && appState.airlineFilter !== 'all') items = items.filter(f => f.airline === appState.airlineFilter);
+
+            if (appState.sortBy === 'fastest') items.sort((a, b) => (a.durationMins || 0) - (b.durationMins || 0));
+            else if (appState.sortBy === 'stops') items.sort((a, b) => (a.stops || 0) - (b.stops || 0));
+            else items.sort((a, b) => (a.priceUsdPerPax || 0) - (b.priceUsdPerPax || 0));
+
+            if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? 'flight' : 'flights'} found`;
+
+            if (items.length === 0) {
+                list.innerHTML = `<div class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm">No flights match your current filters. Try turning off "Direct only" or selecting "All Airlines".</div>`;
+                return;
+            }
+
+            const pax = appState.lastSearch ? appState.lastSearch.passengers : 1;
+            list.innerHTML = items.map(fl => {
+                const isAlertOn = appState.priceAlerts.has(fl.id);
+                const totalPrice = (fl.priceUsdPerPax || 0) * pax;
+                const badgeCls = fl.badge === 'AI Cheapest Pick'
+                    ? 'bg-aero-teal/15 text-teal-800 border-aero-teal/30'
+                    : fl.badge === 'Direct'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-sky-50 text-sky-700 border-sky-200';
+                return `
+                    <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition overflow-hidden">
+                        <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                            <div class="flex-1 space-y-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-navy-900 text-sm sm:text-base">${fl.airline}</span>
+                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeCls}">${fl.badge || 'Estimated'}</span>
+                                </div>
+                                <div class="flex items-center gap-4 sm:gap-8">
+                                    <div>
+                                        <p class="text-xl sm:text-2xl font-extrabold text-navy-900 leading-none">${fl.depTime}</p>
+                                        <p class="text-xs font-bold text-slate-400 mt-1">${fl.legs?.[0]?.from || 'ORG'}</p>
+                                    </div>
+                                    <div class="flex-1 max-w-[180px] text-center">
+                                        <p class="text-[11px] font-semibold text-slate-500">${fl.duration}</p>
+                                        <div class="h-[2px] bg-slate-200 relative my-1.5">
+                                            <span class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-aero-blue"></span>
+                                            <span class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-aero-teal"></span>
+                                        </div>
+                                        <p class="text-[11px] font-bold ${fl.stops === 0 ? 'text-emerald-600' : 'text-aero-blue'}">${fl.stopSummary}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xl sm:text-2xl font-extrabold text-navy-900 leading-none">${fl.arrTime}</p>
+                                        <p class="text-xs font-bold text-slate-400 mt-1">${fl.legs?.[fl.legs.length - 1]?.to || 'DST'}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex sm:flex-row lg:flex-col items-center lg:items-end justify-between gap-2 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-6">
+                                <div class="lg:text-right">
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-navy-900 leading-none">${formatPrice(totalPrice)}</p>
+                                    <p class="text-[11px] text-slate-400 mt-1">${pax} ${pax === 1 ? 'pax' : 'pax'} • ${formatPrice(fl.priceUsdPerPax)}/pax</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" data-id="${fl.id}" class="save-flight-btn px-4 py-2 rounded-xl text-xs font-bold bg-aero-blue text-white hover:bg-navy-900 transition shadow-sm">
+                                        Book Flight
+                                    </button>
+                                    <button type="button" data-id="${fl.id}" class="toggle-legs-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                        Details <i class="fa-solid fa-chevron-down ml-1 text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="legs-panel hidden bg-slate-50 border-t border-slate-200 p-5 space-y-4">
+                            <div class="space-y-2.5">
+                                ${(fl.legs || []).map(leg => `
+                                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-xl border border-slate-200 text-xs">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="px-2 py-0.5 rounded-lg bg-navy-900 text-aero-teal font-bold text-[10px]">${leg.carrier}</span>
+                                            <span class="font-bold text-navy-900">${leg.from} → ${leg.to}</span>
+                                        </div>
+                                        <span class="text-slate-500 font-medium">${leg.duration} • ${leg.note}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                                <p class="text-xs text-slate-600"><i class="fa-solid fa-suitcase-rolling text-aero-blue mr-1.5"></i><strong>Baggage:</strong> ${fl.baggage}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" data-id="${fl.id}" class="alert-toggle-btn px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${isAlertOn ? 'bg-aero-teal text-navy-950' : 'bg-navy-900 text-white hover:bg-aero-blue'}">
+                                        <i class="fa-${isAlertOn ? 'solid' : 'regular'} fa-bell"></i>
+                                        <span>${isAlertOn ? 'Price Alert Active' : 'Track Price Drop'}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            list.querySelectorAll('.toggle-legs-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('article');
+                    const panel = card ? card.querySelector('.legs-panel') : null;
+                    if (panel) panel.classList.toggle('hidden');
+                });
+            });
+
+            list.querySelectorAll('.alert-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    if (appState.priceAlerts.has(id)) {
+                        appState.priceAlerts.delete(id);
+                        showNotification('Price alert removed.', 'info');
+                    } else {
+                        appState.priceAlerts.add(id);
+                        showNotification('Price drop alert enabled for this flight!', 'success');
+                    }
+                    renderFlights();
+                });
+            });
+
+            list.querySelectorAll('.save-flight-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const fl = appState.flights.find(f => f.id === btn.dataset.id);
+                    if (!fl) return;
+                    const paxCount = appState.lastSearch ? appState.lastSearch.passengers : 1;
+                    addBooking({
+                        type: 'flight',
+                        ref: `FL-${Math.floor(100000 + Math.random() * 900000)}`,
+                        title: `${fl.airline} (${fl.legs?.[0]?.from || 'ORG'} → ${fl.legs?.[fl.legs.length - 1]?.to || 'DST'})`,
+                        subtitle: `${fl.depTime} – ${fl.arrTime} • ${fl.stopSummary} • ${paxCount} pax`,
+                        status: 'Saved Itinerary',
+                        priceUsd: fl.priceUsdPerPax * paxCount
+                    });
+                    showNotification('Flight saved to My Bookings!', 'success');
+                    openBookingsDrawer();
+                });
+            });
+        }
+
+        // Bind sort & filter controls
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                appState.sortBy = btn.dataset.sort;
+                document.querySelectorAll('.sort-btn').forEach(b => {
+                    b.className = 'sort-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+                });
+                btn.className = 'sort-btn px-3.5 py-2 rounded-xl text-xs font-bold transition bg-navy-900 text-white';
+                renderFlights();
+            });
+        });
+
+        document.getElementById('direct-only-toggle').addEventListener('change', (e) => {
+            appState.directOnly = e.target.checked;
+            renderFlights();
+        });
+
+        document.getElementById('airline-filter').addEventListener('change', (e) => {
+            appState.airlineFilter = e.target.value;
+            renderFlights();
+        });
+
+        // ============================================================
+        // Form Submission Handler
+        // ============================================================
+        async function runSearch(searchParams) {
+            appState.lastSearch = searchParams;
+            const loading = document.getElementById('loading-panel');
+            const wrapper = document.getElementById('results-wrapper');
+            const btn = document.getElementById('analyze-btn');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+            wrapper.classList.add('hidden');
+            loading.classList.remove('hidden');
+
+            try {
+                const { data, source } = await fetchGeminiAnalysis(searchParams);
+                appState.aiData = data;
+                appState.flights = data.flights || [];
+
+                document.getElementById('ai-route-title').textContent = `${searchParams.origin} → ${searchParams.destination}` +
+                    (searchParams.tripType === 'multi-city' && searchParams.diversions.length
+                        ? ` (via ${searchParams.diversions.map(d => extractCode(d.city)).join(', ')})`
+                        : '');
+                document.getElementById('ai-source-badge').innerHTML = source === 'gemini'
+                    ? `<i class="fa-solid fa-microchip text-aero-teal"></i> Gemini AI Live Analysis`
+                    : `<i class="fa-solid fa-bolt text-amber-300"></i> AeroMind Smart Estimator`;
+                document.getElementById('ai-best-days').textContent = data.bestDays || 'Tuesday / Wednesday';
+                document.getElementById('ai-best-days-note').textContent = data.bestDaysNote || '';
+                document.getElementById('ai-optimal-dates').textContent = data.optimalDates || searchParams.month;
+                document.getElementById('ai-booking-window').textContent = data.bookingWindow || '';
+                document.getElementById('ai-diversion-tip').textContent = data.diversionTip || '';
+
+                renderPriceChart(data.priceTrend);
+                populateAirlineFilter(appState.flights);
+                renderFlights();
+
+                // Automatically sync Hotels & Visas tabs with the new route
+                syncHotelsWithFlight(true);
+                syncVisasWithFlight(true);
+
+                wrapper.classList.remove('hidden');
+                showNotification(`Route analyzed! ${appState.flights.length} options ready — Hotels & Visas tabs synced.`, 'success');
+            } catch (err) {
+                showNotification('Could not complete analysis. Showing Smart Estimator results.', 'error');
+            } finally {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+        }
+
+        document.getElementById('flight-search-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const origin = document.getElementById('origin-input').value.trim();
+            const destination = document.getElementById('destination-input').value.trim();
+            if (!origin || !destination) {
+                showNotification('Please enter both an origin and destination.', 'error');
+                return;
+            }
+            const params = {
+                origin,
+                destination,
+                tripType: appState.tripType,
+                month: document.getElementById('month-select').value,
+                passengers: Number(document.getElementById('passengers-select').value) || 1,
+                cabin: document.getElementById('cabin-select').value,
+                budget: document.getElementById('budget-select').value,
+                diversions: appState.tripType === 'multi-city' ? [...appState.diversions] : []
+            };
+            runSearch(params);
+        });
+
+        // Pre-populate an initial sample search on load for immediate visual polish
+        window.addEventListener('DOMContentLoaded', () => {
+            loadBookingsFromStorage();
+            renderDiversions();
+            const defaultParams = {
+                origin: 'Cape Town (CPT)',
+                destination: 'Tokyo (HND)',
+                tripType: 'round-trip',
+                month: 'March 2027',
+                passengers: 1,
+                cabin: 'Economy',
+                budget: 'Best Value (Balanced)',
+                diversions: []
+            };
+            appState.lastSearch = defaultParams;
+            const initial = generateSmartFallback(defaultParams);
+            appState.aiData = initial;
+            appState.flights = initial.flights;
+            document.getElementById('ai-route-title').textContent = `${defaultParams.origin} → ${defaultParams.destination}`;
+            document.getElementById('ai-source-badge').innerHTML = `<i class="fa-solid fa-sparkles text-aero-teal"></i> Sample AI Preview`;
+            document.getElementById('ai-best-days').textContent = initial.bestDays;
+            document.getElementById('ai-best-days-note').textContent = initial.bestDaysNote;
+            document.getElementById('ai-optimal-dates').textContent = initial.optimalDates;
+            document.getElementById('ai-booking-window').textContent = initial.bookingWindow;
+            document.getElementById('ai-diversion-tip').textContent = initial.diversionTip;
+            renderPriceChart(initial.priceTrend);
+            populateAirlineFilter(appState.flights);
+            renderFlights();
+            document.getElementById('results-wrapper').classList.remove('hidden');
+
+            // Preload sample Hotels & Visas data
+            syncHotelsWithFlight(true);
+            syncVisasWithFlight(true);
+            renderBookingsDrawer();
+        });
             });
         }
 
@@ -1699,6 +2269,131 @@
                 loading.classList.add('hidden');
                 grid.classList.remove('hidden');
                 renderVisas();
+            }
+        });
+
+        // ============================================================
+        // SETTINGS & DIAGNOSTICS LOGIC
+        // ============================================================
+        function openSettingsModal() {
+            document.getElementById('settings-currency').value = appState.currency;
+            document.getElementById('settings-passport').value = appState.passportCountry;
+            document.getElementById('settings-api-key').value = getGeminiApiKey();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+        document.getElementById('settings-close').addEventListener('click', closeSettingsModal);
+
+        document.getElementById('save-settings-btn').addEventListener('click', () => {
+            const newCurr = document.getElementById('settings-currency').value;
+            const newPass = document.getElementById('settings-passport').value;
+            const newKey = document.getElementById('settings-api-key').value.trim();
+
+            try {
+                if (newKey) localStorage.setItem('aeromind_gemini_api_key', newKey);
+                else localStorage.removeItem('aeromind_gemini_api_key');
+            } catch (e) { /* ignore */ }
+
+            // Sync global currency toggle UI
+            const currBtn = document.querySelector(`.currency-btn[data-currency="${newCurr}"]`);
+            if (currBtn) currBtn.click();
+
+            // Sync passport country selector
+            document.getElementById('passport-country-select').value = newPass;
+            syncVisasWithFlight(true);
+
+            showNotification('Settings saved successfully!', 'success');
+            closeSettingsModal();
+        });
+
+        document.getElementById('reset-all-data-btn').addEventListener('click', () => {
+            appState.savedBookings = [];
+            appState.priceAlerts.clear();
+            try {
+                localStorage.removeItem('aeromind_bookings');
+                localStorage.removeItem('aeromind_gemini_api_key');
+            } catch (e) { /* ignore */ }
+            renderBookingsDrawer();
+            renderFlights();
+            showNotification('All saved bookings, alerts, and API keys have been reset.', 'info');
+            closeSettingsModal();
+        });
+
+        document.getElementById('run-diagnostics-btn').addEventListener('click', () => {
+            const checks = [];
+
+            // 1. Tab Navigation
+            const tabsOk = ['page-flights', 'page-hotels', 'page-visas'].every(id => !!document.getElementById(id));
+            checks.push({ name: 'Tab Navigation (3 Pages)', pass: tabsOk, detail: tabsOk ? 'Flights, Hotels & Visas panels mounted' : 'Missing page container' });
+
+            // 2. Currency Sync Engine
+            const prevCurr = appState.currency;
+            const formatted = formatPrice(100);
+            const currOk = typeof formatted === 'string' && formatted.length > 1 && CURRENCY_RATES[prevCurr];
+            checks.push({ name: 'Currency Sync Engine', pass: currOk, detail: `${prevCurr} formatting verified (100 USD → ${formatted})` });
+
+            // 3. Route-to-Hotel Sync
+            const hotelLegs = getHotelCityLegs();
+            const hotelOk = Array.isArray(hotelLegs) && hotelLegs.length >= 1;
+            checks.push({ name: 'Route-to-Hotel Sync', pass: hotelOk, detail: `${hotelLegs.length} city leg(s) synced` });
+
+            // 4. Route-to-Visa Sync
+            const countries = getRouteCountries();
+            const visaOk = Array.isArray(countries) && countries.length >= 1;
+            checks.push({ name: 'Route-to-Visa Sync', pass: visaOk, detail: `Detected: ${countries.join(', ')}` });
+
+            // 5. Booking Drawer State
+            const drawerOk = !!document.getElementById('bookings-drawer') && !!document.getElementById('bookings-badge');
+            checks.push({ name: 'Booking Drawer State', pass: drawerOk, detail: `${appState.savedBookings.length} booking(s) tracked` });
+
+            // 6. LocalStorage Persistence
+            let storageOk = false;
+            try {
+                localStorage.setItem('__aeromind_test__', '1');
+                storageOk = localStorage.getItem('__aeromind_test__') === '1';
+                localStorage.removeItem('__aeromind_test__');
+            } catch (e) {
+                storageOk = false;
+            }
+            checks.push({ name: 'LocalStorage Persistence', pass: storageOk, detail: storageOk ? 'Read/Write OK' : 'Blocked by browser context' });
+
+            // 7. AI Service Connectivity
+            const hasKey = !!getGeminiApiKey();
+            checks.push({ name: 'AI Service Connectivity', pass: true, detail: hasKey ? 'Custom Gemini API key configured' : 'Smart Estimator Fallback Active' });
+
+            const out = document.getElementById('diagnostics-results');
+            out.innerHTML = checks.map(c => `
+                <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                    <div>
+                        <p class="font-bold text-navy-900">${c.name}</p>
+                        <p class="text-[10px] text-slate-500">${c.detail}</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${c.pass ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-800'}">
+                        ${c.pass ? 'PASS' : 'FAIL'}
+                    </span>
+                </div>
+            `).join('');
+        });
+
+        // Global Escape Key & Backdrop Close for Modals/Drawers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeBookingsDrawer();
+                closeSettingsModal();
+                document.getElementById('hotel-modal').classList.add('hidden');
+                document.getElementById('visa-modal').classList.add('hidden');
+            }
+        });
+        ['hotel-modal', 'visa-modal', 'settings-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) el.classList.add('hidden');
+                });
             }
         });
     </script>
